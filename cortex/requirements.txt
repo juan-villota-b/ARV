@@ -1,0 +1,17 @@
+# Entorno del host. Python 3.12, CPU.
+#
+#   uv venv --python 3.12
+#   uv pip install numpy==2.5.4 ruff==0.17.3
+#   uv pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1
+#
+# El índice de CPU no es un detalle: instalando torch desde PyPI se bajan
+# además triton y los paquetes de CUDA (varios cientos de MB) que este proyecto
+# no usa. La fase actual es el dataset; torch se necesita recién en la fase del
+# modelo, pero se fija desde el principio para que las corridas sean
+# reproducibles.
+
+torch==2.14.1
+numpy==2.5.4
+
+# Análisis estático
+ruff==0.17.3

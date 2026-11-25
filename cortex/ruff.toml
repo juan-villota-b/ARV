@@ -1,0 +1,22 @@
+# Configuración de Ruff.
+#
+# Los módulos de src/ se importan como hermanos: los scripts insertan su propio
+# directorio en sys.path y luego hacen "import text", "import lemmas". Sin esta
+# lista, Ruff no puede distinguirlos de los paquetes de terceros.
+
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[lint.isort]
+known-first-party = [
+    "text",
+    "lemmas",
+    "numwords",
+    "noise",
+    "corpus",
+    "model",
+]

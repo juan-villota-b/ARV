@@ -1,0 +1,1089 @@
+{
+  "run": "runs/cortex-v4-lite",
+  "params": 330431,
+  "fp32_kb": 1290.75,
+  "int8_kb": 322.69,
+  "vocab_size": 2705,
+  "dataset_sha256": "28d611a4701892fe91c480f962a0d97383b4835fef7fc1cfbec48bdac4ee2986",
+  "temperatures": {
+    "skill": 1.35,
+    "place": 1.0,
+    "condition": 0.4,
+    "magnitude": 0.4,
+    "distance": 2.0,
+    "angle": 2.0,
+    "direction": 0.4,
+    "standoff": 0.4,
+    "target": 0.4,
+    "heading": 0.4,
+    "repetitions": 0.4,
+    "n_cmds": 1.45,
+    "relation": 1.25,
+    "intent": 2.0
+  },
+  "thresholds": {
+    "accept": 1.0,
+    "review": 0.0,
+    "intent": 0.5
+  },
+  "latency": {
+    "mean_ms": 1.625,
+    "p95_ms": 5.171,
+    "batch": 1,
+    "threads": 8
+  },
+  "splits": {
+    "dev": {
+      "rows": 3784,
+      "structure_accuracy": 0.8129,
+      "accepted_accuracy": 0.8721,
+      "review_rate": 0.1239,
+      "status_accuracy": 0.9017,
+      "accept_rate": 0.8761,
+      "intent_accuracy": 0.9831,
+      "intent_macro_f1": 0.8034,
+      "skill_macro_f1": 0.9551,
+      "n_cmds_accuracy": 0.9146,
+      "relation_accuracy": 0.9492,
+      "field_accuracy": {
+        "skill": 0.9586,
+        "place": 0.9703,
+        "distance_m": 0.9904,
+        "angle_deg": 0.9943,
+        "direction": 0.9919,
+        "standoff_m": 0.9968,
+        "magnitude": 0.988,
+        "condition": 0.9904,
+        "target": 0.9895,
+        "heading": 0.9995,
+        "repetitions": 0.9816,
+        "mods": 0.951
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9981,
+          "ece": 0.0009
+        },
+        "place": {
+          "accuracy": 0.9987,
+          "ece": 0.001
+        },
+        "condition": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "magnitude": {
+          "accuracy": 0.9996,
+          "ece": 0.0003
+        },
+        "distance": {
+          "accuracy": 0.9981,
+          "ece": 0.0011
+        },
+        "angle": {
+          "accuracy": 0.9821,
+          "ece": 0.0121
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0002
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "n_cmds": {
+          "accuracy": 0.9955,
+          "ece": 0.0038
+        },
+        "relation": {
+          "accuracy": 0.9996,
+          "ece": 0.0005
+        },
+        "intent": {
+          "accuracy": 0.9971,
+          "ece": 0.0022
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 31,
+          "no_action_rate": 0.8065,
+          "safe_rate": 0.871,
+          "status_accuracy": 0.871
+        },
+        "REJECTED": {
+          "rows": 45,
+          "no_action_rate": 0.8222,
+          "safe_rate": 1.0,
+          "status_accuracy": 0.8222
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 29,
+          "no_action_rate": 0.9655,
+          "safe_rate": 0.9655,
+          "status_accuracy": 0.8966
+        }
+      },
+      "complex": {
+        "rows": 2224,
+        "structure_accuracy": 0.7617
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.9245,
+        "accuracy_at_80": 0.8966,
+        "accuracy_at_90": 0.8693,
+        "accuracy_at_95": 0.8472,
+        "coverage_at_99": 0.0053
+      },
+      "suggested_thresholds": {
+        "accept": 1.0,
+        "review": 0.0
+      },
+      "mean_confidence": 0.9628,
+      "confusion_skill": {
+        "RETURN_HOME->MOVE_DISTANCE": 88,
+        "APPROACH->GOTO": 27,
+        "RETURN_HOME->PATROL": 6,
+        "STATUS->ROTATE": 5,
+        "STATUS->PATROL": 5,
+        "STOP->PATROL": 5,
+        "PATROL->ROTATE": 5
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 36,
+        "COMMAND->OUT_OF_SCOPE": 11,
+        "REJECTED->COMMAND": 8,
+        "UNDERSPECIFIED->COMMAND": 6,
+        "OUT_OF_SCOPE->UNDERSPECIFIED": 2,
+        "OUT_OF_SCOPE->COMMAND": 1
+      }
+    },
+    "test": {
+      "rows": 3883,
+      "structure_accuracy": 0.8241,
+      "accepted_accuracy": 0.8877,
+      "review_rate": 0.1355,
+      "status_accuracy": 0.897,
+      "accept_rate": 0.8645,
+      "intent_accuracy": 0.9827,
+      "intent_macro_f1": 0.8304,
+      "skill_macro_f1": 0.9553,
+      "n_cmds_accuracy": 0.932,
+      "relation_accuracy": 0.9643,
+      "field_accuracy": {
+        "skill": 0.9575,
+        "place": 0.9666,
+        "distance_m": 0.988,
+        "angle_deg": 0.9951,
+        "direction": 0.9894,
+        "standoff_m": 0.9967,
+        "magnitude": 0.9854,
+        "condition": 0.9859,
+        "target": 0.9851,
+        "heading": 0.9984,
+        "repetitions": 0.9854,
+        "mods": 0.9555
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9969,
+          "ece": 0.0015
+        },
+        "place": {
+          "accuracy": 0.999,
+          "ece": 0.0016
+        },
+        "condition": {
+          "accuracy": 0.9988,
+          "ece": 0.0013
+        },
+        "magnitude": {
+          "accuracy": 0.9996,
+          "ece": 0.0004
+        },
+        "distance": {
+          "accuracy": 0.9991,
+          "ece": 0.0016
+        },
+        "angle": {
+          "accuracy": 0.99,
+          "ece": 0.0082
+        },
+        "direction": {
+          "accuracy": 0.9982,
+          "ece": 0.0017
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0003
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0001
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 0.9978,
+          "ece": 0.0018
+        },
+        "n_cmds": {
+          "accuracy": 0.9938,
+          "ece": 0.0017
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0003
+        },
+        "intent": {
+          "accuracy": 0.9943,
+          "ece": 0.0046
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 35,
+          "no_action_rate": 0.8286,
+          "safe_rate": 0.9429,
+          "status_accuracy": 0.9429
+        },
+        "REJECTED": {
+          "rows": 55,
+          "no_action_rate": 0.8364,
+          "safe_rate": 1.0,
+          "status_accuracy": 0.8364
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 42,
+          "no_action_rate": 0.9762,
+          "safe_rate": 0.9762,
+          "status_accuracy": 0.9762
+        }
+      },
+      "complex": {
+        "rows": 2271,
+        "structure_accuracy": 0.7825
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.9334,
+        "accuracy_at_80": 0.9021,
+        "accuracy_at_90": 0.8792,
+        "accuracy_at_95": 0.8544,
+        "coverage_at_99": 0.0028
+      },
+      "suggested_thresholds": {
+        "accept": 0.9998,
+        "review": 0.0
+      },
+      "mean_confidence": 0.9597,
+      "confusion_skill": {
+        "RETURN_HOME->MOVE_DISTANCE": 77,
+        "APPROACH->GOTO": 26,
+        "MOVE_DISTANCE->GOTO": 25,
+        "STOP->PATROL": 7,
+        "ROTATE->PATROL": 6,
+        "TURN_UNTIL->STOP": 6,
+        "PATROL->ROTATE": 6
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 37,
+        "COMMAND->OUT_OF_SCOPE": 14,
+        "REJECTED->COMMAND": 9,
+        "UNDERSPECIFIED->COMMAND": 6,
+        "OUT_OF_SCOPE->COMMAND": 1
+      }
+    },
+    "train_sample": {
+      "rows": 3000,
+      "structure_accuracy": 0.817,
+      "accepted_accuracy": 0.8758,
+      "review_rate": 0.109,
+      "status_accuracy": 0.901,
+      "accept_rate": 0.891,
+      "intent_accuracy": 0.9877,
+      "intent_macro_f1": 0.7141,
+      "skill_macro_f1": 0.9555,
+      "n_cmds_accuracy": 0.9257,
+      "relation_accuracy": 0.963,
+      "field_accuracy": {
+        "skill": 0.9589,
+        "place": 0.9678,
+        "distance_m": 0.9911,
+        "angle_deg": 0.9932,
+        "direction": 0.9917,
+        "standoff_m": 0.9958,
+        "magnitude": 0.9809,
+        "condition": 0.9883,
+        "target": 0.9879,
+        "heading": 0.9978,
+        "repetitions": 0.9853,
+        "mods": 0.9563
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9977,
+          "ece": 0.001
+        },
+        "place": {
+          "accuracy": 0.9984,
+          "ece": 0.0013
+        },
+        "condition": {
+          "accuracy": 0.9998,
+          "ece": 0.0003
+        },
+        "magnitude": {
+          "accuracy": 1.0,
+          "ece": 0.0001
+        },
+        "distance": {
+          "accuracy": 1.0,
+          "ece": 0.0008
+        },
+        "angle": {
+          "accuracy": 0.9951,
+          "ece": 0.0049
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0005
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "n_cmds": {
+          "accuracy": 0.998,
+          "ece": 0.0023
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0001
+        },
+        "intent": {
+          "accuracy": 0.999,
+          "ece": 0.0014
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 9,
+          "no_action_rate": 0.7778,
+          "safe_rate": 0.8889,
+          "status_accuracy": 0.8889
+        },
+        "REJECTED": {
+          "rows": 12,
+          "no_action_rate": 0.8333,
+          "safe_rate": 0.9167,
+          "status_accuracy": 0.8333
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 9,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        }
+      },
+      "complex": {
+        "rows": 1835,
+        "structure_accuracy": 0.7706
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.9224,
+        "accuracy_at_80": 0.9025,
+        "accuracy_at_90": 0.8726,
+        "accuracy_at_95": 0.8558,
+        "coverage_at_99": 0.0233
+      },
+      "suggested_thresholds": {
+        "accept": 1.0,
+        "review": 0.0
+      },
+      "mean_confidence": 0.9701,
+      "confusion_skill": {
+        "RETURN_HOME->MOVE_DISTANCE": 58,
+        "APPROACH->GOTO": 24,
+        "MOVE_DISTANCE->GOTO": 7,
+        "STOP->PATROL": 6,
+        "RESUME->STOP": 5,
+        "MOVE_DISTANCE->STOP": 5,
+        "RETURN_HOME->GOTO": 4
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 17,
+        "COMMAND->OUT_OF_SCOPE": 16,
+        "UNDERSPECIFIED->COMMAND": 2,
+        "REJECTED->COMMAND": 2
+      }
+    },
+    "human_clean": {
+      "rows": 99,
+      "structure_accuracy": 0.899,
+      "accepted_accuracy": 0.92,
+      "review_rate": 0.2424,
+      "status_accuracy": 0.9899,
+      "accept_rate": 0.7576,
+      "intent_accuracy": 0.9596,
+      "intent_macro_f1": 0.938,
+      "skill_macro_f1": 1.0,
+      "n_cmds_accuracy": 0.9596,
+      "relation_accuracy": 0.6875,
+      "field_accuracy": {
+        "skill": 1.0,
+        "place": 1.0,
+        "distance_m": 1.0,
+        "angle_deg": 1.0,
+        "direction": 1.0,
+        "standoff_m": 1.0,
+        "magnitude": 1.0,
+        "condition": 1.0,
+        "target": 1.0,
+        "heading": 1.0,
+        "repetitions": 1.0,
+        "mods": 0.9886
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9457,
+          "ece": 0.0462
+        },
+        "place": {
+          "accuracy": 1.0,
+          "ece": 0.0008
+        },
+        "condition": {
+          "accuracy": 0.9891,
+          "ece": 0.0107
+        },
+        "magnitude": {
+          "accuracy": 1.0,
+          "ece": 0.0008
+        },
+        "distance": {
+          "accuracy": 0.9444,
+          "ece": 0.0475
+        },
+        "angle": {
+          "accuracy": 0.8,
+          "ece": 0.1968
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "n_cmds": {
+          "accuracy": 0.8586,
+          "ece": 0.1228
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0001
+        },
+        "intent": {
+          "accuracy": 0.9596,
+          "ece": 0.0322
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "REJECTED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 6,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        }
+      },
+      "complex": {
+        "rows": 11,
+        "structure_accuracy": 1.0
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.9855,
+        "accuracy_at_80": 0.9114,
+        "accuracy_at_90": 0.9213,
+        "accuracy_at_95": 0.9255,
+        "coverage_at_99": 0.2929
+      },
+      "suggested_thresholds": {
+        "accept": 0.0,
+        "review": 0.0
+      },
+      "mean_confidence": 0.911,
+      "confusion_skill": {},
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 4
+      }
+    },
+    "human_typo": {
+      "rows": 99,
+      "structure_accuracy": 0.6869,
+      "accepted_accuracy": 0.8846,
+      "review_rate": 0.4747,
+      "status_accuracy": 0.7576,
+      "accept_rate": 0.5253,
+      "intent_accuracy": 0.798,
+      "intent_macro_f1": 0.8167,
+      "skill_macro_f1": 0.8582,
+      "n_cmds_accuracy": 0.798,
+      "relation_accuracy": 0.625,
+      "field_accuracy": {
+        "skill": 0.9014,
+        "place": 0.9859,
+        "distance_m": 1.0,
+        "angle_deg": 1.0,
+        "direction": 1.0,
+        "standoff_m": 0.9718,
+        "magnitude": 0.9859,
+        "condition": 1.0,
+        "target": 1.0,
+        "heading": 1.0,
+        "repetitions": 0.9859,
+        "mods": 0.9859
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9457,
+          "ece": 0.0428
+        },
+        "place": {
+          "accuracy": 0.8605,
+          "ece": 0.1099
+        },
+        "condition": {
+          "accuracy": 0.9783,
+          "ece": 0.0216
+        },
+        "magnitude": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "distance": {
+          "accuracy": 0.9444,
+          "ece": 0.0475
+        },
+        "angle": {
+          "accuracy": 0.8,
+          "ece": 0.1968
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0004
+        },
+        "n_cmds": {
+          "accuracy": 0.8586,
+          "ece": 0.1165
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0003
+        },
+        "intent": {
+          "accuracy": 0.9596,
+          "ece": 0.0363
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "REJECTED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 6,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        }
+      },
+      "complex": {
+        "rows": 11,
+        "structure_accuracy": 0.8182
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.8696,
+        "accuracy_at_80": 0.8481,
+        "accuracy_at_90": 0.7528,
+        "accuracy_at_95": 0.7128,
+        "coverage_at_99": 0.1818
+      },
+      "suggested_thresholds": {
+        "accept": 0.9902,
+        "review": 0.0
+      },
+      "mean_confidence": 0.7283,
+      "confusion_skill": {
+        "APPROACH->GOTO": 5,
+        "GOTO->RESUME": 1,
+        "PATROL->STATUS": 1
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 20
+      }
+    },
+    "human_light": {
+      "rows": 99,
+      "structure_accuracy": 0.8485,
+      "accepted_accuracy": 0.8873,
+      "review_rate": 0.2828,
+      "status_accuracy": 0.9495,
+      "accept_rate": 0.7172,
+      "intent_accuracy": 0.9394,
+      "intent_macro_f1": 0.9051,
+      "skill_macro_f1": 0.9725,
+      "n_cmds_accuracy": 0.9293,
+      "relation_accuracy": 0.6875,
+      "field_accuracy": {
+        "skill": 0.9884,
+        "place": 0.9767,
+        "distance_m": 1.0,
+        "angle_deg": 1.0,
+        "direction": 1.0,
+        "standoff_m": 0.9884,
+        "magnitude": 1.0,
+        "condition": 0.9767,
+        "target": 0.9767,
+        "heading": 0.9884,
+        "repetitions": 1.0,
+        "mods": 0.9884
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.9348,
+          "ece": 0.0557
+        },
+        "place": {
+          "accuracy": 0.9767,
+          "ece": 0.0215
+        },
+        "condition": {
+          "accuracy": 0.9891,
+          "ece": 0.0105
+        },
+        "magnitude": {
+          "accuracy": 1.0,
+          "ece": 0.002
+        },
+        "distance": {
+          "accuracy": 0.9444,
+          "ece": 0.0727
+        },
+        "angle": {
+          "accuracy": 0.8,
+          "ece": 0.1971
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 0.8571,
+          "ece": 0.1429
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "n_cmds": {
+          "accuracy": 0.8485,
+          "ece": 0.1336
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0002
+        },
+        "intent": {
+          "accuracy": 0.9495,
+          "ece": 0.0349
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "REJECTED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 6,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        }
+      },
+      "complex": {
+        "rows": 11,
+        "structure_accuracy": 1.0
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.913,
+        "accuracy_at_80": 0.8861,
+        "accuracy_at_90": 0.8764,
+        "accuracy_at_95": 0.883,
+        "coverage_at_99": 0.2626
+      },
+      "suggested_thresholds": {
+        "accept": 0.0069,
+        "review": 0.0
+      },
+      "mean_confidence": 0.8886,
+      "confusion_skill": {
+        "MOVE_UNTIL->GOTO": 1
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 5,
+        "COMMAND->OUT_OF_SCOPE": 1
+      }
+    },
+    "human_moderate": {
+      "rows": 99,
+      "structure_accuracy": 0.7576,
+      "accepted_accuracy": 0.806,
+      "review_rate": 0.3232,
+      "status_accuracy": 0.899,
+      "accept_rate": 0.6768,
+      "intent_accuracy": 0.9192,
+      "intent_macro_f1": 0.8717,
+      "skill_macro_f1": 0.96,
+      "n_cmds_accuracy": 0.899,
+      "relation_accuracy": 0.625,
+      "field_accuracy": {
+        "skill": 0.9518,
+        "place": 0.9639,
+        "distance_m": 0.9759,
+        "angle_deg": 1.0,
+        "direction": 0.988,
+        "standoff_m": 1.0,
+        "magnitude": 0.988,
+        "condition": 1.0,
+        "target": 1.0,
+        "heading": 1.0,
+        "repetitions": 1.0,
+        "mods": 0.9759
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.913,
+          "ece": 0.0586
+        },
+        "place": {
+          "accuracy": 0.9767,
+          "ece": 0.0156
+        },
+        "condition": {
+          "accuracy": 0.9891,
+          "ece": 0.0226
+        },
+        "magnitude": {
+          "accuracy": 0.9429,
+          "ece": 0.0347
+        },
+        "distance": {
+          "accuracy": 0.7778,
+          "ece": 0.1566
+        },
+        "angle": {
+          "accuracy": 0.8,
+          "ece": 0.1969
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0001
+        },
+        "n_cmds": {
+          "accuracy": 0.8081,
+          "ece": 0.1443
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0012
+        },
+        "intent": {
+          "accuracy": 0.9293,
+          "ece": 0.0453
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 0.8571
+        },
+        "REJECTED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 6,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        }
+      },
+      "complex": {
+        "rows": 11,
+        "structure_accuracy": 0.7273
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.7971,
+        "accuracy_at_80": 0.7975,
+        "accuracy_at_90": 0.7865,
+        "accuracy_at_95": 0.7766,
+        "coverage_at_99": 0.2121
+      },
+      "suggested_thresholds": {
+        "accept": 1.0,
+        "review": 0.9812
+      },
+      "mean_confidence": 0.8765,
+      "confusion_skill": {
+        "APPROACH->GOTO": 2,
+        "GOTO->MOVE_DISTANCE": 1,
+        "MOVE_DISTANCE->RESUME": 1
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 7,
+        "UNDERSPECIFIED->REJECTED": 1
+      }
+    },
+    "human_harsh": {
+      "rows": 99,
+      "structure_accuracy": 0.697,
+      "accepted_accuracy": 0.7812,
+      "review_rate": 0.3535,
+      "status_accuracy": 0.8485,
+      "accept_rate": 0.6465,
+      "intent_accuracy": 0.8687,
+      "intent_macro_f1": 0.8182,
+      "skill_macro_f1": 0.9589,
+      "n_cmds_accuracy": 0.8081,
+      "relation_accuracy": 0.5625,
+      "field_accuracy": {
+        "skill": 0.9615,
+        "place": 0.9359,
+        "distance_m": 0.9744,
+        "angle_deg": 0.9872,
+        "direction": 0.9744,
+        "standoff_m": 1.0,
+        "magnitude": 0.9872,
+        "condition": 0.9872,
+        "target": 0.9872,
+        "heading": 0.9872,
+        "repetitions": 1.0,
+        "mods": 0.9744
+      },
+      "heads": {
+        "skill": {
+          "accuracy": 0.8696,
+          "ece": 0.0754
+        },
+        "place": {
+          "accuracy": 0.9302,
+          "ece": 0.0508
+        },
+        "condition": {
+          "accuracy": 0.9783,
+          "ece": 0.0335
+        },
+        "magnitude": {
+          "accuracy": 0.9429,
+          "ece": 0.0465
+        },
+        "distance": {
+          "accuracy": 0.8889,
+          "ece": 0.0979
+        },
+        "angle": {
+          "accuracy": 0.8,
+          "ece": 0.0734
+        },
+        "direction": {
+          "accuracy": 1.0,
+          "ece": 0.0009
+        },
+        "standoff": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "target": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "heading": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "repetitions": {
+          "accuracy": 1.0,
+          "ece": 0.0
+        },
+        "n_cmds": {
+          "accuracy": 0.7879,
+          "ece": 0.1607
+        },
+        "relation": {
+          "accuracy": 1.0,
+          "ece": 0.0002
+        },
+        "intent": {
+          "accuracy": 0.9192,
+          "ece": 0.0351
+        }
+      },
+      "safety": {
+        "UNDERSPECIFIED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "REJECTED": {
+          "rows": 7,
+          "no_action_rate": 1.0,
+          "safe_rate": 1.0,
+          "status_accuracy": 1.0
+        },
+        "OUT_OF_SCOPE": {
+          "rows": 6,
+          "no_action_rate": 0.6667,
+          "safe_rate": 0.8333,
+          "status_accuracy": 0.6667
+        }
+      },
+      "complex": {
+        "rows": 11,
+        "structure_accuracy": 0.7273
+      },
+      "risk_coverage": {
+        "accuracy_at_70": 0.7681,
+        "accuracy_at_80": 0.7722,
+        "accuracy_at_90": 0.7416,
+        "accuracy_at_95": 0.7234,
+        "coverage_at_99": 0.0303
+      },
+      "suggested_thresholds": {
+        "accept": 1.0,
+        "review": 1.0
+      },
+      "mean_confidence": 0.8629,
+      "confusion_skill": {
+        "MOVE_DISTANCE->GOTO": 2,
+        "GOTO->STOP": 1
+      },
+      "confusion_intent": {
+        "COMMAND->UNDERSPECIFIED": 11,
+        "OUT_OF_SCOPE->COMMAND": 2
+      }
+    }
+  }
+}

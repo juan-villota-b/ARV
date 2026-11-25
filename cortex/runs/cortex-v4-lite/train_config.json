@@ -1,0 +1,23 @@
+{
+  "batch_size": 1024,
+  "epochs": 20,
+  "lr": 0.0015,
+  "weight_decay": 0.02,
+  "warmup": 0.08,
+  "patience": 5,
+  "threads": 12,
+  "model": {
+    "emb_dim": 40,
+    "char_emb": 14,
+    "char_dim": 28,
+    "char_len": 16,
+    "channels": [
+      80,
+      96,
+      128
+    ],
+    "hidden": 160,
+    "n_clauses": 3,
+    "dropout": 0.3
+  }
+}

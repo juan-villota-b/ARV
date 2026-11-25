@@ -1,0 +1,11 @@
+# Corpus v4-lite: mismos datos nuevos que v4, pero con los multiplicadores
+# de v2 para que entrene en este PC (o en una GPU de Kaggle) sin crecer a 214k.
+seed = 2026
+max_mods = 3
+train_variants = 4
+eval_variants = 1
+multi_pairs = 8
+multi_triples = 800
+ellipsis_fraction = 0.9
+perturb_fraction = 0.35
+small_skill_max = 4

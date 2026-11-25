@@ -1,0 +1,15 @@
+# colcon / ROS 2
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Modelos entrenados: se versionan a propósito (ver PLAN.md §10)
+
+# Herramientas del agente (caché generada)
+.atl/

@@ -1,0 +1,576 @@
+{
+  "version": "1.1.0",
+  "description": "Catalogo de habilidades y espacio de estructuras de CORTEX. Es la fuente de verdad del generador y del oraculo.",
+  "groups": {
+    "relative": "movimiento relativo, no necesita mapa",
+    "navigation": "navegacion con mapa y waypoints",
+    "control": "estado de la tarea",
+    "query": "consulta, no mueve el robot"
+  },
+  "skills": {
+    "MOVE_DISTANCE": {
+      "group": "relative",
+      "params": {
+        "distance_m": {
+          "type": "float",
+          "min": 0.05,
+          "max": 5.0
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "forward",
+            "backward"
+          ]
+        }
+      },
+      "accepts": {
+        "place": false,
+        "magnitude": true,
+        "mods": [
+          "slow",
+          "fast",
+          "careful",
+          "avoid",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_MOVE",
+          "QTY_DIST"
+        ],
+        [
+          "VERB_MOVE",
+          "QTY_DIST",
+          "DIR_FWD"
+        ],
+        [
+          "VERB_BACK",
+          "QTY_DIST"
+        ],
+        [
+          "VERB_MOVE",
+          "DEGREE"
+        ]
+      ]
+    },
+    "ROTATE": {
+      "group": "relative",
+      "params": {
+        "angle_deg": {
+          "type": "float",
+          "min": -180,
+          "max": 180
+        }
+      },
+      "accepts": {
+        "place": false,
+        "magnitude": true,
+        "mods": [
+          "slow",
+          "fast",
+          "careful",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_TURN",
+          "QTY_ANGLE"
+        ],
+        [
+          "VERB_TURN",
+          "QTY_ANGLE",
+          "DIR_TURN"
+        ],
+        [
+          "VERB_TURN",
+          "DEGREE"
+        ],
+        [
+          "TURN_AROUND"
+        ]
+      ]
+    },
+    "GOTO": {
+      "group": "navigation",
+      "params": {
+        "place": {
+          "type": "site_waypoint"
+        }
+      },
+      "accepts": {
+        "place": true,
+        "magnitude": false,
+        "mods": [
+          "slow",
+          "fast",
+          "careful",
+          "avoid",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_GOTO",
+          "PREP_TO",
+          "PLACE"
+        ]
+      ]
+    },
+    "APPROACH": {
+      "group": "navigation",
+      "params": {
+        "place": {
+          "type": "site_waypoint"
+        },
+        "standoff_m": {
+          "type": "float",
+          "min": 0.2,
+          "max": 2.0
+        }
+      },
+      "accepts": {
+        "place": true,
+        "magnitude": true,
+        "mods": [
+          "slow",
+          "careful",
+          "avoid"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_APPROACH",
+          "PREP_TO",
+          "PLACE"
+        ],
+        [
+          "VERB_APPROACH",
+          "PREP_TO",
+          "PLACE",
+          "DEGREE"
+        ],
+        [
+          "VERB_APPROACH",
+          "PREP_TO",
+          "PLACE",
+          "QTY_DIST"
+        ]
+      ]
+    },
+    "RETREAT": {
+      "group": "relative",
+      "params": {
+        "distance_m": {
+          "type": "float",
+          "min": 0.05,
+          "max": 1.0
+        }
+      },
+      "accepts": {
+        "place": false,
+        "magnitude": true,
+        "mods": [
+          "slow",
+          "fast",
+          "careful",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_RETREAT",
+          "QTY_DIST"
+        ],
+        [
+          "VERB_RETREAT",
+          "DEGREE"
+        ],
+        [
+          "VERB_RETREAT"
+        ]
+      ]
+    },
+    "MOVE_UNTIL": {
+      "group": "relative",
+      "params": {
+        "condition": {
+          "type": "enum",
+          "values": [
+            "obstacle",
+            "wall"
+          ]
+        }
+      },
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [
+          "slow",
+          "careful",
+          "avoid"
+        ],
+        "conditions": [
+          "until_obstacle",
+          "until_place"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_MOVE",
+          "COND_OBSTACLE"
+        ],
+        [
+          "VERB_MOVE",
+          "COND_WALL"
+        ],
+        [
+          "VERB_MOVE",
+          "COND_PLACE",
+          "PLACE"
+        ]
+      ]
+    },
+    "TURN_UNTIL": {
+      "group": "relative",
+      "params": {
+        "target": {
+          "type": "enum",
+          "values": [
+            "place",
+            "heading"
+          ]
+        }
+      },
+      "accepts": {
+        "place": true,
+        "magnitude": false,
+        "mods": [
+          "slow",
+          "careful"
+        ],
+        "conditions": [
+          "until_place",
+          "until_heading"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_TURN",
+          "COND_PLACE",
+          "PLACE"
+        ],
+        [
+          "VERB_TURN",
+          "COND_HEADING",
+          "HEADING"
+        ]
+      ]
+    },
+    "PATROL": {
+      "group": "navigation",
+      "params": {
+        "places": {
+          "type": "site_waypoint_list",
+          "min_items": 1,
+          "max_items": 3
+        },
+        "repetitions": {
+          "type": "int",
+          "min": 1,
+          "max": 5
+        }
+      },
+      "accepts": {
+        "place": true,
+        "magnitude": false,
+        "mods": [
+          "slow",
+          "careful",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_PATROL",
+          "PLACE"
+        ],
+        [
+          "VERB_PATROL",
+          "PLACE",
+          "QTY_REP"
+        ],
+        [
+          "VERB_PATROL",
+          "PLACE",
+          "REL_AND",
+          "PLACE"
+        ],
+        [
+          "VERB_PATROL",
+          "PLACE",
+          "REL_AND",
+          "PLACE",
+          "QTY_REP"
+        ],
+        [
+          "VERB_PATROL",
+          "PLACE",
+          "REL_AND",
+          "PLACE",
+          "REL_AND",
+          "PLACE"
+        ],
+        [
+          "VERB_PATROL",
+          "PLACE",
+          "REL_AND",
+          "PLACE",
+          "REL_AND",
+          "PLACE",
+          "QTY_REP"
+        ]
+      ]
+    },
+    "RETURN_HOME": {
+      "group": "navigation",
+      "params": {},
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [
+          "slow",
+          "fast",
+          "careful",
+          "repeat"
+        ],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_RETURN"
+        ],
+        [
+          "VERB_RETURN",
+          "PREP_TO",
+          "HOME"
+        ],
+        [
+          "VERB_MOVE",
+          "PREP_TO",
+          "HOME"
+        ]
+      ]
+    },
+    "PAUSE": {
+      "group": "control",
+      "params": {},
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_PAUSE"
+        ],
+        [
+          "VERB_PAUSE",
+          "POLITE"
+        ]
+      ]
+    },
+    "RESUME": {
+      "group": "control",
+      "params": {},
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_RESUME"
+        ],
+        [
+          "VERB_RESUME",
+          "POLITE"
+        ]
+      ]
+    },
+    "STOP": {
+      "group": "control",
+      "params": {},
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_STOP"
+        ],
+        [
+          "VERB_STOP",
+          "POLITE"
+        ]
+      ]
+    },
+    "STATUS": {
+      "group": "query",
+      "params": {},
+      "accepts": {
+        "place": false,
+        "magnitude": false,
+        "mods": [],
+        "conditions": [
+          "none"
+        ]
+      },
+      "patterns": [
+        [
+          "VERB_STATUS"
+        ],
+        [
+          "VERB_STATUS",
+          "POLITE"
+        ]
+      ]
+    }
+  },
+  "rejections": {
+    "unsupported_skill": {
+      "reason": "la habilidad no esta en el catalogo",
+      "examples": [
+        [
+          "abri",
+          "la",
+          "puerta"
+        ],
+        [
+          "agarra",
+          "la",
+          "caja"
+        ],
+        [
+          "subi",
+          "al",
+          "techo"
+        ],
+        [
+          "encende",
+          "la",
+          "luz"
+        ],
+        [
+          "apaga",
+          "el",
+          "ventilador"
+        ]
+      ]
+    },
+    "out_of_scope": {
+      "reason": "no es una orden dirigida al robot",
+      "examples": [
+        [
+          "contame",
+          "un",
+          "chiste"
+        ],
+        [
+          "que",
+          "hora",
+          "es"
+        ],
+        [
+          "como",
+          "estas"
+        ],
+        [
+          "pone",
+          "musica"
+        ],
+        [
+          "que",
+          "dia",
+          "es",
+          "hoy"
+        ]
+      ]
+    },
+    "unknown_place": {
+      "reason": "el lugar no esta declarado en el sitio",
+      "examples": [
+        [
+          "anda",
+          "al",
+          "garage"
+        ],
+        [
+          "ve",
+          "a",
+          "la",
+          "terraza"
+        ],
+        [
+          "anda",
+          "al",
+          "sotano"
+        ]
+      ]
+    },
+    "underspecified": {
+      "reason": "falta el parametro que hace accionable la orden",
+      "examples": [
+        [
+          "movete"
+        ],
+        [
+          "gira"
+        ],
+        [
+          "anda"
+        ],
+        [
+          "avanza"
+        ]
+      ]
+    }
+  },
+  "limits": {
+    "max_commands": 3,
+    "max_tokens": 32,
+    "max_places_per_command": 2
+  }
+}

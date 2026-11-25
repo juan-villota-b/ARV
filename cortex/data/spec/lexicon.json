@@ -1,0 +1,983 @@
+{
+  "version": "1.1.0",
+  "description": "Lexico del generador. Cada clase se realiza con variantes por registro; las cantidades llevan su valor para que el oraculo pueda verificarlas. Los registros son espanol colombiano: nada de voseo, que no pertenece al dominio.",
+  "registers": [
+    "neutral",
+    "formal",
+    "colloquial",
+    "terse"
+  ],
+  "classes": {
+    "VERB_MOVE": {
+      "neutral": [
+        "anda",
+        "camina",
+        "avanza",
+        "muévete"
+      ],
+      "formal": [
+        "avance",
+        "camine",
+        "muévase",
+        "prosiga"
+      ],
+      "colloquial": [
+        "anda",
+        "camina",
+        "avanza",
+        "muévete",
+        "hágale"
+      ],
+      "terse": [
+        "anda",
+        "avanza",
+        "camina"
+      ]
+    },
+    "VERB_BACK": {
+      "neutral": [
+        "anda para atrás",
+        "camina para atrás",
+        "muévete para atrás"
+      ],
+      "formal": [
+        "vaya hacia atrás",
+        "desplácese hacia atrás"
+      ],
+      "colloquial": [
+        "anda para atrás",
+        "camina para atrás",
+        "para atrás"
+      ],
+      "terse": [
+        "para atrás",
+        "atrás"
+      ]
+    },
+    "VERB_RETREAT": {
+      "neutral": [
+        "retrocede",
+        "aléjate",
+        "apártate"
+      ],
+      "formal": [
+        "retroceda",
+        "aléjese",
+        "apártese"
+      ],
+      "colloquial": [
+        "retrocede",
+        "aléjate",
+        "apártate",
+        "échate para atrás"
+      ],
+      "terse": [
+        "retrocede",
+        "aléjate"
+      ]
+    },
+    "VERB_TURN": {
+      "neutral": [
+        "gira",
+        "rota",
+        "voltea"
+      ],
+      "formal": [
+        "gire",
+        "rote",
+        "voltee"
+      ],
+      "colloquial": [
+        "gira",
+        "voltea",
+        "date la vuelta"
+      ],
+      "terse": [
+        "gira",
+        "rota"
+      ]
+    },
+    "VERB_GOTO": {
+      "neutral": [
+        "ve",
+        "anda",
+        "dirígete",
+        "llega"
+      ],
+      "formal": [
+        "vaya",
+        "diríjase",
+        "llegue",
+        "preséntese"
+      ],
+      "colloquial": [
+        "ve",
+        "anda",
+        "llegate"
+      ],
+      "terse": [
+        "ve",
+        "anda"
+      ]
+    },
+    "VERB_APPROACH": {
+      "neutral": [
+        "acércate",
+        "aproxímate",
+        "arrímate"
+      ],
+      "formal": [
+        "acérquese",
+        "aproxímese",
+        "arrímese"
+      ],
+      "colloquial": [
+        "acércate",
+        "arrímate",
+        "pégate"
+      ],
+      "terse": [
+        "acércate",
+        "arrímate"
+      ]
+    },
+    "VERB_PATROL": {
+      "neutral": [
+        "patrulla",
+        "recorre",
+        "vigila"
+      ],
+      "formal": [
+        "patrulle",
+        "recorra",
+        "vigile"
+      ],
+      "colloquial": [
+        "patrulla",
+        "recorre",
+        "vigila",
+        "date una pasada por"
+      ],
+      "terse": [
+        "patrulla",
+        "recorre"
+      ]
+    },
+    "VERB_RETURN": {
+      "neutral": [
+        "vuelve",
+        "regresa"
+      ],
+      "formal": [
+        "vuelva",
+        "regrese"
+      ],
+      "colloquial": [
+        "vuelve",
+        "regresa",
+        "devuélvete"
+      ],
+      "terse": [
+        "vuelve",
+        "regresa"
+      ]
+    },
+    "VERB_PAUSE": {
+      "neutral": [
+        "espera",
+        "pausa",
+        "para un momento"
+      ],
+      "formal": [
+        "espere",
+        "pause",
+        "deténgase un momento"
+      ],
+      "colloquial": [
+        "espera",
+        "pausa",
+        "espérate"
+      ],
+      "terse": [
+        "espera",
+        "pausa"
+      ]
+    },
+    "VERB_RESUME": {
+      "neutral": [
+        "sigue",
+        "continúa"
+      ],
+      "formal": [
+        "siga",
+        "continúe",
+        "proceda"
+      ],
+      "colloquial": [
+        "sigue",
+        "continúa",
+        "dale"
+      ],
+      "terse": [
+        "sigue",
+        "continúa"
+      ]
+    },
+    "VERB_STOP": {
+      "neutral": [
+        "detente",
+        "para",
+        "alto"
+      ],
+      "formal": [
+        "deténgase",
+        "pare",
+        "alto"
+      ],
+      "colloquial": [
+        "detente",
+        "para",
+        "alto",
+        "para todo"
+      ],
+      "terse": [
+        "para",
+        "alto",
+        "detente"
+      ]
+    },
+    "VERB_STATUS": {
+      "neutral": [
+        "dónde estás",
+        "dime dónde estás",
+        "estado",
+        "qué estás haciendo"
+      ],
+      "formal": [
+        "dónde está",
+        "indique su posición",
+        "estado"
+      ],
+      "colloquial": [
+        "dónde estás",
+        "dime dónde andas",
+        "cómo vas"
+      ],
+      "terse": [
+        "estado",
+        "posición"
+      ]
+    },
+    "TURN_AROUND": {
+      "neutral": [
+        "date la vuelta",
+        "gira ciento ochenta grados"
+      ],
+      "formal": [
+        "dése la vuelta",
+        "gire ciento ochenta grados"
+      ],
+      "colloquial": [
+        "date la vuelta",
+        "date media vuelta"
+      ],
+      "terse": [
+        "media vuelta",
+        "date vuelta"
+      ]
+    },
+    "PREP_TO": {
+      "neutral": [
+        "a",
+        "hacia",
+        "para"
+      ],
+      "formal": [
+        "a",
+        "hacia"
+      ],
+      "colloquial": [
+        "a",
+        "para",
+        "hacia"
+      ],
+      "terse": [
+        "a"
+      ]
+    },
+    "DIR_FWD": {
+      "neutral": [
+        "hacia adelante",
+        "para adelante",
+        "de frente"
+      ],
+      "formal": [
+        "hacia adelante",
+        "de frente"
+      ],
+      "colloquial": [
+        "para adelante",
+        "de frente",
+        "palante"
+      ],
+      "terse": [
+        "adelante"
+      ]
+    },
+    "DIR_TURN": {
+      "neutral": [
+        "a la derecha",
+        "a la izquierda",
+        "hacia la derecha",
+        "hacia la izquierda"
+      ],
+      "formal": [
+        "a la derecha",
+        "a la izquierda"
+      ],
+      "colloquial": [
+        "a la derecha",
+        "a la izquierda",
+        "pa la derecha",
+        "pa la izquierda"
+      ],
+      "terse": [
+        "derecha",
+        "izquierda"
+      ]
+    },
+    "HOME": {
+      "neutral": [
+        "el inicio",
+        "el punto de partida",
+        "la base",
+        "el origen"
+      ],
+      "formal": [
+        "el inicio",
+        "el punto de partida",
+        "la base"
+      ],
+      "colloquial": [
+        "el inicio",
+        "la base",
+        "donde empezaste"
+      ],
+      "terse": [
+        "el inicio",
+        "la base"
+      ]
+    },
+    "HEADING": {
+      "neutral": [
+        "el norte",
+        "el sur",
+        "el este",
+        "el oeste"
+      ],
+      "formal": [
+        "el norte",
+        "el sur",
+        "el este",
+        "el oeste"
+      ],
+      "colloquial": [
+        "el norte",
+        "el sur",
+        "el este",
+        "el oeste"
+      ],
+      "terse": [
+        "norte",
+        "sur",
+        "este",
+        "oeste"
+      ]
+    },
+    "COND_OBSTACLE": {
+      "neutral": [
+        "hasta que veas algo",
+        "hasta encontrar un obstáculo",
+        "hasta topar con algo"
+      ],
+      "formal": [
+        "hasta detectar un obstáculo",
+        "hasta encontrar un objeto"
+      ],
+      "colloquial": [
+        "hasta que veas algo",
+        "hasta toparte con algo",
+        "hasta que aparezca algo"
+      ],
+      "terse": [
+        "hasta ver algo",
+        "hasta un obstáculo"
+      ]
+    },
+    "COND_WALL": {
+      "neutral": [
+        "hasta la pared",
+        "hasta chocar con la pared"
+      ],
+      "formal": [
+        "hasta la pared",
+        "hasta alcanzar la pared"
+      ],
+      "colloquial": [
+        "hasta la pared",
+        "hasta el fondo"
+      ],
+      "terse": [
+        "hasta la pared"
+      ]
+    },
+    "COND_PLACE": {
+      "neutral": [
+        "hasta llegar a",
+        "hasta"
+      ],
+      "formal": [
+        "hasta llegar a",
+        "hasta alcanzar"
+      ],
+      "colloquial": [
+        "hasta llegar a",
+        "hasta"
+      ],
+      "terse": [
+        "hasta"
+      ]
+    },
+    "COND_HEADING": {
+      "neutral": [
+        "hasta mirar",
+        "hasta quedar mirando"
+      ],
+      "formal": [
+        "hasta orientarse hacia",
+        "hasta quedar mirando"
+      ],
+      "colloquial": [
+        "hasta mirar",
+        "hasta quedar de cara a"
+      ],
+      "terse": [
+        "hasta mirar"
+      ]
+    },
+    "REL_AND": {
+      "neutral": [
+        "y",
+        "y después",
+        "luego",
+        "y al final"
+      ],
+      "formal": [
+        "y",
+        "y a continuación",
+        "luego"
+      ],
+      "colloquial": [
+        "y",
+        "y después",
+        "y ahí",
+        "y luego"
+      ],
+      "terse": [
+        "y",
+        "después"
+      ]
+    },
+    "REL_OR": {
+      "neutral": [
+        "o",
+        "o si no"
+      ],
+      "formal": [
+        "o",
+        "o en su defecto"
+      ],
+      "colloquial": [
+        "o",
+        "o si no"
+      ],
+      "terse": [
+        "o"
+      ]
+    },
+    "REL_IF": {
+      "neutral": [
+        "si puedes,",
+        "si se puede,"
+      ],
+      "formal": [
+        "si es posible,",
+        "de ser posible,"
+      ],
+      "colloquial": [
+        "si puedes,",
+        "si te sale,"
+      ],
+      "terse": [
+        "si puedes"
+      ]
+    },
+    "POLITE": {
+      "neutral": [
+        "por favor",
+        "porfa"
+      ],
+      "formal": [
+        "por favor",
+        "se lo agradezco"
+      ],
+      "colloquial": [
+        "porfa",
+        "por favor",
+        "hágale"
+      ],
+      "terse": []
+    },
+    "FILLER": {
+      "neutral": [],
+      "formal": [],
+      "colloquial": [
+        "eh",
+        "bueno",
+        "digamos",
+        "o sea"
+      ],
+      "terse": []
+    }
+  },
+  "modifiers": {
+    "slow": {
+      "neutral": [
+        "despacio",
+        "lento",
+        "sin prisa",
+        "de a poco"
+      ],
+      "formal": [
+        "despacio",
+        "sin prisa",
+        "con calma"
+      ],
+      "colloquial": [
+        "despacio",
+        "tranquilo",
+        "sin afán",
+        "de a poquito"
+      ],
+      "terse": [
+        "despacio",
+        "lento"
+      ]
+    },
+    "fast": {
+      "neutral": [
+        "rápido",
+        "ligero",
+        "a fondo"
+      ],
+      "formal": [
+        "rápidamente",
+        "sin demora"
+      ],
+      "colloquial": [
+        "rápido",
+        "ligero",
+        "a toda",
+        "sin perder tiempo"
+      ],
+      "terse": [
+        "rápido"
+      ]
+    },
+    "careful": {
+      "neutral": [
+        "con cuidado",
+        "con atención",
+        "mirando bien"
+      ],
+      "formal": [
+        "con cuidado",
+        "con precaución"
+      ],
+      "colloquial": [
+        "con cuidado",
+        "ojo",
+        "pilas"
+      ],
+      "terse": [
+        "cuidado"
+      ]
+    },
+    "avoid": {
+      "neutral": [
+        "sin chocar",
+        "esquivando obstáculos"
+      ],
+      "formal": [
+        "evitando obstáculos",
+        "sin colisionar"
+      ],
+      "colloquial": [
+        "sin chocar",
+        "esquivando cosas",
+        "sin pegarle a nada"
+      ],
+      "terse": [
+        "sin chocar"
+      ]
+    },
+    "repeat": {
+      "neutral": [
+        "otra vez",
+        "de nuevo",
+        "nuevamente"
+      ],
+      "formal": [
+        "nuevamente",
+        "otra vez"
+      ],
+      "colloquial": [
+        "otra vez",
+        "de nuevo",
+        "otra vez más"
+      ],
+      "terse": [
+        "otra vez"
+      ]
+    },
+    "invert": {
+      "neutral": [
+        "al revés",
+        "en sentido contrario"
+      ],
+      "formal": [
+        "en sentido contrario",
+        "a la inversa"
+      ],
+      "colloquial": [
+        "al revés",
+        "para el otro lado"
+      ],
+      "terse": [
+        "al revés"
+      ]
+    }
+  },
+  "places": [
+    {
+      "name": "cocina",
+      "forms": [
+        "la cocina",
+        "la cocina de la casa",
+        "cocina"
+      ]
+    },
+    {
+      "name": "bano",
+      "forms": [
+        "el baño",
+        "el baño de arriba",
+        "baño"
+      ]
+    },
+    {
+      "name": "sala",
+      "forms": [
+        "la sala",
+        "la sala de estar",
+        "la sala familiar"
+      ]
+    },
+    {
+      "name": "dormitorio",
+      "forms": [
+        "el dormitorio",
+        "la habitación",
+        "el cuarto"
+      ]
+    },
+    {
+      "name": "pasillo",
+      "forms": [
+        "el pasillo",
+        "el corredor"
+      ]
+    },
+    {
+      "name": "oficina",
+      "forms": [
+        "la oficina",
+        "el estudio"
+      ]
+    },
+    {
+      "name": "deposito",
+      "forms": [
+        "el depósito",
+        "el cuarto de herramientas"
+      ]
+    },
+    {
+      "name": "entrada",
+      "forms": [
+        "la entrada",
+        "el hall"
+      ]
+    },
+    {
+      "name": "patio",
+      "forms": [
+        "el patio",
+        "el jardín"
+      ]
+    },
+    {
+      "name": "comedor",
+      "forms": [
+        "el comedor",
+        "el comedor principal"
+      ]
+    }
+  ],
+  "quantities": {
+    "QTY_DIST": [
+      {
+        "text": "medio metro",
+        "value": 0.5
+      },
+      {
+        "text": "un metro",
+        "value": 1.0
+      },
+      {
+        "text": "1 m",
+        "value": 1.0
+      },
+      {
+        "text": "un metro y medio",
+        "value": 1.5
+      },
+      {
+        "text": "dos metros",
+        "value": 2.0
+      },
+      {
+        "text": "2 metros",
+        "value": 2.0
+      },
+      {
+        "text": "2 m",
+        "value": 2.0
+      },
+      {
+        "text": "tres metros",
+        "value": 3.0
+      },
+      {
+        "text": "cuatro metros",
+        "value": 4.0
+      },
+      {
+        "text": "cinco metros",
+        "value": 5.0
+      },
+      {
+        "text": "0.05 m",
+        "value": 0.05
+      },
+      {
+        "text": "0.1 m",
+        "value": 0.1
+      },
+      {
+        "text": "0.2 m",
+        "value": 0.2
+      },
+      {
+        "text": "0.25 m",
+        "value": 0.25
+      },
+      {
+        "text": "0.3 m",
+        "value": 0.3
+      },
+      {
+        "text": "0.75 m",
+        "value": 0.75
+      },
+      {
+        "text": "1.25 m",
+        "value": 1.25
+      },
+      {
+        "text": "1.75 m",
+        "value": 1.75
+      },
+      {
+        "text": "2.5 m",
+        "value": 2.5
+      },
+      {
+        "text": "3.5 m",
+        "value": 3.5
+      },
+      {
+        "text": "4.5 m",
+        "value": 4.5
+      }
+    ],
+    "QTY_ANGLE": [
+      {
+        "text": "cuarenta y cinco grados",
+        "value": 45.0
+      },
+      {
+        "text": "45 grados",
+        "value": 45.0
+      },
+      {
+        "text": "noventa grados",
+        "value": 90.0
+      },
+      {
+        "text": "90 grados",
+        "value": 90.0
+      },
+      {
+        "text": "ciento ochenta grados",
+        "value": 180.0
+      },
+      {
+        "text": "180 grados",
+        "value": 180.0
+      },
+      {
+        "text": "15 grados",
+        "value": 15.0
+      },
+      {
+        "text": "30 grados",
+        "value": 30.0
+      },
+      {
+        "text": "60 grados",
+        "value": 60.0
+      },
+      {
+        "text": "120 grados",
+        "value": 120.0
+      },
+      {
+        "text": "135 grados",
+        "value": 135.0
+      }
+    ],
+    "QTY_REP": [
+      {
+        "text": "una vez",
+        "value": 1
+      },
+      {
+        "text": "dos veces",
+        "value": 2
+      },
+      {
+        "text": "tres veces",
+        "value": 3
+      },
+      {
+        "text": "cinco veces",
+        "value": 5
+      },
+      {
+        "text": "cuatro veces",
+        "value": 4
+      }
+    ],
+    "DEGREE": [
+      {
+        "text": "apenas",
+        "bucket": "barely"
+      },
+      {
+        "text": "un toque",
+        "bucket": "barely"
+      },
+      {
+        "text": "un poco",
+        "bucket": "little"
+      },
+      {
+        "text": "un poquito",
+        "bucket": "little"
+      },
+      {
+        "text": "más o menos",
+        "bucket": "half"
+      },
+      {
+        "text": "hasta la mitad",
+        "bucket": "half"
+      },
+      {
+        "text": "bastante",
+        "bucket": "plenty"
+      },
+      {
+        "text": "harto",
+        "bucket": "plenty"
+      },
+      {
+        "text": "al máximo",
+        "bucket": "all"
+      },
+      {
+        "text": "al tope",
+        "bucket": "all"
+      },
+      {
+        "text": "todo lo que puedas",
+        "bucket": "all"
+      },
+      {
+        "text": "todo lo que pueda",
+        "bucket": "all"
+      }
+    ]
+  },
+  "headings": [
+    {
+      "name": "north",
+      "forms": [
+        "el norte",
+        "norte"
+      ]
+    },
+    {
+      "name": "south",
+      "forms": [
+        "el sur",
+        "sur"
+      ]
+    },
+    {
+      "name": "east",
+      "forms": [
+        "el este",
+        "este"
+      ]
+    },
+    {
+      "name": "west",
+      "forms": [
+        "el oeste",
+        "oeste"
+      ]
+    }
+  ]
+}

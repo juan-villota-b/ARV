@@ -1,0 +1,97 @@
+{
+  "description": "Sitio del robot: cada lugar declara sus alias de superficie. Editable sin reentrenar.",
+  "places": [
+    {
+      "id": "cocina",
+      "aliases": [
+        "cocina",
+        "la cocina",
+        "la cocina de la casa"
+      ]
+    },
+    {
+      "id": "bano",
+      "aliases": [
+        "bano",
+        "el baño",
+        "el baño de arriba",
+        "baño"
+      ]
+    },
+    {
+      "id": "sala",
+      "aliases": [
+        "sala",
+        "la sala",
+        "la sala de estar",
+        "la sala familiar"
+      ]
+    },
+    {
+      "id": "dormitorio",
+      "aliases": [
+        "dormitorio",
+        "el dormitorio",
+        "la habitación",
+        "el cuarto"
+      ]
+    },
+    {
+      "id": "pasillo",
+      "aliases": [
+        "pasillo",
+        "el pasillo",
+        "el corredor"
+      ]
+    },
+    {
+      "id": "oficina",
+      "aliases": [
+        "oficina",
+        "la oficina",
+        "el estudio"
+      ]
+    },
+    {
+      "id": "deposito",
+      "aliases": [
+        "deposito",
+        "el depósito",
+        "el cuarto de herramientas"
+      ]
+    },
+    {
+      "id": "entrada",
+      "aliases": [
+        "entrada",
+        "la entrada",
+        "el hall"
+      ]
+    },
+    {
+      "id": "patio",
+      "aliases": [
+        "patio",
+        "el patio",
+        "el jardín"
+      ]
+    },
+    {
+      "id": "comedor",
+      "aliases": [
+        "comedor",
+        "el comedor",
+        "el comedor principal"
+      ]
+    },
+    {
+      "id": "habitacion_2",
+      "aliases": [
+        "la habitación 2",
+        "habitación 2",
+        "el cuarto 2",
+        "cuarto 2"
+      ]
+    }
+  ]
+}

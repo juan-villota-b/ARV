@@ -1,0 +1,201 @@
+{
+  "version": "1.1.0",
+  "description": "Interfaz de CORTEX con ARV. Es el unico acoplamiento entre los dos proyectos.",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "change": "El objeto de comando declara todos los campos que el modelo predice (direction, standoff_m, places, repetitions, target, heading). MOVE_UNTIL declara target en vez de condition. Sin esto el contrato no podia transportar la salida."
+    },
+    {
+      "version": "1.0.0",
+      "change": "Primera version."
+    }
+  ],
+  "input": {
+    "max_tokens": 32,
+    "max_turns": 2,
+    "fields": {
+      "text": "UTF-8, espanol crudo, sin preprocesar",
+      "turn": "0 = frase suelta, 1 = segunda frase de una secuencia"
+    }
+  },
+  "output": {
+    "status": [
+      "accepted",
+      "review",
+      "rejected",
+      "out_of_scope"
+    ],
+    "relations": [
+      "sequence",
+      "alternative",
+      "conditional"
+    ],
+    "conditions": [
+      "none",
+      "until_obstacle",
+      "until_place",
+      "until_heading"
+    ],
+    "mods": [
+      "slow",
+      "fast",
+      "careful",
+      "avoid",
+      "repeat",
+      "invert"
+    ],
+    "magnitude": [
+      "barely",
+      "little",
+      "half",
+      "plenty",
+      "all"
+    ],
+    "max_commands": 3,
+    "top_level_fields": [
+      "contract_version",
+      "status",
+      "noul",
+      "n_cmds",
+      "relation",
+      "commands",
+      "model"
+    ],
+    "command_fields": [
+      "skill",
+      "place",
+      "places",
+      "distance_m",
+      "angle_deg",
+      "direction",
+      "standoff_m",
+      "magnitude",
+      "condition",
+      "target",
+      "heading",
+      "repetitions",
+      "mods",
+      "conf"
+    ],
+    "field_rules": {
+      "place": "string libre o null; MOVE_UNTIL lo usa cuando target = place",
+      "places": "lista de strings, vacia cuando no aplica",
+      "direction": "forward | backward | null",
+      "target": "MOVE_UNTIL: obstacle | wall | place; TURN_UNTIL: place | heading; resto null",
+      "heading": "north | south | east | west | null",
+      "conf": "probabilidad calibrada en [0, 1]"
+    }
+  },
+  "skills": {
+    "MOVE_DISTANCE": {
+      "params": {
+        "distance_m": {
+          "min": 0.05,
+          "max": 5.0
+        },
+        "direction": [
+          "forward",
+          "backward"
+        ]
+      }
+    },
+    "ROTATE": {
+      "params": {
+        "angle_deg": {
+          "min": -180,
+          "max": 180
+        }
+      }
+    },
+    "GOTO": {
+      "params": {
+        "place": "site_waypoint"
+      }
+    },
+    "APPROACH": {
+      "params": {
+        "place": "site_waypoint",
+        "standoff_m": {
+          "min": 0.2,
+          "max": 2.0
+        }
+      }
+    },
+    "RETREAT": {
+      "params": {
+        "distance_m": {
+          "min": 0.05,
+          "max": 1.0
+        }
+      }
+    },
+    "MOVE_UNTIL": {
+      "params": {
+        "target": [
+          "obstacle",
+          "wall",
+          "place"
+        ],
+        "place": "site_waypoint (solo cuando target = place)"
+      }
+    },
+    "TURN_UNTIL": {
+      "params": {
+        "target": [
+          "place",
+          "heading"
+        ],
+        "heading": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "place": "site_waypoint (solo cuando target = place)"
+      }
+    },
+    "PATROL": {
+      "params": {
+        "places": "site_waypoint[]",
+        "repetitions": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    },
+    "RETURN_HOME": {
+      "params": {}
+    },
+    "PAUSE": {
+      "params": {}
+    },
+    "RESUME": {
+      "params": {}
+    },
+    "STOP": {
+      "params": {}
+    },
+    "STATUS": {
+      "params": {}
+    }
+  },
+  "rejected_examples": [
+    "abrir puertas",
+    "agarrar objetos",
+    "subir escaleras",
+    "hablar"
+  ],
+  "guarantees": [
+    "structure_valid",
+    "skill_in_catalog",
+    "confidence_calibrated",
+    "text_normalization_fixed"
+  ],
+  "not_guaranteed": [
+    "place_exists_in_site",
+    "skill_currently_reachable",
+    "motion_safety",
+    "user_truthfulness"
+  ]
+}

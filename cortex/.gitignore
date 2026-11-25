@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Dataset: el JSONL sin comprimir se regenera con `make data`;
+# el .jsonl.gz congelado sí se versiona porque es el dataset oficial.
+data/generated/*.jsonl
+
+# Corridas: se versiona solo el checkpoint congelado.
+runs/*
+!runs/cortex-v4-lite/
+!runs/cortex-v4-lite/**
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+*.swp
+data/report-regen.json
