@@ -26,5 +26,10 @@ src/arv_bringup/materials/_test*.png
 *.orig
 *.rej
 
-# Herramientas del agente (caché generada)
+# Artefactos de agentes (locales, no se versionan)
 .atl/
+odd/
+.opencode/
+.claude/
+.cursor/
+.agent/

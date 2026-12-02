@@ -235,8 +235,7 @@ ARV/
 │   ├── evidence/              # logs crudos de la demo
 │   └── maps/                  # previews 2D y screenshots de Gazebo
 ├── test/                      # 62 tests puros (test_core, test_grid, test_route, test_nav2_params)
-├── research/floorplans.json   # fuente de los planos reales
-└── odd/tasks/                 # documento de trabajo ODD
+└── research/floorplans.json   # fuente de los planos reales
 ```
 
 ---
