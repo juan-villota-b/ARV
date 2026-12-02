@@ -8,8 +8,23 @@ __pycache__/
 *.pyc
 .venv/
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Artefactos de prueba generados (los fixtures _test_gt y site__test sí se versionan)
+docs/maps/_test*.png
+src/arv_bringup/worlds/_test.sdf
+src/arv_bringup/materials/_test*.png
 
 # Modelos entrenados: se versionan a propósito (ver PLAN.md §10)
+
+# Editor / SO
+.DS_Store
+*.swp
+*.orig
+*.rej
 
 # Herramientas del agente (caché generada)
 .atl/
