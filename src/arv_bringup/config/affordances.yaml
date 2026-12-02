@@ -1,0 +1,35 @@
+# ARV affordance policy. Skills not listed fall back to the code defaults in
+# arv_core/affordances.py. Ranges are in SI units.
+skills:
+  MOVE_DISTANCE:
+    distance_m: {min: 0.05, max: 5.0}
+    direction: [forward, backward]
+    preconditions: [odometry]
+    guards: {clearance_m: 0.25, backward_clearance_m: 0.20}
+  ROTATE:
+    angle_deg: {min: -180.0, max: 180.0}
+    preconditions: [odometry]
+  RETREAT:
+    distance_m: {min: 0.05, max: 1.0}
+    preconditions: [odometry]
+    guards: {backward_clearance_m: 0.20}
+  MOVE_UNTIL:
+    target: [obstacle, wall, place]
+    preconditions: [lidar]
+  TURN_UNTIL:
+    target: [place, heading]
+    preconditions: [odometry]
+  GOTO:
+    preconditions: [map_loaded, localized]
+  APPROACH:
+    standoff_m: {min: 0.2, max: 2.0}
+    preconditions: [map_loaded, localized]
+  RETURN_HOME:
+    preconditions: [map_loaded, localized]
+  PATROL:
+    repetitions: {min: 1, max: 5}
+    preconditions: [map_loaded, localized]
+  PAUSE: {}
+  RESUME: {}
+  STOP: {}
+  STATUS: {}
