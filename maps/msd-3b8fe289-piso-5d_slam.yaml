@@ -1,0 +1,7 @@
+image: msd-3b8fe289-piso-5d_slam.pgm
+mode: trinary
+resolution: 0.050
+origin: [-7.426, -7.294, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

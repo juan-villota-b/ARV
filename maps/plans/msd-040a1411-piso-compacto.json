@@ -1,0 +1,366 @@
+{
+  "slug": "msd-040a1411-piso-compacto",
+  "title": "Piso compacto de 2 dormitorios (MSD 040a1411)",
+  "source_url": "https://huggingface.co/datasets/philippds/modified-swiss-dwellings-enriched/viewer/default/train?row=4019",
+  "license": "CC BY 4.0",
+  "estimated": false,
+  "footprint": {
+    "width_m": 9.7,
+    "depth_m": 9.6
+  },
+  "wall_height_m": 2.5,
+  "wall_thickness_m": 0.12,
+  "start": [
+    4.21,
+    3.74,
+    0
+  ],
+  "seal_exterior": true,
+  "walls": [
+    [
+      4.78,
+      5.05,
+      5.35,
+      5.05
+    ],
+    [
+      5.28,
+      0.18,
+      5.28,
+      1.98
+    ],
+    [
+      5.28,
+      2.8,
+      5.28,
+      5.05
+    ],
+    [
+      0.44,
+      2.88,
+      3.52,
+      2.88
+    ],
+    [
+      4.74,
+      2.88,
+      5.3,
+      2.88
+    ],
+    [
+      4.77,
+      4.98,
+      4.77,
+      5.5
+    ],
+    [
+      4.77,
+      6.33,
+      4.77,
+      9.54
+    ],
+    [
+      0.28,
+      0.2,
+      0.28,
+      9.54
+    ],
+    [
+      0.06,
+      0.06,
+      9.64,
+      0.06
+    ],
+    [
+      0.47,
+      0.51,
+      1.04,
+      0.51
+    ],
+    [
+      9.44,
+      0.12,
+      9.44,
+      2.79
+    ],
+    [
+      9.44,
+      3.79,
+      9.44,
+      9.54
+    ],
+    [
+      5.31,
+      5.08,
+      9.28,
+      5.08
+    ],
+    [
+      1.06,
+      0.23,
+      1.06,
+      0.55
+    ],
+    [
+      0.38,
+      8.76,
+      3.69,
+      8.76
+    ],
+    [
+      4.64,
+      8.76,
+      9.34,
+      8.76
+    ],
+    [
+      0.39,
+      5.34,
+      3.48,
+      5.34
+    ],
+    [
+      2.21,
+      0.21,
+      2.21,
+      0.44
+    ],
+    [
+      2.21,
+      1.24,
+      2.21,
+      2.85
+    ],
+    [
+      3.48,
+      2.89,
+      3.48,
+      3.64
+    ],
+    [
+      3.48,
+      4.44,
+      3.48,
+      5.65
+    ],
+    [
+      3.48,
+      6.45,
+      3.48,
+      8.73
+    ]
+  ],
+  "doors": [
+    {
+      "x": 5.28,
+      "y": 2.39,
+      "width_m": 0.81,
+      "wall_index": 1
+    },
+    {
+      "x": 4.77,
+      "y": 5.92,
+      "width_m": 0.83,
+      "wall_index": 5
+    },
+    {
+      "x": 9.44,
+      "y": 3.29,
+      "width_m": 1.0,
+      "wall_index": 10
+    },
+    {
+      "x": 4.17,
+      "y": 8.76,
+      "width_m": 0.95,
+      "wall_index": 14
+    },
+    {
+      "x": 2.21,
+      "y": 0.84,
+      "width_m": 0.8,
+      "wall_index": 17
+    },
+    {
+      "x": 3.48,
+      "y": 4.04,
+      "width_m": 0.8,
+      "wall_index": 19
+    },
+    {
+      "x": 3.48,
+      "y": 6.05,
+      "width_m": 0.8,
+      "wall_index": 20
+    }
+  ],
+  "rooms": [
+    {
+      "name": "dormitorio_1",
+      "display_name": "dormitorio 1",
+      "aliases": [
+        "dormitorio_1",
+        "dormitorio 1",
+        "dormitorio-1",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 1",
+        "habitacion 1",
+        "cuarto 1"
+      ],
+      "center": [
+        2.26,
+        6.69
+      ],
+      "size": [
+        2.95,
+        3.25
+      ],
+      "pose": [
+        2.26,
+        6.69,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "sala_comedor",
+      "display_name": "sala-comedor",
+      "aliases": [
+        "sala_comedor",
+        "sala comedor",
+        "sala-comedor",
+        "sala",
+        "sala de estar",
+        "living",
+        "comedor"
+      ],
+      "center": [
+        6.9,
+        3.14
+      ],
+      "size": [
+        3.87,
+        4.76
+      ],
+      "pose": [
+        6.9,
+        3.14,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "pasillo_1",
+      "display_name": "pasillo 1",
+      "aliases": [
+        "pasillo_1",
+        "pasillo 1",
+        "pasillo-1",
+        "pasillo",
+        "corredor",
+        "hall",
+        "corridor"
+      ],
+      "center": [
+        4.21,
+        3.74
+      ],
+      "size": [
+        2.94,
+        8.37
+      ],
+      "pose": [
+        4.21,
+        3.74,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "cocina",
+      "display_name": "cocina",
+      "aliases": [
+        "cocina",
+        "kitchen"
+      ],
+      "center": [
+        1.67,
+        4.36
+      ],
+      "size": [
+        2.95,
+        2.35
+      ],
+      "pose": [
+        1.67,
+        4.36,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "dormitorio_2",
+      "display_name": "dormitorio 2",
+      "aliases": [
+        "dormitorio_2",
+        "dormitorio 2",
+        "dormitorio-2",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 2",
+        "habitacion 2",
+        "cuarto 2"
+      ],
+      "center": [
+        6.31,
+        6.13
+      ],
+      "size": [
+        4.38,
+        3.52
+      ],
+      "pose": [
+        6.31,
+        6.13,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "bano_1",
+      "display_name": "baño 1",
+      "aliases": [
+        "bano_1",
+        "bano 1",
+        "bano-1",
+        "baño",
+        "bano",
+        "aseo",
+        "bathroom",
+        "wc",
+        "servicio"
+      ],
+      "center": [
+        1.18,
+        0.99
+      ],
+      "size": [
+        1.68,
+        2.52
+      ],
+      "pose": [
+        1.18,
+        0.99,
+        0
+      ],
+      "tolerance_xy": 0.3
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "slug": "msd-3b8fe289-piso-5d",
+  "title": "Piso compartido de 5 dormitorios (MSD 3b8fe289)",
+  "source_url": "https://huggingface.co/datasets/philippds/modified-swiss-dwellings-enriched/viewer/default/train?row=4518",
+  "license": "CC BY 4.0",
+  "estimated": false,
+  "footprint": {
+    "width_m": 10.56,
+    "depth_m": 10.85
+  },
+  "wall_height_m": 2.5,
+  "wall_thickness_m": 0.12,
+  "start": [
+    6.53,
+    6.04,
+    0
+  ],
+  "seal_exterior": true,
+  "walls": [
+    [
+      6.59,
+      5.28,
+      6.73,
+      5.28
+    ],
+    [
+      7.53,
+      5.28,
+      10.5,
+      5.28
+    ],
+    [
+      6.05,
+      6.51,
+      6.05,
+      8.28
+    ],
+    [
+      0.06,
+      10.79,
+      10.5,
+      10.79
+    ],
+    [
+      3.47,
+      6.55,
+      5.06,
+      6.55
+    ],
+    [
+      5.86,
+      6.55,
+      6.1,
+      6.55
+    ],
+    [
+      0.65,
+      0.22,
+      1.59,
+      0.22
+    ],
+    [
+      2.59,
+      0.22,
+      4.0,
+      0.22
+    ],
+    [
+      0.09,
+      0.16,
+      0.65,
+      0.16
+    ],
+    [
+      0.27,
+      0.4,
+      0.27,
+      10.7
+    ],
+    [
+      4.0,
+      4.55,
+      5.12,
+      4.55
+    ],
+    [
+      5.92,
+      4.55,
+      6.55,
+      4.55
+    ],
+    [
+      6.03,
+      8.24,
+      6.03,
+      10.61
+    ],
+    [
+      3.5,
+      6.57,
+      3.5,
+      10.64
+    ],
+    [
+      3.73,
+      0.06,
+      10.5,
+      0.06
+    ],
+    [
+      0.45,
+      5.54,
+      3.93,
+      5.54
+    ],
+    [
+      6.57,
+      0.14,
+      6.57,
+      5.29
+    ],
+    [
+      3.95,
+      0.34,
+      3.95,
+      4.65
+    ],
+    [
+      3.95,
+      5.45,
+      3.95,
+      5.6
+    ],
+    [
+      3.95,
+      6.4,
+      3.95,
+      6.58
+    ],
+    [
+      6.06,
+      8.23,
+      6.12,
+      8.23
+    ],
+    [
+      6.92,
+      8.23,
+      7.67,
+      8.23
+    ],
+    [
+      7.69,
+      7.13,
+      7.69,
+      10.67
+    ],
+    [
+      7.64,
+      7.11,
+      8.66,
+      7.11
+    ],
+    [
+      9.46,
+      7.11,
+      9.7,
+      7.11
+    ]
+  ],
+  "doors": [
+    {
+      "x": 7.13,
+      "y": 5.28,
+      "width_m": 0.8,
+      "wall_index": 0
+    },
+    {
+      "x": 5.46,
+      "y": 6.55,
+      "width_m": 0.8,
+      "wall_index": 4
+    },
+    {
+      "x": 2.09,
+      "y": 0.22,
+      "width_m": 1.0,
+      "wall_index": 6
+    },
+    {
+      "x": 5.52,
+      "y": 4.55,
+      "width_m": 0.8,
+      "wall_index": 10
+    },
+    {
+      "x": 3.95,
+      "y": 5.05,
+      "width_m": 0.8,
+      "wall_index": 17
+    },
+    {
+      "x": 3.95,
+      "y": 6.0,
+      "width_m": 0.8,
+      "wall_index": 18
+    },
+    {
+      "x": 6.52,
+      "y": 8.23,
+      "width_m": 0.8,
+      "wall_index": 20
+    },
+    {
+      "x": 9.06,
+      "y": 7.11,
+      "width_m": 0.8,
+      "wall_index": 23
+    }
+  ],
+  "rooms": [
+    {
+      "name": "dormitorio_1",
+      "display_name": "dormitorio 1",
+      "aliases": [
+        "dormitorio_1",
+        "dormitorio 1",
+        "dormitorio-1",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 1",
+        "habitacion 1",
+        "cuarto 1"
+      ],
+      "center": [
+        5.26,
+        1.69
+      ],
+      "size": [
+        2.52,
+        4.23
+      ],
+      "pose": [
+        5.26,
+        1.69,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "pasillo_1",
+      "display_name": "pasillo 1",
+      "aliases": [
+        "pasillo_1",
+        "pasillo 1",
+        "pasillo-1",
+        "pasillo",
+        "corredor",
+        "hall",
+        "corridor"
+      ],
+      "center": [
+        6.53,
+        6.04
+      ],
+      "size": [
+        5.61,
+        3.57
+      ],
+      "pose": [
+        6.53,
+        6.04,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "dormitorio_2",
+      "display_name": "dormitorio 2",
+      "aliases": [
+        "dormitorio_2",
+        "dormitorio 2",
+        "dormitorio-2",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 2",
+        "habitacion 2",
+        "cuarto 2"
+      ],
+      "center": [
+        5.01,
+        8.99
+      ],
+      "size": [
+        2.46,
+        3.97
+      ],
+      "pose": [
+        5.01,
+        8.99,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "bano_1",
+      "display_name": "baño 1",
+      "aliases": [
+        "bano_1",
+        "bano 1",
+        "bano-1",
+        "baño",
+        "bano",
+        "aseo",
+        "bathroom",
+        "wc",
+        "servicio"
+      ],
+      "center": [
+        7.01,
+        9.65
+      ],
+      "size": [
+        1.57,
+        2.29
+      ],
+      "pose": [
+        7.01,
+        9.65,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "dormitorio_3",
+      "display_name": "dormitorio 3",
+      "aliases": [
+        "dormitorio_3",
+        "dormitorio 3",
+        "dormitorio-3",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 3",
+        "habitacion 3",
+        "cuarto 3"
+      ],
+      "center": [
+        1.85,
+        2.46
+      ],
+      "size": [
+        3.41,
+        5.05
+      ],
+      "pose": [
+        1.85,
+        2.46,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "dormitorio_4",
+      "display_name": "dormitorio 4",
+      "aliases": [
+        "dormitorio_4",
+        "dormitorio 4",
+        "dormitorio-4",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 4",
+        "habitacion 4",
+        "cuarto 4"
+      ],
+      "center": [
+        8.41,
+        3.24
+      ],
+      "size": [
+        2.98,
+        4.95
+      ],
+      "pose": [
+        8.41,
+        3.24,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "cocina",
+      "display_name": "cocina",
+      "aliases": [
+        "cocina",
+        "kitchen"
+      ],
+      "center": [
+        8.86,
+        9.21
+      ],
+      "size": [
+        1.87,
+        3.41
+      ],
+      "pose": [
+        8.86,
+        9.21,
+        0
+      ],
+      "tolerance_xy": 0.3
+    },
+    {
+      "name": "dormitorio_5",
+      "display_name": "dormitorio 5",
+      "aliases": [
+        "dormitorio_5",
+        "dormitorio 5",
+        "dormitorio-5",
+        "dormitorio",
+        "habitación",
+        "habitacion",
+        "cuarto",
+        "bedroom",
+        "habitación 5",
+        "habitacion 5",
+        "cuarto 5"
+      ],
+      "center": [
+        2.9,
+        7.23
+      ],
+      "size": [
+        3.41,
+        4.98
+      ],
+      "pose": [
+        2.9,
+        7.23,
+        0
+      ],
+      "tolerance_xy": 0.3
+    }
+  ]
+}
