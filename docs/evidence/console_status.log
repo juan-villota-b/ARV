@@ -1,0 +1,9 @@
+[sent] ¿dónde estás?
+[plan] 1 step(s): ['STATUS']
+[status] skill=STATUS nearest=cocina pose=(-2.39, 0.61, 0.25) stopped=0   
+[result] STATUS: ok pose=(-2.39, 0.61, 0.25) nearest=cocina 
+[status] skill=idle nearest=cocina pose=(-2.39, 0.61, 0.25) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.39, 0.61, 0.25) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.39, 0.61, 0.25) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.39, 0.61, 0.25) stopped=0   
+[ros2run]: Segmentation fault

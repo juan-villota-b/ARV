@@ -1,0 +1,11 @@
+[status] skill=GOTO nearest=home pose=(0.08, 1.62, 1.51) stopped=0   
+[plan] 1 step(s): ['STOP']
+[result] GOTO: stopped navigation stopped 
+[result] stopped: stopped  
+[result] stopped: stopped  
+[status] skill=stopped nearest=home pose=(0.11, 1.75, 1.38) stopped=2   
+[sent] pará
+[result] stopped: stopped  
+[result] STOP: stopped stop executed 
+[status] skill=idle nearest=home pose=(0.11, 1.76, 1.38) stopped=3   
+[status] skill=idle nearest=home pose=(0.11, 1.76, 1.38) stopped=3   

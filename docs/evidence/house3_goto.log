@@ -1,0 +1,78 @@
+[sent] ve al dormitorio 1
+[plan] 1 step(s): ['GOTO']
+[status] skill=stopped nearest=cocina pose=(2.37, 3.19, 0.44) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.34, 3.20, 0.34) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.28, 3.20, -0.22) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.33, 3.18, -1.07) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.37, 3.05, -1.47) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.37, 2.72, -1.54) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.37, 2.53, -1.53) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.37, 2.37, -1.56) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.36, 2.17, -1.58) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.35, 1.82, -1.52) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.37, 1.63, -1.47) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.39, 1.47, -1.40) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.43, 1.29, -1.41) stopped=2   
+[status] skill=GOTO nearest=cocina pose=(2.43, 0.98, -1.72) stopped=2   
+[status] skill=GOTO nearest=home pose=(2.30, 0.74, -2.26) stopped=2   
+[status] skill=GOTO nearest=home pose=(2.20, 0.65, -2.48) stopped=2   
+[status] skill=GOTO nearest=home pose=(2.05, 0.54, -2.55) stopped=2   
+[status] skill=GOTO nearest=home pose=(1.75, 0.37, -2.63) stopped=2   
+[status] skill=GOTO nearest=home pose=(1.60, 0.27, -2.63) stopped=2   
+[status] skill=GOTO nearest=home pose=(1.43, 0.20, -2.72) stopped=2   
+[status] skill=GOTO nearest=home pose=(1.29, 0.12, -2.68) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.99, -0.06, -2.67) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.85, -0.13, -2.73) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.70, -0.19, -2.81) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.53, -0.24, -2.86) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.18, -0.34, -2.86) stopped=2   
+[status] skill=GOTO nearest=home pose=(0.02, -0.40, -2.79) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.13, -0.48, -2.61) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.28, -0.59, -2.42) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.38, -0.70, -2.31) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.52, -0.86, -2.30) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.66, -1.01, -2.34) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.88, -1.31, -2.03) stopped=2   
+[status] skill=GOTO nearest=home pose=(-0.95, -1.48, -1.85) stopped=2   
+[status] skill=GOTO nearest=home pose=(-1.01, -1.64, -1.70) stopped=2   
+[status] skill=GOTO nearest=home pose=(-1.03, -1.81, -1.59) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.04, -2.17, -1.57) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.04, -2.33, -1.58) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.05, -2.49, -1.59) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.05, -2.65, -1.62) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.08, -2.98, -1.67) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.09, -3.17, -1.69) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.11, -3.34, -1.66) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.12, -3.51, -1.65) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.16, -3.87, -1.73) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.18, -4.04, -1.55) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.16, -4.18, -0.83) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.15, -4.20, -0.34) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   
+[status] skill=GOTO nearest=dormitorio_1 pose=(-1.17, -4.19, -0.12) stopped=2   

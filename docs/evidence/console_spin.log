@@ -1,0 +1,57 @@
+[sent] date cinco vueltas
+[status] skill=SPIN nearest=bano_1 pose=(-3.54, -2.81, 0.22) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.80, 0.89) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.59, -2.78, 1.59) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.75, 2.36) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.78, -3.13) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.78, -2.33) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.76, -1.52) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.76, -0.72) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.76, 0.09) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.77, 0.87) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, 1.70) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.78, 2.48) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.80, -3.00) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.54, -2.81, -2.19) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.54, -2.82, -1.40) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.55, -2.79, -0.59) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.77, 0.21) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.76, 0.99) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.79, 1.79) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.60, -2.76, 2.58) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.79, -2.91) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.79, -2.09) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, -1.27) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, -0.49) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.80, 0.31) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.82, 1.12) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.60, -2.80, 1.90) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.79, 2.73) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, -2.78) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.77, -1.98) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.77, -1.19) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, -0.42) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.78, 0.42) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.56, -2.80, 1.25) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.80, 2.04) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.79, 2.82) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.55, -2.78, -2.65) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.57, -2.78, -1.85) stopped=0   
+[status] skill=SPIN nearest=bano_1 pose=(-3.58, -2.79, -1.05) stopped=0   
+[result] SPIN: ok spun 5 turns (1800 deg) 
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.59, -2.77, -0.59) stopped=0   

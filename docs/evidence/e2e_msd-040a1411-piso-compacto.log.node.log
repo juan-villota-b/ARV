@@ -1,0 +1,42 @@
+[INFO] [launch]: All log files can be found below ~/.ros/log/2026-11-29-18-23-01-888558-host-2027655
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [cortex_bridge-1]: process started with pid [2027679]
+[INFO] [task_manager-2]: process started with pid [2027680]
+[cortex_bridge-1] [0m[INFO] [1795994582.441399845] [cortex_bridge]: site entity linker: 7 places from <repo>/sites/site_msd-040a1411-piso-compacto.yaml[0m
+[cortex_bridge-1] [0m[INFO] [1795994582.443349128] [cortex_bridge]: starting CORTEX service: <repo>/cortex/.venv/bin/python <repo>/tools/cortex_service.py --host 127.0.0.1 --port 8765 --run-dir <repo>/cortex/runs/cortex-v4-lite --site <repo>/cortex/configs/site.json[0m
+[cortex_bridge-1] [0m[INFO] [1795994583.445496156] [cortex_bridge]: CORTEX service ready[0m
+[cortex_bridge-1] [0m[INFO] [1795994583.455591644] [cortex_bridge]: CORTEX bridge ready: 127.0.0.1:8765 -> /arv/contract[0m
+[task_manager-2] [0m[INFO] [1795994583.504346455] [task_manager]: site msd-040a1411-piso-compacto: 7 places (bano_1, cocina, dormitorio_1, dormitorio_2, home, pasillo_1, sala_comedor)[0m
+[task_manager-2] [0m[INFO] [1795994583.524169148] [task_manager]: task manager ready[0m
+[cortex_bridge-1] [0m[INFO] [1795994606.625884791] [cortex_bridge]: text='¿dónde estás?' status=accepted n_cmds=1 latency=32.0 ms[0m
+[task_manager-2] [0m[INFO] [1795994606.688796028] [task_manager]: queued 1 step(s) from '¿dónde estás?': ['STATUS'][0m
+[task_manager-2] [0m[INFO] [1795994606.697928408] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795994606.699701481] [task_manager]: step 1/1: STATUS[0m
+[task_manager-2] [0m[INFO] [1795994606.701962909] [task_manager]: STATUS -> ok: pose=(0.00, -0.00, -0.00) nearest=home[0m
+[cortex_bridge-1] [0m[INFO] [1795994613.842772045] [cortex_bridge]: text='ve a la sala' status=accepted n_cmds=1 latency=65.6 ms[0m
+[task_manager-2] [0m[INFO] [1795994613.909063890] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795994613.909969311] [task_manager]: queued 1 step(s) from 've a la sala': ['GOTO'][0m
+[task_manager-2] [0m[INFO] [1795994613.918465637] [task_manager]: step 1/1: GOTO[0m
+[task_manager-2] [0m[INFO] [1795994658.765772217] [task_manager]: GOTO -> ok: reached sala_comedor (2.74, -1.10)[0m
+[cortex_bridge-1] [0m[INFO] [1795994727.104897015] [cortex_bridge]: text='girá noventa grados a la izquierda' status=accepted n_cmds=1 latency=40.8 ms[0m
+[task_manager-2] [0m[INFO] [1795994727.166087787] [task_manager]: queued 1 step(s) from 'girá noventa grados a la izquierda': ['ROTATE'][0m
+[task_manager-2] [0m[INFO] [1795994727.169536949] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795994727.169814356] [task_manager]: step 1/1: ROTATE[0m
+[task_manager-2] [0m[INFO] [1795994729.631214340] [task_manager]: ROTATE -> ok: rotated 89.9 deg[0m
+[cortex_bridge-1] [0m[INFO] [1795994743.819634331] [cortex_bridge]: text='ve al dormitorio 2' status=review n_cmds=1 latency=31.3 ms[0m
+[task_manager-2] [0m[INFO] [1795994743.884170400] [task_manager]: queued 1 step(s) from 've al dormitorio 2': ['GOTO'][0m
+[task_manager-2] [0m[INFO] [1795994743.891912433] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795994743.893290508] [task_manager]: step 1/1: GOTO[0m
+[task_manager-2] [0m[INFO] [1795994754.391482180] [task_manager]: GOTO -> stopped: navigation stopped[0m
+[task_manager-2] [33m[WARN] [1795994754.393906798] [task_manager]: step GOTO stopped: navigation stopped[0m
+[task_manager-2] [33m[WARN] [1795994754.408446135] [task_manager]: STOP: zero velocity published in 0.35 ms[0m
+[cortex_bridge-1] [33m[WARN] [1795994755.865021863] [cortex_bridge]: STOP keyword preempted: 'pará'[0m
+[task_manager-2] [33m[WARN] [1795994755.907013241] [task_manager]: STOP: zero velocity published in 0.31 ms[0m
+[task_manager-2] [0m[INFO] [1795994755.973159484] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795994755.974944359] [task_manager]: step 1/1: STOP[0m
+[task_manager-2] [0m[INFO] [1795994755.977664409] [task_manager]: queued 1 step(s) from 'pará': ['STOP'][0m
+[task_manager-2] [33m[WARN] [1795994756.017314343] [task_manager]: STOP: zero velocity published in 0.59 ms[0m
+[task_manager-2] [0m[INFO] [1795994756.017609408] [task_manager]: STOP -> stopped: stop executed[0m
+[task_manager-2] [33m[WARN] [1795994756.019977507] [task_manager]: STOP: zero velocity published in 0.39 ms[0m
+[cortex_bridge-1] [33m[WARN] [1795994761.509308651] [cortex_bridge]: rejected unsupported action: 'abrí la puerta' (abri)[0m
+[task_manager-2] [31m[ERROR] [1795994761.511073209] [task_manager]: contract rejected: contract status 'rejected' is not executable[0m

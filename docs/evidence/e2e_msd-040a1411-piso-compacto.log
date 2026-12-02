@@ -1,0 +1,45 @@
+=== start msd-040a1411-piso-compacto
+[arv] starting house=msd-040a1411-piso-compacto gui=false
+[arv] simulation ready (log: /tmp/opencode/arv/sim.log)
+[arv] starting Nav2 house=msd-040a1411-piso-compacto slam=false
+[arv] Nav2 ready (log: /tmp/opencode/arv/nav2.log)
+[arv] starting ARV nodes
+[arv] demo ready for msd-040a1411-piso-compacto
+[arv]   console: scripts/arv_console.sh
+[arv]   one-shot: scripts/arv_console.sh --once "ve a la sala" --wait 40
+[arv]   stop all: scripts/arv_demo.sh stop
+=== STATUS
+[sent] ¿dónde estás?
+[plan] 1 step(s): ['STATUS']
+[result] STATUS: ok pose=(0.00, -0.00, -0.00) nearest=home 
+[e2e] PASS STATUS
+=== GOTO sala
+[sent] ve a la sala
+[plan] 1 step(s): ['GOTO']
+[result] GOTO: ok reached sala_comedor (2.74, -1.10) 
+[e2e] PASS GOTO sala
+=== ROTATE
+[sent] girá noventa grados a la izquierda
+[plan] 1 step(s): ['ROTATE']
+[result] ROTATE: ok rotated 89.9 deg 
+[e2e] PASS ROTATE
+=== STOP
+[result] GOTO: stopped navigation stopped 
+[result] stopped: stopped  
+[sent] pará
+[result] stopped: stopped  
+[plan] 1 step(s): ['STOP']
+[result] stopped: stopped  
+[result] STOP: stopped stop executed 
+[result] stopped: stopped  
+[e2e] PASS STOP
+[e2e] PASS STOP latency 0.39 ms
+=== reject manipulation
+[sent] abrí la puerta
+[result] error: error  contract rejected: contract status 'rejected' is not executable
+[plan] rejected: contract status 'rejected' is not executable
+[result] rejected: rejected  contract status 'rejected' is not executable
+[e2e] PASS reject manipulation
+[arv] simulation processes cleared
+[e2e] PASS cleanup (gz processes = 0)
+[e2e] RESULT: PASS

@@ -1,0 +1,14 @@
+== aligned SLAM map (house 1)
+maps/msd-040a1411-piso-compacto.yaml: wall angle 0.35 deg, deviation 0.35 deg, aligned=True
+exit=0
+== synthetic 30 deg rotated map
+/tmp/opencode/arv/rot30.yaml: wall angle 50.79 deg, deviation 39.21 deg, aligned=False
+exit=1
+
+== house 3 SLAM attempt (route 7/7)
+maps/msd-3b8fe289-piso-5d_slam.yaml: wall angle 49.44 deg, deviation 40.56 deg, aligned=False
+exit=1
+
+== house 3 SLAM, robust controller (route 7/7)
+maps/msd-3b8fe289-piso-5d_slam.yaml: wall angle 45.28 deg, deviation 44.72 deg, aligned=False
+exit=1

@@ -1,0 +1,15 @@
+[sent] avanzá medio metro
+[status] skill=MOVE_DISTANCE nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=MOVE_DISTANCE nearest=cocina pose=(-2.48, 0.68, 1.48) stopped=0   
+[plan] 1 step(s): ['MOVE_DISTANCE']
+[status] skill=MOVE_DISTANCE nearest=cocina pose=(-2.46, 0.84, 1.48) stopped=0   
+[status] skill=MOVE_DISTANCE nearest=cocina pose=(-2.44, 1.00, 1.48) stopped=0   
+[result] MOVE_DISTANCE: ok moved 0.50 m (forward) 
+[status] skill=idle nearest=cocina pose=(-2.43, 1.04, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   

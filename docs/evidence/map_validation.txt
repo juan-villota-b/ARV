@@ -1,0 +1,7 @@
+maps/msd-040a1411-piso-compacto.yaml: 216x224 (10.8x11.2 m), occupied=4827 free=31251 unknown=12306, ok=True
+maps/msd-040a1411-piso-compacto_gt.yaml: 216x224 (10.8x11.2 m), occupied=4827 free=31251 unknown=12306, ok=True
+maps/msd-0869a4d4-piso-balcones.yaml: 226x266 (11.3x13.3 m), occupied=5620 free=40700 unknown=13796, ok=True
+maps/msd-0869a4d4-piso-balcones_gt.yaml: 226x266 (11.3x13.3 m), occupied=5620 free=40700 unknown=13796, ok=True
+maps/msd-3b8fe289-piso-5d.yaml: 233x252 (11.65x12.6 m), occupied=5113 free=40885 unknown=12718, ok=True
+maps/msd-3b8fe289-piso-5d_gt.yaml: 233x252 (11.65x12.6 m), occupied=5113 free=40885 unknown=12718, ok=True
+gz_procs=0

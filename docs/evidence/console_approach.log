@@ -1,0 +1,51 @@
+[sent] acercate al baño
+[status] skill=APPROACH nearest=home pose=(0.05, -0.05, 2.85) stopped=0   
+[status] skill=APPROACH nearest=home pose=(0.07, -0.06, -2.47) stopped=0   
+[status] skill=APPROACH nearest=home pose=(0.02, -0.15, -1.74) stopped=0   
+[status] skill=APPROACH nearest=home pose=(0.01, -0.27, -1.55) stopped=0   
+[status] skill=APPROACH nearest=home pose=(0.02, -0.46, -1.53) stopped=0   
+[status] skill=APPROACH nearest=home pose=(0.03, -0.61, -1.57) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.00, -0.96, -1.81) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.06, -1.07, -2.19) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.14, -1.18, -2.33) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.41, -1.44, -2.43) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.54, -1.54, -2.42) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.66, -1.68, -2.39) stopped=0   
+[status] skill=APPROACH nearest=home pose=(-0.78, -1.79, -2.37) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.03, -2.04, -2.39) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.17, -2.17, -2.37) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.30, -2.30, -2.30) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.39, -2.44, -2.19) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.47, -2.57, -2.17) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.62, -2.76, -2.50) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.70, -2.84, -2.69) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-1.92, -2.89, -3.07) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-2.05, -2.90, 3.04) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-2.37, -2.81, 2.88) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-2.52, -2.77, 3.00) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-2.69, -2.76, 3.13) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-2.87, -2.76, -3.13) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-3.22, -2.78, -3.13) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-3.42, -2.82, -2.66) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-3.42, -2.87, -1.75) stopped=0   
+[status] skill=APPROACH nearest=bano_1 pose=(-3.43, -2.84, -0.77) stopped=0   
+[result] APPROACH: ok reached bano_1 (-3.51, -2.81) 
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   
+[status] skill=idle nearest=bano_1 pose=(-3.51, -2.81, -0.28) stopped=0   

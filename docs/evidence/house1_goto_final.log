@@ -1,0 +1,53 @@
+[sent] ve a la sala
+[plan] 1 step(s): ['GOTO']
+[status] skill=GOTO nearest=home pose=(0.00, 0.00, 0.00) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.03, -0.00, -0.41) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.01, -0.07, -1.13) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.04, -0.14, -1.32) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.08, -0.49, -1.47) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.10, -0.67, -1.40) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.14, -0.82, -1.28) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.21, -0.98, -1.08) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.34, -1.13, -0.67) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.57, -1.22, -0.28) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.73, -1.25, -0.09) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.89, -1.25, 0.01) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.26, -1.23, 0.15) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.41, -1.20, 0.27) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.57, -1.15, 0.42) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.72, -1.07, 0.48) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.02, -0.94, 0.45) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.16, -0.87, 0.49) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.32, -0.78, 0.45) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[result] GOTO: ok reached sala_comedor (2.56, -0.72) 
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   
+[status] skill=idle nearest=sala_comedor pose=(2.56, -0.72, 0.09) stopped=0   

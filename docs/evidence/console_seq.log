@@ -1,0 +1,94 @@
+[status] skill=idle nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[sent] andá a la sala y después volvé
+[plan] 2 step(s): ['GOTO', 'RETURN_HOME']
+[status] skill=GOTO nearest=cocina pose=(-2.43, 1.05, 1.48) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.44, 1.00, 1.10) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.40, 1.03, 0.30) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.22, 1.02, -0.32) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.02, 0.95, -0.45) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.83, 0.86, -0.47) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.64, 0.77, -0.46) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.45, 0.67, -0.48) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.27, 0.57, -0.52) stopped=0   
+[status] skill=GOTO nearest=home pose=(-1.11, 0.46, -0.52) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.95, 0.35, -0.40) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.77, 0.31, -0.26) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.61, 0.26, -0.38) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.45, 0.18, -0.71) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.32, -0.04, -1.11) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.24, -0.27, -1.14) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.14, -0.47, -1.08) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.05, -0.66, -1.09) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.04, -0.85, -1.13) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.12, -1.00, -1.10) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.21, -1.15, -0.87) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.38, -1.25, -0.46) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.61, -1.28, -0.19) stopped=0   
+[status] skill=GOTO nearest=home pose=(0.84, -1.30, -0.08) stopped=0   
+[status] skill=GOTO nearest=home pose=(1.05, -1.29, 0.05) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.27, -1.27, 0.20) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.46, -1.20, 0.37) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.64, -1.13, 0.47) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.81, -1.04, 0.51) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(1.99, -0.93, 0.48) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.19, -0.84, 0.43) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.40, -0.76, 0.25) stopped=0   
+[status] skill=GOTO nearest=sala_comedor pose=(2.57, -0.72, 0.09) stopped=0   
+[result] GOTO: ok reached sala_comedor (2.61, -0.72) 
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.55, -0.74, -0.09) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.44, -0.70, -0.60) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.44, -0.69, -1.53) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.38, -0.79, -2.35) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.21, -0.91, -2.78) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(2.01, -0.99, -2.86) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(1.80, -1.05, -2.80) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(1.60, -1.14, -2.75) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(1.38, -1.23, -2.79) stopped=0   
+[status] skill=RETURN_HOME nearest=sala_comedor pose=(1.15, -1.29, -2.92) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.92, -1.31, -3.05) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.72, -1.30, 3.13) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.53, -1.27, 2.94) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.37, -1.21, 2.66) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.25, -1.12, 2.45) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.13, -1.00, 2.25) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.04, -0.87, 1.95) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.00, -0.69, 1.55) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.03, -0.48, 1.46) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.08, -0.29, 1.07) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.13, -0.25, 0.44) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.12, -0.26, 0.11) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.08, -0.25, 0.02) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.06, -0.25, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.04, -0.25, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.03, -0.25, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.04, -0.24, -0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.03, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.02, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.02, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.02, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.02, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, 0.01) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   
+[status] skill=RETURN_HOME nearest=home pose=(0.01, -0.24, -0.00) stopped=0   

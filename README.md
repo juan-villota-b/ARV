@@ -2,42 +2,55 @@
 
 **CORTEX entiende, ARV actúa.** Proyecto final de Robótica (UNAL Manizales, Semestre VIII):
 un TurtleBot3 Burger simulado en Gazebo Sim que recibe una orden en español, la convierte
-en un contrato JSON, resuelve el lugar contra un mapa y navega con Nav2.
+en un contrato JSON, resuelve el lugar contra un mapa y ejecuta una habilidad determinista.
 
-Este repositorio es la entrega del proyecto final. El plan completo está en [`PLAN.md`](PLAN.md).
+Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cortex/`) y
+**ARV** (robot, mapas, navegación y habilidades). El plan completo está en [`PLAN.md`](PLAN.md).
 
 | Dato | Valor |
 |---|---|
-| Estado | **CORTEX congelado y probado; ARV (robot) en fase de implementación** |
-| Corte de este README | 2026-11-26 |
+| Estado | **CORTEX congelado + ARV implementado y demostrado** |
+| Corte | 2026-12-02 |
 | Simulador | Gazebo Sim 10.5 (`gz sim`), ROS 2 Lyrical |
 | Robot | TurtleBot3 Burger |
-| Modelo de lenguaje | CORTEX v4-lite, checkpoint en `cortex/runs/cortex-v4-lite/` |
-| Pruebas | **179 unit tests, OK** (4,1 s, CPU, verificado 2026-11-26) |
+| Modelo | **CORTEX v4-lite congelado** |
+| Mapas | **3 casas reales** (CC BY 4.0) con mundo Gazebo, `site.yaml` y mapa de paredes |
+| Pruebas | **62 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
+| Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
+
+Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
+[arquitectura](docs/ARCHITECTURE.md) · [demo y evidencia](docs/DEMO.md)
 
 ---
 
 ## 1. Qué es
 
-```
+```text
  orden en español
         │
         ▼
 ┌───────────────────┐   contract.json v1.1.0   ┌──────────────────────────────┐
-│ CORTEX            │ ───────────────────────► │ ARV                          │
-│ CNN 330k params   │   skill, place, mods...   │ resolver  place → pose       │
-│ en `cortex/`      │                          │ validator afordancias        │
-└───────────────────┘                          │ task_manager cola + STOP     │
-                                               │ nav_adapter → Nav2           │
-                                               │ motion_adapter → /cmd_vel    │
+│ CORTEX            │ ───────────────────────► │ cortex_bridge                │
+│ CNN 330k params   │   skill, place, mods...   │  STOP por keyword            │
+│ en `cortex/`      │                          │  rechazo de manipulación     │
+└───────────────────┘                          │  fast path determinista      │
                                                └──────────────┬───────────────┘
                                                               ▼
-                                               Nav2 + AMCL │ Gazebo Sim
+                                               ┌──────────────────────────────┐
+                                               │ task_manager                 │
+                                               │  place → pose (site.yaml)    │
+                                               │  afordancias + rangos        │
+                                               │  cola, PAUSE/RESUME, STOP    │
+                                               └───────┬──────────────┬───────┘
+                                                       │              │
+                                             /cmd_vel  │              │ NavigateToPose
+                                                       ▼              ▼
+                                                  Gazebo        Nav2 + AMCL
 ```
 
 La decisión de diseño central: **el robot no entiende lenguaje**. CORTEX le entrega una
-pose. Los nombres de los lugares son configuración (`site.yaml`), no entrenamiento. Cambiar
-de mapa no cambia una línea de código; ver `PLAN.md` §5.
+pose. Los nombres de los lugares son configuración (`sites/site_<casa>.yaml`), no
+entrenamiento. Cambiar de mapa no cambia una línea de código.
 
 ---
 
@@ -45,21 +58,136 @@ de mapa no cambia una línea de código; ver `PLAN.md` §5.
 
 | Componente | Estado | Evidencia |
 |---|---|---|
-| CORTEX v4-lite (entendimiento) | **Completo y congelado** | `cortex/runs/cortex-v4-lite/`, métricas abajo |
+| CORTEX v4-lite | **Completo y congelado** | `cortex/runs/cortex-v4-lite/REPORT.md` |
 | Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
-| Suite de pruebas de CORTEX | **179 tests OK** | ejecutado 2026-11-26, torch 2.14.1+cpu |
-| Entorno de simulación | **Verificado** | ROS 2 Lyrical, `gz sim` 10.5, `nav2_bringup`, `slam_toolbox`, `turtlebot3_gazebo`, `ros_gz_sim` instalados y usados en el Lab 5 del curso |
-| ARV (`src/`, `config/`, `maps/`) | **Pendiente** | `PLAN.md` §8 define la estructura; F1–F6 abajo |
-
-El robot todavía no tiene código propio: lo que existe es el plan cerrado y el cerebro
-probado. Las fases F1–F6 son exactamente lo que falta para la demo final.
+| Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
+| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 62 tests, `docs/evidence/` |
+| Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
+| Mapas de 3 casas reales | **Generados** | `docs/MAPS.md`, `docs/maps/*_gazebo.png` |
+| Mapeo SLAM casa 1 | **Completo** | 186×188 celdas, 6 lugares, `_slam.png` |
+| Navegación AMCL/Nav2 casa 1 | **Completo** | GOTO, APPROACH, RETURN_HOME, PATROL |
+| Ruta planificada (A\*) | **Implementada** | A\* desde cualquier pose + Nav2 de respaldo |
+| Habilidades deterministas | **13 + SPIN** | `docs/DEMO.md` |
+| STOP en tiempo real | **0.26–0.36 ms** | `docs/evidence/final_arv.log` |
+| Limpieza de Gazebo | **Verificada** | `scripts/arv_kill.sh`, `pgrep` = 0 |
+| Casas 2/3 | Mapas listos; GOTO verificado en 2 y 3; mapas SLAM rotados rechazados | `house2_goto.log`, `house3_demo.log` |
+| Extensión ARV | **SPIN** (además de las 13 habilidades del contrato v1.1.0) | `docs/DEMO.md` |
 
 ---
 
-## 3. Resultados de CORTEX
+## 3. Las tres casas
+
+Planos reales del dataset **Modified Swiss Dwellings (enriched)**, CC BY 4.0, con geometría
+vectorial en metros. Cada casa tiene su mundo Gazebo, su preview 2D, su screenshot de
+Gazebo, su mapa de ocupación y su `site.yaml`.
+
+| Casa | Huella | Habitaciones | Preview | Gazebo |
+|---|---|---|---|---|
+| `msd-040a1411-piso-compacto` | 10.2 × 10.6 m | 6 | [PNG](docs/maps/msd-040a1411-piso-compacto.png) | [PNG](docs/maps/msd-040a1411-piso-compacto_gazebo.png) |
+| `msd-0869a4d4-piso-balcones` | 10.7 × 12.7 m | 6 | [PNG](docs/maps/msd-0869a4d4-piso-balcones.png) | [PNG](docs/maps/msd-0869a4d4-piso-balcones_gazebo.png) |
+| `msd-3b8fe289-piso-5d` | 11.0 × 12.0 m | 8 | [PNG](docs/maps/msd-3b8fe289-piso-5d.png) | [PNG](docs/maps/msd-3b8fe289-piso-5d_gazebo.png) |
+
+Detalle, fuentes y decisiones de simulación: [`docs/MAPS.md`](docs/MAPS.md).
+
+---
+
+## 4. Arranque rápido
+
+Requisitos: ROS 2 Lyrical, `gz sim` 10.5, `nav2_bringup`, `slam_toolbox`,
+`turtlebot3_gazebo`, `ros_gz_*`. El venv de CORTEX se crea una vez:
+
+```bash
+cd cortex
+python3 -m venv .venv
+.venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch numpy pyyaml matplotlib
+cd ..
+```
+
+Construir y probar:
+
+```bash
+scripts/arv_build.sh
+# colcon build --symlink-install
+# Ran 62 tests ... OK
+```
+
+Demo completa (casa 1 ya mapeada):
+
+```bash
+scripts/arv_demo.sh start msd-040a1411-piso-compacto          # headless
+scripts/arv_demo.sh start msd-040a1411-piso-compacto --gui    # + ventana Gazebo
+scripts/arv_console.sh
+# o el test end-to-end completo:
+scripts/arv_e2e.sh msd-040a1411-piso-compacto
+```
+
+Órdenes de ejemplo:
+
+```text
+¿dónde estás?
+girá noventa grados a la izquierda
+avanzá medio metro
+ve a la sala
+andá a la sala y después volvé
+acercate al baño
+girá hasta mirar la cocina
+avanzá hasta que veas algo
+date cinco vueltas
+patrullá la sala y la cocina dos veces
+andá a la sala, la cocina y el baño
+abrí la puerta          ← rechazo
+pará                    ← cero en < 1 ms
+```
+
+Una orden suelta sin consola:
+
+```bash
+scripts/arv_console.sh --once "ve a la cocina" --wait 40
+scripts/arv_demo.sh stop
+```
+
+Si cerrás la ventana de Gazebo, la simulación sigue; reabrí solo la GUI con
+`scripts/arv_gui.sh`.
+
+Mapear una casa desde cero:
+
+```bash
+scripts/arv_mapping.sh msd-040a1411-piso-compacto
+# guarda maps/<casa>.pgm/.yaml y docs/maps/<casa>_slam.png
+```
+
+> Regla del proyecto: **nunca** abrir Gazebo sin ejecutar antes `scripts/arv_kill.sh`
+> (o `scripts/arv_sim.sh stop`). Los scripts ya lo hacen al arrancar y al cerrar.
+
+---
+
+## 5. Habilidades
+
+| Habilidad | Ejecuta | Frase típica |
+|---|---|---|
+| `MOVE_DISTANCE` | `/cmd_vel` + odometría | avanzá dos metros |
+| `ROTATE` | `/cmd_vel` + odometría | girá noventa grados |
+| `RETREAT` | `/cmd_vel` + odometría | retrocedé medio metro |
+| `MOVE_UNTIL` | `/cmd_vel` + LiDAR | avanzá hasta que veas algo |
+| `TURN_UNTIL` | mapa + odometría | girá hasta mirar la cocina |
+| `GOTO` | A\* sobre el mapa + odometría; Nav2 de respaldo | ve a la cocina |
+| `APPROACH` | A\* + odometría; Nav2 de respaldo | acercate al baño |
+| `RETURN_HOME` | A\* al inicio; Nav2 de respaldo | volvé |
+| `PATROL` | rutas A\* × repeticiones | patrullá la sala y la cocina dos veces |
+| `PAUSE` / `RESUME` | cancelar + reemitir | esperá / seguí |
+| `STOP` | cancelar todo | pará |
+| `STATUS` | pose + lugar cercano | ¿dónde estás? |
+| `SPIN` | N vueltas (extensión ARV) | date cinco vueltas |
+
+`STOP` y las acciones imposibles (`abrí`, `agarrá`, `subí`, …) **no pasan por el modelo**.
+La tabla de evidencias, con la salida real de cada orden, está en [`docs/DEMO.md`](docs/DEMO.md).
+
+---
+
+## 6. Resultados de CORTEX
 
 Exactitud de **estructura completa** (toda la salida coincide, no una cabeza suelta).
-Pesos `runs/cortex-v4-lite`, semilla 2026, decode actual. Fuente:
+Pesos `runs/cortex-v4-lite`, semilla 2026. Fuente:
 [`cortex/runs/cortex-v4-lite/REPORT.md`](cortex/runs/cortex-v4-lite/REPORT.md).
 
 | Split | Estructura | Estado | Intent |
@@ -71,121 +199,85 @@ Pesos `runs/cortex-v4-lite`, semilla 2026, decode actual. Fuente:
 | humano + ruido moderado | 0,7576 | 0,8990 | 0,9192 |
 | humano + ruido fuerte | 0,6970 | 0,8485 | 0,8687 |
 
-- `skill` F1 humano: **1,0000** · ECE `skill` humano: 0,0462.
-- 561 frases ciegas escritas por cinco agentes independientes: **534 correctas = 0,952**.
-- Artefacto: 330 431 parámetros, 1 290,75 KiB fp32, cota 322,69 KiB int8, 2 705 palabras.
-- Latencia host batch 1: ~1,6 ms media, p95 ~5,2 ms (CPU).
+`skill` F1 humano: **1,0000** · 561 frases ciegas: **534 correctas = 0,952**.
+Latencia host batch 1: ~1,6 ms media, p95 ~5,2 ms (CPU); por TCP, 13–45 ms.
 
 **Límites declarados:** las órdenes de tres comandos son la clase más débil; `conf` está
-calibrada sobre el corpus y en frases humanas es sobreconfiada (ECE ≈ 0,10), por lo que
-`status` y la validación de ARV mandan, no `conf`; int8 y latencia en ESP32-S3 aún no
-medidos.
+calibrada sobre el corpus y en frases humanas es sobreconfiada, por lo que `status` y la
+validación de ARV mandan. `MOVE_UNTIL` y las rutas de tres lugares se resuelven en el
+fast path determinista de ARV; `abrí la puerta` se rechaza en ARV.
 
 ---
 
-## 4. Pruebas
+## 7. Estructura del repositorio
 
-Verificado en esta máquina el 2026-11-26:
+```text
+ARV/
+├── PLAN.md                    # plan v2 del proyecto
+├── README.md                  # este archivo
+├── cortex/                    # CORTEX: modelo congelado, contrato, tests
+├── src/
+│   ├── arv_core/              # contrato, sitio, afordancias, planner, nodos
+│   ├── arv_bringup/           # launch, mundos, params Nav2/SLAM, config
+│   └── arv_explore/           # ruta de mapeo + A* sobre grilla
+├── tools/                     # plan2world, cortex_service, previews, map_info
+├── scripts/                   # build, sim, nav, mapping, demo, e2e, kill, preview
+├── maps/
+│   ├── plans/*.json           # planos editables de las 3 casas
+│   ├── <casa>_gt.yaml/.pgm    # mapas de referencia
+│   └── <casa>.yaml/.pgm       # mapas de AMCL/Nav2 (SLAM o referencia)
+├── sites/site_<casa>.yaml     # nombres → poses
+├── docs/
+│   ├── ENVIRONMENT.md         # entorno verificado
+│   ├── MAPS.md                # las 3 casas y sus imágenes
+│   ├── ARCHITECTURE.md        # nodos, skills, mapeo
+│   ├── DEMO.md                # órdenes y evidencia
+│   ├── evidence/              # logs crudos de la demo
+│   └── maps/                  # previews 2D y screenshots de Gazebo
+├── test/                      # 62 tests puros (test_core, test_grid, test_route, test_nav2_params)
+├── research/floorplans.json   # fuente de los planos reales
+└── odd/tasks/                 # documento de trabajo ODD
+```
+
+---
+
+## 8. Pruebas
 
 ```bash
-cd cortex
-python3 -m venv .venv && . .venv/bin/activate
-pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.1
-pip install numpy==2.5.4
-
-python -m unittest discover -s tests -q
-# Ran 179 tests in 4.116s
+scripts/arv_build.sh
+# colcon build --symlink-install
+# Ran 62 tests in 0.0XXs
 # OK
 ```
 
-Cubren contrato, preprocesamiento, splitter, pipeline de inferencia, determinismo,
-robustez, API pública, corpus, modelo y regresiones (`cortex/tests/`).
+Cubren: validación del contrato, resolución de lugares y alias, afordancias y rangos,
+planner (GOTO, APPROACH, secuencias, PATROL, SPIN, rechazos), STOP por keyword,
+fast path (`N vueltas`, `MOVE_UNTIL`, repeticiones), cinemática, LiDAR, ruta A* sobre el
+mapa (incluida la pose que sellaba Nav2) y el seguidor de waypoints con robot simulado.
 
-### Demo de inferencia (salida real)
-
-```bash
-$ python cortex_model.py "ve a la cocina despacio"
-{"contract_version": "1.1.0", "status": "accepted", "noul": 1.0, "n_cmds": 1,
- "relation": null, "commands": [{"skill": "GOTO", "place": "cocina", ...,
- "mods": ["slow"], "conf": 1.0}], "model": {"version": "1.0.0", "target": "python"}}
-
-$ python cortex_model.py "andá a la sala y después volvé"
-{"contract_version": "1.1.0", "status": "accepted", "noul": 1.0, "n_cmds": 2,
- "relation": "sequence", "commands": [{"skill": "GOTO", "place": "sala", ...},
- {"skill": "RETURN_HOME", ...}], "model": {"version": "1.0.0", "target": "python"}}
-```
-
----
-
-## 5. Dónde va el proyecto final (hoja de ruta)
-
-`PLAN.md` §9. Criterio de cada fase y estado a la fecha:
-
-| Fase | Entregable | Criterio de aceptación | Estado |
-|---|---|---|---|
-| **F0** | Entorno verificado | Nav2 arranca; el Burger se teleopera con `TwistStamped` | **Verificado** (instalado y usado en Lab 5) |
-| **F1** | Mapa de la casa | `map.pgm` + `map.yaml`; AMCL converge en 3 puntos | Pendiente |
-| **F2** | Nav2 + sitio | Llega a 3 waypoints enseñados, sin chocar | Pendiente |
-| **F3** | Puente CORTEX | Un JSON de prueba mueve el robot: `GOTO` y `MOVE_DISTANCE` | Pendiente |
-| **F4** | Cola y seguridad | Secuencia de 2 comandos; `STOP` cancela en < 100 ms | Pendiente |
-| **F5** | Segundo mapa | Mismo código en `site_arena.yaml` sin recompilar | Pendiente |
-| **F6** | Métricas e informe | Éxito por habilidad, latencia, tasa de aclaración | Pendiente |
-
-Objetivos medibles del entregable (`PLAN.md` §10): éxito de tarea ≥ 0,90 · resolución de
-lugares 1,00 · rechazo correcto ≥ 0,95 · latencia de `STOP` < 100 ms · 0 colisiones.
-
-La demo final son ocho órdenes en tres minutos, incluida una **negativa** (`abrí la
-puerta`) y el **cambio de mapa en caliente** (`site.yaml`), que es lo que distingue a ARV
-de un laboratorio más.
-
----
-
-## 6. Estructura del repositorio
-
-```
-arv/
-├── PLAN.md                  # plan v2: robot, arquitectura, fases, evaluación
-├── README.md                # este archivo
-├── cortex/                  # CORTEX: modelo de lenguaje (completo y congelado)
-│   ├── contract/            # contrato JSON v1.1.0
-│   ├── runs/cortex-v4-lite/ # pesos, vocabulario, umbrales, REPORT.md
-│   ├── tests/               # 179 unit tests
-│   └── README.md            # documentación del modelo
-└── (pendiente: src/, config/, maps/, eval/, test/ — F1 a F6)
-```
-
----
-
-## 7. Cómo correr todo
-
-CORTEX (independiente del robot):
+Integración (Gazebo real, sin mocks):
 
 ```bash
-cd cortex
-python cortex_model.py "girá noventa grados a la izquierda"
-python -m src.model.repl            # consola: /prev, /noise, /metrics
-make eval                           # métricas desde el dataset congelado
+scripts/arv_mapping.sh msd-040a1411-piso-compacto
+scripts/arv_demo.sh start msd-040a1411-piso-compacto          # headless
+scripts/arv_demo.sh start msd-040a1411-piso-compacto --gui    # + ventana Gazebo
+scripts/arv_console.sh --once "ve a la sala" --wait 40
+scripts/arv_demo.sh stop
 ```
-
-ARV (cuando exista F1+; requiere ROS 2 Lyrical):
-
-```bash
-ros2 launch turtlebot3_gazebo turtlebot3_house.launch.py
-ros2 launch nav2_bringup bringup_launch.py map:=maps/casa.yaml use_sim_time:=true
-ros2 run arv teach_waypoint --name cocina --aliases "cocina,la cocina,kitchen"
-```
-
-Notas verificadas del entorno: `/cmd_vel` es `geometry_msgs/TwistStamped` en Lyrical
-(`teleop_twist_keyboard --ros-args -p stamped:=true`); SLAM y AMCL son mutuamente
-excluyentes; los workspaces ROS 2 se recompilan en su ruta actual.
 
 ---
 
-## 8. Documentación
+## 9. Limitaciones y siguientes pasos
 
-- [`PLAN.md`](PLAN.md) — plan v2 completo: correcciones al plan v1, entorno, sitio,
-  habilidades, contrato, fases, riesgos y diferencias con Microduck.
-- [`cortex/README.md`](cortex/README.md) — uso del modelo, estados del contrato,
-  métricas, reproducción y límites.
-- [`cortex/contract/contract.json`](cortex/contract/contract.json) — el único
-  acoplamiento entre CORTEX y ARV.
+1. **Casas 2/3**: los mapas y sitios están listos; el mismo código navega en las casas 2 y
+   3 sobre el mapa de referencia (`house2_goto.log`, `house3_demo.log`). Las rutas de
+   mapeo completaron 5/5 y 7/7 lugares, pero los mapas SLAM salieron rotados; el gate de
+   calidad los rechaza y se usa el mapa de referencia. La casa 1 también usa el mapa de
+   referencia tras el rediseño visual; el SLAM viejo queda como `_slam_old`.
+   Siguiente paso: explorador de fronteras o SLAM con más features.
+2. **Modelo**: CORTEX no cubre todas las frases del plan; el fast path determinista cubre
+   las que faltan. Reentrenar CORTEX con `MOVE_UNTIL` y rutas de tres lugares es trabajo
+   futuro, no bloquea la demo.
+3. **Hardware**: todo es simulación. El ESP32-S3, int8 y la latencia embebida no se midieron.
+4. **CPU**: los nodos Python procesan el reloj de simulación; los mundos ya lo bajan a
+   250 Hz. CORTEX v4-lite responde en 13–45 ms por frase.

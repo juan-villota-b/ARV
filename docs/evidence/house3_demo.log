@@ -1,0 +1,25 @@
+[INFO] [launch]: All log files can be found below ~/.ros/log/2026-11-28-18-38-05-863862-host-806051
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [cortex_bridge-1]: process started with pid [806085]
+[INFO] [task_manager-2]: process started with pid [806086]
+[cortex_bridge-1] [0m[INFO] [1795909086.712797401] [cortex_bridge]: site entity linker: 9 places from <repo>/sites/site_msd-3b8fe289-piso-5d.yaml[0m
+[cortex_bridge-1] [0m[INFO] [1795909086.715483731] [cortex_bridge]: starting CORTEX service: <repo>/cortex/.venv/bin/python <repo>/tools/cortex_service.py --host 127.0.0.1 --port 8765 --run-dir <repo>/cortex/runs/cortex-v4-lite --site <repo>/cortex/configs/site.json[0m
+[task_manager-2] [0m[INFO] [1795909086.838887128] [task_manager]: site msd-3b8fe289-piso-5d: 9 places (bano_1, cocina, dormitorio_1, dormitorio_2, dormitorio_3, dormitorio_4, dormitorio_5, home, pasillo_1)[0m
+[task_manager-2] [0m[INFO] [1795909086.862895048] [task_manager]: task manager ready[0m
+[cortex_bridge-1] [0m[INFO] [1795909087.717571276] [cortex_bridge]: CORTEX service ready[0m
+[cortex_bridge-1] [0m[INFO] [1795909087.721827058] [cortex_bridge]: CORTEX bridge ready: 127.0.0.1:8765 -> /arv/contract[0m
+[cortex_bridge-1] [0m[INFO] [1795909097.154749590] [cortex_bridge]: text='ve a la cocina' status=accepted n_cmds=1 latency=30.5 ms[0m
+[task_manager-2] [0m[INFO] [1795909097.218153665] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795909097.219371765] [task_manager]: queued 1 step(s) from 've a la cocina': ['GOTO'][0m
+[task_manager-2] [0m[INFO] [1795909097.224077618] [task_manager]: step 1/1: GOTO[0m
+[task_manager-2] [0m[INFO] [1795909205.078306129] [task_manager]: GOTO -> ok: reached cocina (2.37, 3.19)[0m
+[cortex_bridge-1] [33m[WARN] [1795909211.425385143] [cortex_bridge]: STOP keyword preempted: 'pará'[0m
+[task_manager-2] [33m[WARN] [1795909211.467851451] [task_manager]: STOP: zero velocity published in 0.17 ms[0m
+[task_manager-2] [0m[INFO] [1795909211.533843068] [task_manager]: queued 1 step(s) from 'pará': ['STOP'][0m
+[task_manager-2] [0m[INFO] [1795909211.535427734] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [33m[WARN] [1795909211.577024782] [task_manager]: STOP: zero velocity published in 0.61 ms[0m
+[cortex_bridge-1] [0m[INFO] [1795909217.962151971] [cortex_bridge]: text='ve al dormitorio 1' status=review n_cmds=1 latency=40.3 ms[0m
+[task_manager-2] [0m[INFO] [1795909218.025700079] [task_manager]: executing plan with 1 step(s)[0m
+[task_manager-2] [0m[INFO] [1795909218.027682399] [task_manager]: queued 1 step(s) from 've al dormitorio 1': ['GOTO'][0m
+[task_manager-2] [0m[INFO] [1795909218.034825956] [task_manager]: step 1/1: GOTO[0m
+[task_manager-2] [33m[WARN] [1795909338.090892834] [task_manager]: step GOTO timeout: navigation timeout[0m

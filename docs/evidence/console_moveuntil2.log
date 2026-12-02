@@ -1,0 +1,26 @@
+[sent] avanzá hasta que veas algo
+[status] skill=MOVE_UNTIL nearest=home pose=(0.13, 0.00, 0.00) stopped=0   
+[status] skill=MOVE_UNTIL nearest=home pose=(0.17, 0.00, 0.00) stopped=0   
+[status] skill=MOVE_UNTIL nearest=home pose=(0.35, 0.00, 0.01) stopped=0   
+[status] skill=MOVE_UNTIL nearest=home pose=(0.35, 0.00, 0.01) stopped=0   
+[status] skill=MOVE_UNTIL nearest=home pose=(0.52, 0.00, 0.01) stopped=0   
+[status] skill=MOVE_UNTIL nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[result] MOVE_UNTIL: ok obstacle at 0.29 m after 0.75 m 
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.69, 0.00, -0.00) stopped=0   

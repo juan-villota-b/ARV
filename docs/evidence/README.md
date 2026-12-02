@@ -1,0 +1,34 @@
+# Evidence log index
+
+All files here are raw command output captured in this repository.
+They are the evidence behind `docs/DEMO.md`. Absolute author paths were replaced by
+`<repo>` or `~` so the logs are portable; the command output is otherwise unchanged.
+
+Verification date for the two test logs: **2026-12-02**.
+
+| File | What it proves |
+|---|---|
+| `arv_tests.log` | 62 ARV unit tests, OK |
+| `cortex_tests.log` | 179 CORTEX tests, OK (torch 2.15.0+cpu) |
+| `map_validation.txt` | the three ROS maps are valid; `gz_procs=0` after cleanup |
+| `map_quality.log` | wall-angle detector: aligned house 1 map, synthetic 30° map and house 3 SLAM attempt |
+| `e2e_msd-040a1411-piso-compacto.log` | full end-to-end run: PASS (STATUS, GOTO, MOVE_DISTANCE, STOP, rejection, cleanup) |
+| `e2e_msd-040a1411-piso-compacto.log.node.log` | node side of the e2e: STOP 0.12/0.43 ms, GOTO ok |
+| `house3_demo.log` | house 3 demo: `GOTO -> ok: reached cocina (2.37, 3.19)` |
+| `final_smoke.log` | STATUS, GOTO, MOVE_DISTANCE, PAUSE/RESUME, STOP, rejection |
+| `final_arv.log` | node-side log: STOP 0.26/0.36 ms, PAUSE saved job, RESUME reissued, GOTO ok |
+| `console_status.log` | `STATUS: ok pose=(-2.39, 0.61, 0.25) nearest=cocina` |
+| `console_giro.log` | `ROTATE: ok rotated 89.7 deg` |
+| `console_avanza.log` | `MOVE_DISTANCE: ok moved 0.50 m` |
+| `console_seq.log` | 2-step sequence GOTO + RETURN_HOME |
+| `console_approach.log` | `APPROACH: ok reached bano_1` |
+| `console_turnuntil3.log` | `TURN_UNTIL: ok aligned to 166.3 deg` |
+| `console_moveuntil2.log` | `MOVE_UNTIL: ok obstacle at 0.29 m after 0.75 m` |
+| `console_spin.log` | `SPIN: ok spun 5 turns (1800 deg)` |
+| `console_patrol2.log` | `PATROL: ok patrol visited 4 waypoints` |
+| `console_patrol3b.log` | `PATROL: ok patrol visited 3 waypoints` |
+| `console_reject2.log` | `abrí la puerta` rejected by the affordance layer |
+| `console_stop.log` | STOP console side: GOTO canceled, STOP accepted |
+| `house2_goto.log` | same stack, house 2 map, `GOTO cocina` succeeded |
+| `house1_goto_final.log` | house 1 GOTO after the Nav2 filter fix; succeeded |
+| `known_issue_house2_nav2.log` | house 2 demo attempt with an old Nav2 lifecycle issue; documented limitation |

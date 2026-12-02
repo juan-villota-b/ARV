@@ -1,0 +1,73 @@
+[sent] ve a la cocina
+[plan] 1 step(s): ['GOTO']
+[status] skill=GOTO nearest=home pose=(0.00, 0.00, 0.00) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.09, 0.01, -0.41) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.07, -0.01, -1.08) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.07, -0.19, -1.83) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.13, -0.34, -2.01) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.21, -0.52, -2.05) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.29, -0.67, -2.01) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.36, -0.85, -1.99) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.50, -1.18, -2.09) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.62, -1.35, -2.20) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.75, -1.49, -2.40) stopped=0   
+[status] skill=GOTO nearest=home pose=(-0.89, -1.59, -2.60) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.07, -1.69, -2.69) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.30, -1.87, -2.31) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.38, -1.98, -2.10) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.44, -2.12, -2.03) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.59, -2.44, -2.07) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.67, -2.59, -2.11) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.77, -2.77, -2.16) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.89, -2.93, -2.04) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.91, -3.08, -1.12) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-1.93, -3.08, -0.52) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=GOTO nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[result] GOTO: ok reached cocina (-2.00, -3.07) 
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.00, -3.07, -0.14) stopped=0   

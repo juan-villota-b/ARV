@@ -1,0 +1,19 @@
+[status] skill=idle nearest=cocina pose=(-2.42, 0.57, 0.18) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.42, 0.57, 0.18) stopped=0   
+[sent] girá noventa grados a la izquierda
+[plan] 1 step(s): ['ROTATE']
+[status] skill=ROTATE nearest=cocina pose=(-2.42, 0.57, 0.52) stopped=0   
+[status] skill=ROTATE nearest=cocina pose=(-2.42, 0.56, 1.29) stopped=0   
+[result] ROTATE: ok rotated 89.7 deg 
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.50) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   
+[status] skill=idle nearest=cocina pose=(-2.49, 0.53, 1.48) stopped=0   

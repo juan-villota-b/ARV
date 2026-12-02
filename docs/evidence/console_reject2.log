@@ -1,0 +1,12 @@
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[sent] abrí la puerta
+[plan] rejected: contract status 'rejected' is not executable
+[result] error: error  contract rejected: contract status 'rejected' is not executable
+[status] skill=None nearest=None pose=unknown stopped=None   
+[result] rejected: rejected  contract status 'rejected' is not executable
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
+[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   

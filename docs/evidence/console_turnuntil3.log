@@ -1,0 +1,23 @@
+[plan] 1 step(s): ['TURN_UNTIL']
+[sent] girá hasta mirar la cocina
+[status] skill=TURN_UNTIL nearest=home pose=(0.00, 0.00, 0.17) stopped=0   
+[status] skill=TURN_UNTIL nearest=home pose=(0.00, -0.00, 0.83) stopped=0   
+[status] skill=TURN_UNTIL nearest=home pose=(-0.04, -0.02, 1.45) stopped=0   
+[status] skill=TURN_UNTIL nearest=home pose=(-0.03, -0.02, 2.07) stopped=0   
+[status] skill=TURN_UNTIL nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[result] TURN_UNTIL: ok aligned to 166.3 deg 
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
+[status] skill=idle nearest=home pose=(-0.03, -0.02, 2.46) stopped=0   
