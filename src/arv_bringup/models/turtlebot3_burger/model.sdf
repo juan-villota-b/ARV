@@ -137,6 +137,11 @@
         <visualize>true</visualize>
         <pose>-0.032 0 0.171 0 0 0</pose>
         <update_rate>5</update_rate>
+        <!-- Non-colliding decoration (furniture, door frames, windows,
+             railing) carries visibility_flags=2. The LiDAR ignores that bit so
+             its rays match the wall-only occupancy map; real dynamic obstacles
+             keep the default flag and are still seen. -->
+        <visibility_mask>4294967293</visibility_mask>
         <topic>scan</topic>
         <gz_frame_id>base_scan</gz_frame_id>
         <lidar>
