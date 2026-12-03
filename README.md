@@ -118,6 +118,13 @@ scripts/arv_build.sh
 # Ran 125 tests ... OK
 ```
 
+Flujo completo de una casa nueva en un solo comando:
+
+```bash
+scripts/arv_all.sh
+# opcional: scripts/arv_all.sh <house> <timeout_s>
+```
+
 Demo completa (casa 1 ya mapeada):
 
 ```bash

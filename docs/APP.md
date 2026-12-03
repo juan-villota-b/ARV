@@ -15,7 +15,21 @@ escribe:
 - `sites/site_<casa>_nombres.yaml` — nombres puestos por el usuario.
 - `cortex/configs/site_<casa>_nombres.json` — mismo vocabulario para CORTEX.
 
-## Terminal
+## Un solo comando
+
+```bash
+cd ~/Documentos/Semestre_VIII/Robótica/ARV
+scripts/arv_all.sh
+```
+
+Hace todo: exploración con RViz, GUI de nombres, navegación sobre el mapa
+explorado y patrulla de todas las habitaciones. Opcional:
+
+```bash
+scripts/arv_all.sh msd-3b8fe289-piso-5d 1800
+```
+
+## Terminal por fases
 
 ```bash
 cd ~/Documentos/Semestre_VIII/Robótica/ARV
