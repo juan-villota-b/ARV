@@ -7,7 +7,7 @@ re-ejecutaron el **2026-12-02**. Los logs crudos están en [`docs/evidence/`](ev
 
 ```bash
 cd ARV
-scripts/arv_build.sh                       # colcon build + 124 tests
+scripts/arv_build.sh                       # colcon build + 125 tests
 scripts/arv_demo.sh start msd-040a1411-piso-compacto
 scripts/arv_console.sh                     # consola interactiva: prompt arv>
 #   /status   pose, lugar cercano y estado
@@ -175,7 +175,7 @@ La consola publica en `/arv/text` y espera el acuse del bridge antes de salir; s
 
 | Suite | Resultado | Log |
 |---|---|---|
-| ARV (`test/`) | **124 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
+| ARV (`test/`) | **125 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
 | End-to-end casa 1 | **PASS** (STOP 0.39 ms) | [`evidence/e2e_msd-040a1411-piso-compacto.log`](evidence/e2e_msd-040a1411-piso-compacto.log) |
 | CORTEX (`cortex/tests/`) | **179 tests, OK** (torch 2.15.0+cpu) | [`evidence/cortex_tests.log`](evidence/cortex_tests.log) |
 | Mapas | 3 mapas válidos, `ok=True` | [`evidence/map_validation.txt`](evidence/map_validation.txt) |

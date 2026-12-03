@@ -15,7 +15,7 @@ Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cort
 | Robot | TurtleBot3 Burger |
 | Modelo | **CORTEX v4-lite congelado** |
 | Mapas | **3 casas reales** (CC BY 4.0) con mundo Gazebo, `site.yaml` y mapa de paredes |
-| Pruebas | **124 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
+| Pruebas | **125 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
 | Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
 
 Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
@@ -62,7 +62,7 @@ entrenamiento. Cambiar de mapa no cambia una línea de código.
 | CORTEX v4-lite | **Completo y congelado** | `cortex/runs/cortex-v4-lite/REPORT.md` |
 | Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
 | Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
-| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 124 tests, `docs/evidence/` |
+| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 125 tests, `docs/evidence/` |
 | Exploración de mapa desconocido | **Completa** | fronteras + A* + barrido, [guía](docs/EXPLORATION.md) |
 | Nombrado gráfico de habitaciones | **Completo** | GUI + sitio ARV + vocabulario CORTEX |
 | Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
@@ -115,7 +115,7 @@ Construir y probar:
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 124 tests ... OK
+# Ran 125 tests ... OK
 ```
 
 Demo completa (casa 1 ya mapeada):
@@ -126,6 +126,16 @@ scripts/arv_demo.sh start msd-040a1411-piso-compacto --gui    # + ventana Gazebo
 scripts/arv_console.sh
 # o el test end-to-end completo:
 scripts/arv_e2e.sh msd-040a1411-piso-compacto
+```
+
+RViz (en otra terminal), con la ruta A* en `/arv/route`:
+
+```bash
+source /opt/ros/lyrical/setup.bash
+source install/setup.bash
+rviz2 -d /opt/ros/lyrical/share/nav2_bringup/rviz/nav2_default_view.rviz \
+      --ros-args -p use_sim_time:=true
+# agregar Path -> /arv/route, Map -> /map, LaserScan -> /scan
 ```
 
 Órdenes de ejemplo:
@@ -252,7 +262,7 @@ ARV/
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 124 tests in 0.0XXs
+# Ran 125 tests in 0.0XXs
 # OK
 ```
 

@@ -47,6 +47,7 @@ test_empty_map_waits (test_frontier.ExplorationLawTests.test_empty_map_waits) ..
 test_expired_blacklist_does_not_block_done (test_frontier.ExplorationLawTests.test_expired_blacklist_does_not_block_done) ... ok
 test_fully_known_house_is_done (test_frontier.ExplorationLawTests.test_fully_known_house_is_done) ... ok
 test_law_explores_every_room_and_stops (test_frontier.ExplorationLawTests.test_law_explores_every_room_and_stops) ... ok
+test_front_right_wins_a_tie (test_frontier.FrontierBiasTests.test_front_right_wins_a_tie) ... ok
 test_frontier_cells_and_clusters (test_frontier.GridTests.test_frontier_cells_and_clusters) ... ok
 test_plan_path_fails_when_door_is_closed (test_frontier.GridTests.test_plan_path_fails_when_door_is_closed) ... ok
 test_plan_path_goes_through_the_door_with_clearance (test_frontier.GridTests.test_plan_path_goes_through_the_door_with_clearance) ... ok
@@ -125,6 +126,6 @@ The pose that NavFn could not plan from must have an A* route. ... ok
 test_route_is_shorter_than_a_detour (test_route.RoutePlannerTests.test_route_is_shorter_than_a_detour) ... ok
 
 ----------------------------------------------------------------------
-Ran 124 tests in 18.803s
+Ran 125 tests in 20.495s
 
 OK

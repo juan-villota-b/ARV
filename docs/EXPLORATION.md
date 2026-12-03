@@ -228,3 +228,18 @@ estables `dormitorio_1`, `bano_1`, `pasillo_1`, `sala_comedor`.
 - El ejecutor explora con control directo, no con Nav2: es la ruta que no
   necesita un mapa previo. La navegación por nombres sobre el mapa guardado es
   la segunda etapa y sigue usando el ejecutor determinista de `arv_core`.
+
+## 8. Referencias de diseño
+
+- Yamauchi, *A frontier-based approach for autonomous exploration* (1997): la
+  base de “ir a la frontera más cercana”.
+- *Information Gain Is Not All You Need* (arXiv:2504.01980): en exploración con
+  calidad fija conviene filtrar candidatos por ganancia y usar una ventaja de
+  distancia/aislamiento; maximizar ganancia por paso produce backtracking.
+- Holz et al., *Evaluating the Efficiency of Frontier-Based Exploration
+  Strategies* (2010): el coste debe ser la longitud real de la ruta, no la
+  distancia euclidiana, y conviene comprometerse con el objetivo elegido y
+  revalidar que siga siendo frontera.
+- Regla de la mano derecha: se usa solo como desempate; un wall-follower puro
+  puede entrar en bucles en espacios abiertos y es más lento que una utilidad
+  ganancia/coste con histéresis.

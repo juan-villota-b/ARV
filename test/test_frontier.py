@@ -6,6 +6,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "arv_explore"))
@@ -15,6 +16,7 @@ from arv_explore.frontier import (  # noqa: E402
     OCCUPIED,
     UNKNOWN,
     ExplorerParams,
+    Frontier,
     FrontierExplorer,
     Grid,
     find_frontiers,
@@ -236,6 +238,27 @@ class ExplorationLawTests(unittest.TestCase):
                         f"cell {truth.cell_to_world(i, j)} never observed",
                     )
         self.assertGreaterEqual(len(reached_rooms), 3)
+
+
+class FrontierBiasTests(unittest.TestCase):
+    def test_front_right_wins_a_tie(self):
+        grid = Grid(12, 12, 1.0, 0.0, 0.0, [FREE] * 144)
+        left = Frontier(cells=((5, 8),), cell=(5, 8), gain=10.0)
+        right = Frontier(cells=((5, 3),), cell=(5, 3), gain=10.0)
+
+        def fake_path(g, start, goal, *, margin=3):
+            gx, gy = g.cell_to_world(*goal)
+            return [(start[0], start[1]), (gx, gy)]
+
+        with patch("arv_explore.frontier.find_frontiers", return_value=[left, right]), patch(
+            "arv_explore.frontier.plan_path", side_effect=fake_path
+        ):
+            explorer = FrontierExplorer(
+                ExplorerParams(clearance_cells=0, min_frontier_cells=1)
+            )
+            targets = explorer._candidates(grid, (2.0, 5.0, 0.0), 0.0)
+        self.assertEqual(len(targets), 2)
+        self.assertEqual(targets[0].frontier.cell, right.cell)
 
 
 if __name__ == "__main__":

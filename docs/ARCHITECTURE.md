@@ -168,7 +168,7 @@ se salía de los muros.
 
 ## Pruebas
 
-- **124 tests** puros (`test/`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN, ruta A*, holgura y seguidor LiDAR.
+- **125 tests** puros (`test/`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN, ruta A*, holgura y seguidor LiDAR.
 - **Integración**: `scripts/arv_mapping.sh` (SLAM guarda `map.pgm/.yaml`) y `scripts/arv_demo.sh` (GOTO, secuencia, skills y STOP).
 - **Limpieza**: cada script mata Gazebo y sus nodos antes de arrancar y al cerrar; `ps -eo cmd | grep -c "[g]z-sim"` = 0.
 

@@ -6,7 +6,7 @@ Para una simulación 2D se tomaron tres decisiones declaradas:
 
 1. **Muros a 0.12 m** de espesor (el dataset trae 0.15–0.50 m).
 2. **Aberturas de ventanas/balcones selladas** con un perímetro exterior, para que el mapa de ocupación y el SLAM no se escapen de la casa. Es una decisión de simulación, no del plano.
-3. **Habitaciones con caja alineada a los ejes.** Los polígonos reales son irregulares; el waypoint de cada habitación se mueve al **punto libre más cercano** dentro de su caja, con holgura de pared y sin mueble debajo. El centro geométrico cae dentro de la cama/sofá/mesa, y el LiDAR ve esos muebles aunque no estén en el mapa de paredes. El preview 2D marca ese punto con nombre y coordenadas.
+3. **Habitaciones con caja alineada a los ejes.** Los polígonos reales son irregulares; el waypoint de cada habitación se mueve al **punto libre más cercano** dentro de su caja, con holgura de pared y sin mueble debajo. El centro geométrico puede caer dentro de la cama, y el LiDAR ve ese mueble aunque no estén en el mapa de paredes. El preview 2D marca ese punto con nombre y coordenadas.
 
 ## Las tres casas
 

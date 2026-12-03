@@ -8,7 +8,7 @@ Verification date for the two test logs: **2026-12-02**.
 
 | File | What it proves |
 |---|---|
-| `arv_tests.log` | 124 ARV unit tests, OK |
+| `arv_tests.log` | 125 ARV unit tests, OK |
 | `cortex_tests.log` | 179 CORTEX tests, OK (torch 2.15.0+cpu) |
 | `trajectories.json` | planned patrol trajectories for the three houses: legs, length and minimum continuous clearance |
 | `map_validation.txt` | the three ROS maps are valid; `gz_procs=0` after cleanup |
