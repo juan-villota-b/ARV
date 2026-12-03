@@ -6,7 +6,7 @@
 # Starts an isolated stack (its own ROS_DOMAIN_ID and GZ_PARTITION), drives the
 # robot with CORTEX orders and checks:
 #   * map-aware A* navigation from the live pose to a named place (both ways),
-#   * a two-command sequence in one sentence ("ve al baño y luego volvé"),
+#   * a two-command sequence in one sentence ("ve a la sala y luego al baño"),
 #   * real-time replanning around a LiDAR-detected obstacle absent from the map,
 #   * STOP latency and no contact-level LiDAR clearance,
 #   * Gazebo ground-truth pose vs odometry (wheel slip / collisions).
@@ -84,6 +84,21 @@ wait_action() {
     if ros2 action list 2>/dev/null | grep -qx "$action"; then return 0; fi
     [ $(( $(date +%s) - started )) -ge "$timeout" ] && return 1
     sleep 1
+  done
+}
+
+wait_idle() {
+  # Wait until the task manager has no active skill and no queued job.
+  local timeout="${1:-180}" started status
+  started=$(date +%s)
+  while true; do
+    status="$(timeout 4 ros2 topic echo --once /arv/status 2>/dev/null || true)"
+    if printf '%s' "$status" | grep -q "active_skill: idle" &&
+       printf '%s' "$status" | grep -q "queued_jobs: 0"; then
+      return 0
+    fi
+    [ $(( $(date +%s) - started )) -ge "$timeout" ] && return 1
+    sleep 2
   done
 }
 
@@ -181,26 +196,32 @@ pass "ARV stack"
 order "status" "STATUS: ok" 4 "¿dónde estás?"
 pose_check "start"
 
-order "goto baño (home -> baño)" "GOTO: ok" 150 "ve al baño"
-order "return home (baño -> home)" "RETURN_HOME: ok" 150 "volvé"
+order "goto sala (home -> sala)" "GOTO: ok" 150 "ve a la sala"
+wait_idle 180 || true
+order "goto baño (sala -> baño)" "GOTO: ok" 180 "ve al baño"
+wait_idle 180 || true
+order "return home (baño -> home)" "RETURN_HOME: ok" 180 "volvé"
+wait_idle 180 || true
 pose_check "round trip"
 
 # ------------------------------------------- two directions in a single order
 SEQ_TMP="$(mktemp)"
-timeout -k 3 300 ros2 run arv_core arv_console --once "ve al baño y luego volvé" \
-  --wait 240 >"$SEQ_TMP" 2>&1
-echo "=== sequence baño then home" >>"$LOG"
+timeout -k 3 320 ros2 run arv_core arv_console --once "ve a la sala y luego al baño" \
+  --wait 280 >"$SEQ_TMP" 2>&1
+echo "=== sequence sala then baño" >>"$LOG"
 cat "$SEQ_TMP" >>"$LOG"
 SEQ_OK=1
-grep -qE "2 step\(s\): \['GOTO', 'RETURN_HOME'\]" "$SEQ_TMP" || SEQ_OK=0
-grep -qF '[result] GOTO: ok' "$SEQ_TMP" || SEQ_OK=0
-grep -qF '[result] RETURN_HOME: ok' "$SEQ_TMP" || SEQ_OK=0
+grep -qE "2 step\(s\): \['GOTO', 'GOTO'\]" "$SEQ_TMP" || SEQ_OK=0
+[ "$(grep -cF '[result] GOTO: ok' "$SEQ_TMP")" -ge 2 ] || SEQ_OK=0
 if [ "$SEQ_OK" -eq 1 ]; then
-  pass "sequence executed both commands in order"
+  pass "sequence executed both destinations in order"
 else
-  fail "sequence executed both commands in order" "expected GOTO + RETURN_HOME results"
+  fail "sequence executed both destinations in order" "expected a 2-step plan and two GOTO results"
 fi
 rm -f "$SEQ_TMP"
+wait_idle 120 || true
+order "return home after sequence" "RETURN_HOME: ok" 150 "volvé"
+wait_idle 180 || true
 # ------------------------------------------------- dynamic obstacle detour
 # A 0.10 m cylinder at map (-0.88, -1.81), on the home -> baño route and
 # absent from the reference map: the robot must see it and replan.
@@ -219,6 +240,7 @@ else
 fi
 
 order "goto baño around dynamic obstacle" "GOTO: ok" 180 "ve al baño"
+wait_idle 180 || true
 if grep -qE "dynamic obstacle at .*replanning" "$LOG"; then
   pass "LiDAR obstacle replanned"
 else
