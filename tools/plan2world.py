@@ -565,7 +565,7 @@ def write_world(plan: dict, world_path: Path) -> None:
             f"<geometry><box><size>{length:.3f} {rail_t:.3f} {rail_h:.3f}</size></box></geometry></collision>"
         )
         lines.append(
-            f'        <visual name="rail_visual_{index}"><pose>{mx:.3f} {my:.3f} {rail_h/2:.3f} 0 0 {yaw:.6f}</pose>'
+            f'        <visual name="rail_visual_{index}"><pose>{mx:.3f} {my:.3f} {rail_h/2:.3f} 0 0 {yaw:.6f}</pose><visibility_flags>2</visibility_flags>'
             f"<geometry><box><size>{length:.3f} {rail_t:.3f} {rail_h:.3f}</size></box></geometry>"
             "<material><ambient>0.30 0.32 0.35 1</ambient><diffuse>0.36 0.38 0.42 1</diffuse></material></visual>"
         )
@@ -592,12 +592,12 @@ def write_world(plan: dict, world_path: Path) -> None:
         for side in (-1.0, 1.0):
             px, py = cx_ + side * half * ux, cy_ + side * half * uy
             lines.append(
-                f'        <visual name="frame_post_{frame_index}_{side:+.0f}"><pose>{px:.3f} {py:.3f} 1.05 0 0 {yaw:.6f}</pose>'
+                f'        <visual name="frame_post_{frame_index}_{side:+.0f}"><pose>{px:.3f} {py:.3f} 1.05 0 0 {yaw:.6f}</pose><visibility_flags>2</visibility_flags>'
                 f"<geometry><box><size>0.08 {thickness + 0.02:.3f} 2.1</size></box></geometry>"
                 "<material><ambient>0.55 0.36 0.20 1</ambient><diffuse>0.62 0.42 0.24 1</diffuse></material></visual>"
             )
         lines.append(
-            f'        <visual name="frame_lintel_{frame_index}"><pose>{cx_:.3f} {cy_:.3f} 2.05 0 0 {yaw:.6f}</pose>'
+            f'        <visual name="frame_lintel_{frame_index}"><pose>{cx_:.3f} {cy_:.3f} 2.05 0 0 {yaw:.6f}</pose><visibility_flags>2</visibility_flags>'
             f"<geometry><box><size>{half*2:.3f} {thickness + 0.02:.3f} 0.10</size></box></geometry>"
             "<material><ambient>0.55 0.36 0.20 1</ambient><diffuse>0.62 0.42 0.24 1</diffuse></material></visual>"
         )
@@ -629,7 +629,7 @@ def write_world(plan: dict, world_path: Path) -> None:
             pose = f"{rx:.3f} {py:.3f} 1.45 0 0 0"
             size = f"{length:.3f} 0.05 1.2"
         lines.append(
-            f'        <visual name="window_{index}"><pose>{pose}</pose>'
+            f'        <visual name="window_{index}"><pose>{pose}</pose><visibility_flags>2</visibility_flags>'
             f"<geometry><box><size>{size}</size></box></geometry>"
             "<material><ambient>0.55 0.78 0.95 1</ambient><diffuse>0.60 0.82 0.98 1</diffuse></material></visual>"
         )
@@ -645,7 +645,7 @@ def write_world(plan: dict, world_path: Path) -> None:
     for px, py, fw, fd, fh, color_name, _room in furniture_placements(plan):
         color = FURNITURE_COLORS[color_name]
         lines.append(
-            f'        <visual name="furniture_{furniture_index}"><pose>{px:.3f} {py:.3f} {fh/2:.3f} 0 0 0</pose>'
+            f'        <visual name="furniture_{furniture_index}"><pose>{px:.3f} {py:.3f} {fh/2:.3f} 0 0 0</pose><visibility_flags>2</visibility_flags>'
             f"<geometry><box><size>{fw:.3f} {fd:.3f} {fh:.3f}</size></box></geometry>"
             f"<material><ambient>{color[0]:.3f} {color[1]:.3f} {color[2]:.3f} 1</ambient>"
             f"<diffuse>{color[0]:.3f} {color[1]:.3f} {color[2]:.3f} 1</diffuse></material></visual>"
