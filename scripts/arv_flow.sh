@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # One flow for the whole ARV demo: explore -> name -> navigate -> patrol.
 #
-#   scripts/arv_flow.sh explore  [house] [timeout]
+#   scripts/arv_flow.sh explore  [house] [timeout] [--rviz] [--gui]
 #   scripts/arv_flow.sh label    [house]
-#   scripts/arv_flow.sh navigate [house] [--no-rviz]
+#   scripts/arv_flow.sh navigate [house] [--gui]
 #   scripts/arv_flow.sh patrol   [house] [repetitions]
 #   scripts/arv_flow.sh all      [house] [timeout]
 #   scripts/arv_flow.sh stop
+#
+# --rviz abre RViz con /map, /scan, TF y /arv/route; --gui abre el cliente de
+# Gazebo para ver el robot. En explore los dos muestran el mapeo en vivo.
 #
 # The explored map is maps/<house>_explored.yaml and the named site is
 # sites/site_<house>_nombres.yaml. The reference map/site are never overwritten.
@@ -68,8 +71,10 @@ case "$COMMAND" in
     # The explorer uses its own ROS domain (47); RViz must join that domain.
     ( export ROS_DOMAIN_ID="${ARV_EXPLORE_DOMAIN_ID:-47}"; start_rviz )
     arv_log "exploring $HOUSE (timeout ${TIMEOUT}s)"
+    EXPLORE_ARGS=("$HOUSE" "--timeout=$TIMEOUT")
+    [ "$GUI" = "true" ] && EXPLORE_ARGS+=(--gui)
     set +e
-    bash "$SCRIPT_DIR/arv_explore.sh" "$HOUSE" --timeout="$TIMEOUT"
+    bash "$SCRIPT_DIR/arv_explore.sh" "${EXPLORE_ARGS[@]}"
     CODE=$?
     set -e
     [ -f "$MAP" ] || arv_die "exploration did not save $MAP (code $CODE)"

@@ -12,10 +12,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 HOUSE="msd-040a1411-piso-compacto"
 LABEL="false"
+GUI="false"
 TIMEOUT="900"
 for arg in "$@"; do
   case "$arg" in
     --label) LABEL="true" ;;
+    --gui) GUI="true" ;;
     --timeout=*) TIMEOUT="${arg#--timeout=}" ;;
     -*) printf '[arv] unknown flag %s\n' "$arg" >&2; exit 2 ;;
     *) HOUSE="$arg" ;;
@@ -62,7 +64,7 @@ trap cleanup INT TERM EXIT
 arv_log "domain=$ROS_DOMAIN_ID partition=$GZ_PARTITION run=$ARV_RUN_DIR"
 arv_log "starting Gazebo house=$HOUSE"
 setsid ros2 launch arv_explore exploration_sim.launch.py \
-  "house:=$HOUSE" "site:=$SITE" "gui:=false" \
+  "house:=$HOUSE" "site:=$SITE" "gui:=$GUI" \
   >"$ARV_RUN_DIR/sim.log" 2>&1 &
 SIM_PID=$!
 SIM_PGID="$(ps -o pgid= -p "$SIM_PID" 2>/dev/null | tr -d ' ')"
