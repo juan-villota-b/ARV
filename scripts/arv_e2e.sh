@@ -21,7 +21,7 @@ expect() {
   shift 2
   local tmp
   tmp="$(mktemp)"
-  timeout -k 2 200 bash "$SCRIPT_DIR/arv_console.sh" "$@" >"$tmp" 2>&1
+  timeout -k 2 260 bash "$SCRIPT_DIR/arv_console.sh" "$@" >"$tmp" 2>&1
   echo "=== $label" >>"$LOG"
   cat "$tmp" >>"$LOG"
   if grep -qE "$pattern" "$tmp"; then
@@ -47,6 +47,7 @@ sleep 15
 
 expect "STATUS" "STATUS: ok" --once "¿dónde estás?" --wait 4
 expect "GOTO sala" "GOTO: ok" --once "ve a la sala" --wait 110
+expect "GOTO baño" "GOTO: ok" --once "ve al baño" --wait 180
 expect "ROTATE" "ROTATE: ok" --once "girá noventa grados a la izquierda" --wait 15
 
 # STOP has to be measured while Nav2 is driving, not while idle.

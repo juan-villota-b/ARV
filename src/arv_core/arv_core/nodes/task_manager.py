@@ -25,8 +25,10 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Empty, String
+from tf2_ros import Buffer, TransformListener
 
 from arv_core import language, motion
 from arv_core.affordances import Affordances
@@ -65,12 +67,18 @@ class _RouteRobot:
         return self.node._pose("map")
 
     def clearance(self) -> float | None:
+        return self.sector_clearance(0.0, 25.0)
+
+    def sector_clearance(self, center_deg: float, half_width_deg: float = 25.0) -> float | None:
         scan = self.node._last_scan
         if scan is None:
             return None
-        return motion.front_min_range(
-            scan.ranges, scan.angle_min, scan.angle_increment, 25.0
+        return motion.sector_min_range(
+            scan.ranges, scan.angle_min, scan.angle_increment, center_deg, half_width_deg
         )
+
+    def min_clearance(self) -> float | None:
+        return self.node._scan_min_range
 
     def publish(self, linear: float, angular: float) -> None:
         self.node.cmd_pub.publish(self.node._twist(linear, angular))
@@ -91,7 +99,6 @@ class TaskManager(Node):
         super().__init__("task_manager")
         self.declare_parameter("site_path", "")
         self.declare_parameter("affordances_path", "")
-        self.declare_parameter("cmd_vel_stamped", True)
         self.declare_parameter("preempt_on_new_command", True)
         self.declare_parameter("control_hz", 20.0)
         self.declare_parameter("linear_speed_mps", motion.DEFAULT_LINEAR)
@@ -100,10 +107,20 @@ class TaskManager(Node):
         self.declare_parameter("status_period_s", 1.0)
         self.declare_parameter("stop_zero_burst", 5)
         self.declare_parameter("route_nav", True)
-        self.declare_parameter("route_clearance_cells", 3)
-        self.declare_parameter("route_spacing_m", 0.35)
+        self.declare_parameter("route_clearance_cells", 5)
+        self.declare_parameter("route_spacing_m", 0.20)
+        self.declare_parameter("route_min_clearance_m", 0.18)
+        self.declare_parameter("route_soft_clearance_cells", 8)
+        self.declare_parameter("route_soft_cost_weight", 2.0)
+        self.declare_parameter("route_attempts", 2)
         self.declare_parameter("route_linear_speed_mps", 0.12)
         self.declare_parameter("route_timeout_s", 180.0)
+        # ``odom`` is the trusted pose in this simulation: the map origin is
+        # the spawn pose and wheel odometry is exact while there is no contact.
+        # ``localized`` switches to AMCL/TF when a real map correction is
+        # wanted; ``auto`` prefers AMCL/TF and falls back to odometry.
+        self.declare_parameter("pose_source", "odom")
+        self.declare_parameter("max_pose_divergence_m", 0.5)
 
         site_path = self.get_parameter("site_path").value
         if not site_path:
@@ -114,15 +131,29 @@ class TaskManager(Node):
             f"site {self.site.name}: {len(self.site.waypoints)} places "
             f"({', '.join(self.site.known_places())})"
         )
+        start_map = self.site.data.get("start_map") or [0.0, 0.0, 0.0]
+        if any(abs(float(value)) > 1e-6 for value in start_map[:3]):
+            self.get_logger().warning(
+                f"site start_map is {start_map}; map pose uses odometry as if the "
+                "spawn were the map origin, so this site would need an offset"
+            )
 
         # Route planner: A* over the same occupancy map Nav2 uses. Every
-        # navigating skill plans from its live pose, so any start works.
+        # navigating skill plans from its live pose, so any start works. The
+        # clearance field is computed once at load; keeping the route away from
+        # walls is what prevents the robot from grazing them.
         self._grid: GridMap | None = None
         self._grid_name = ""
         self._route_clearance = int(self.get_parameter("route_clearance_cells").value)
         self._route_spacing = float(self.get_parameter("route_spacing_m").value)
+        self._route_min_clearance = float(self.get_parameter("route_min_clearance_m").value)
+        self._route_soft_clearance = float(self.get_parameter("route_soft_clearance_cells").value)
+        self._route_soft_weight = float(self.get_parameter("route_soft_cost_weight").value)
+        self._route_attempts = max(1, int(self.get_parameter("route_attempts").value))
         self._route_speed = float(self.get_parameter("route_linear_speed_mps").value)
         self._route_timeout = float(self.get_parameter("route_timeout_s").value)
+        self._pose_source = str(self.get_parameter("pose_source").value)
+        self._max_pose_divergence = float(self.get_parameter("max_pose_divergence_m").value)
         if bool(self.get_parameter("route_nav").value):
             map_path = self.site.map_path()
             if map_path is not None and map_path.exists():
@@ -131,8 +162,10 @@ class TaskManager(Node):
                     self._grid_name = map_path.name
                     self.get_logger().info(
                         f"route planner: A* on {map_path} "
-                        f"({self._grid.width}x{self._grid.height} cells)"
+                        f"({self._grid.width}x{self._grid.height} cells, "
+                        f"clearance {self._route_clearance} cells)"
                     )
+                    self._validate_site_clearance()
                 except Exception as exc:  # noqa: BLE001 - planning degrades to Nav2
                     self.get_logger().warning(
                         f"route planner disabled: cannot load {map_path}: {exc}"
@@ -156,8 +189,12 @@ class TaskManager(Node):
         self._nav_goal_handle = None
         self._goal_handle_lock = threading.Lock()
         self._last_scan: LaserScan | None = None
+        self._scan_min_range: float | None = None
+        self._step_min_clearance: float | None = None
         self._last_odom: Odometry | None = None
+        self._last_odom_monotonic = 0.0
         self._last_amcl: PoseWithCovarianceStamped | None = None
+        self._last_amcl_monotonic = 0.0
         self._map_seen = False
         self._active_skill = "idle"
         self._last_result: dict[str, Any] = {}
@@ -165,13 +202,16 @@ class TaskManager(Node):
         self._stop_count = 0
         self._shutdown = threading.Event()
         self._working_dir = None
+        self._tf_buffer = Buffer()
+        self._tf_listener = TransformListener(self._tf_buffer, self)
+        self._tf_warned = False
+        self._divergence_warned = False
 
         params = self.get_parameter
         self._linear = float(params("linear_speed_mps").value)
         self._angular = float(params("angular_speed_rps").value)
         self._control_hz = float(params("control_hz").value)
         self._goal_timeout = float(params("goal_timeout_s").value)
-        self._stamped = bool(params("cmd_vel_stamped").value)
 
         group = ReentrantCallbackGroup()
         self.cmd_pub = self.create_publisher(TwistStamped, "/cmd_vel", 10)
@@ -197,6 +237,24 @@ class TaskManager(Node):
         self._worker = threading.Thread(target=self._worker_loop, name="arv-worker", daemon=True)
         self._worker.start()
         self.get_logger().info("task manager ready")
+
+    def _validate_site_clearance(self) -> None:
+        """Fail loud when a waypoint is not reachable on this map."""
+        if self._grid is None:
+            return
+        for waypoint in self.site.waypoints.values():
+            cell = self._grid.world_to_cell(waypoint.x, waypoint.y)
+            if not self._grid.is_free(*cell):
+                self.get_logger().warning(
+                    f"waypoint {waypoint.name} ({waypoint.x:.2f}, {waypoint.y:.2f}) "
+                    "is not on a free cell of the map"
+                )
+            elif not self._grid.is_clear(*cell, margin=self._route_clearance):
+                self.get_logger().warning(
+                    f"waypoint {waypoint.name} has less than "
+                    f"{self._route_clearance} cells of clearance; "
+                    "the route planner will snap it to the closest safe cell"
+                )
 
     # ------------------------------------------------------------- callbacks
     def _on_text(self, msg: String) -> None:
@@ -253,6 +311,18 @@ class TaskManager(Node):
             )
         )
         if not result.accepted:
+            if result.status == "review" and not contract.get("commands"):
+                # CORTEX abstained ("gira", "otra vez", low confidence). It is
+                # a valid clarification request, not a schema error.
+                self._publish_result(
+                    {
+                        "status": "clarification",
+                        "skill": "REVIEW",
+                        "detail": "CORTEX needs a more specific order; nothing executed",
+                        "plan": result.to_dict(),
+                    }
+                )
+                return
             reason = "; ".join(result.errors)
             self._emit_error(f"contract rejected: {reason}")
             self._publish_result({"status": "rejected", "error": reason, "plan": result.to_dict()})
@@ -333,12 +403,27 @@ class TaskManager(Node):
 
     def _on_scan(self, msg: LaserScan) -> None:
         self._last_scan = msg
+        best: float | None = None
+        for value in msg.ranges:
+            try:
+                distance = float(value)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(distance) or distance <= 0.0:
+                continue
+            if best is None or distance < best:
+                best = distance
+        self._scan_min_range = best
+        if best is not None and (self._step_min_clearance is None or best < self._step_min_clearance):
+            self._step_min_clearance = best
 
     def _on_odom(self, msg: Odometry) -> None:
         self._last_odom = msg
+        self._last_odom_monotonic = time.monotonic()
 
     def _on_amcl(self, msg: PoseWithCovarianceStamped) -> None:
         self._last_amcl = msg
+        self._last_amcl_monotonic = time.monotonic()
 
     def _on_map(self, _msg: OccupancyGrid) -> None:
         self._map_seen = True
@@ -355,7 +440,7 @@ class TaskManager(Node):
             "odometry": self._last_odom is not None,
             "lidar": scan is not None,
             "map_loaded": self._map_seen,
-            "localized": self._pose(frame="map") is not None,
+            "localized": self._map_pose_available(),
             "clearance_m": clearance,
             "rear_clearance_m": (
                 motion.rear_min_range(scan.ranges, scan.angle_min, scan.angle_increment, 20.0)
@@ -366,31 +451,95 @@ class TaskManager(Node):
         }
 
     def _pose(self, frame: str = "map") -> tuple[float, float, float] | None:
-        # Use the messages directly instead of a TF listener: the /tf stream is
-        # ~70 Hz and a Python listener spends most of the CPU on it. The
-        # executor only needs AMCL (map) and wheel odometry (odom).
-        message = None
-        if frame == "map":
-            # Gazebo odometry is the trusted pose for this demo: the map origin
-            # is the spawn pose, and AMCL can diverge when the lidar sees
-            # visual-only props (furniture, door frames, railing) absent from
-            # the wall map. AMCL remains a fallback before the first /odom.
-            if self._last_odom is not None:
-                message = self._last_odom.pose.pose
-            elif self._last_amcl is not None:
-                message = self._last_amcl.pose.pose
-        elif frame == "odom":
-            message = self._last_odom.pose.pose if self._last_odom is not None else None
-        if message is None:
+        """Pose used by the skills.
+
+        The map frame is defined with its origin at the spawn pose and the
+        Gazebo differential-drive odometry is exact while the robot does not
+        slip. After the navigation fix the robot no longer touches walls, so
+        ``odom`` is the trusted pose (this is also what the site generator
+        assumes). ``pose_source=localized`` switches to the AMCL/TF correction
+        for a real deployment; ``auto`` prefers it and falls back to odometry.
+        """
+        if frame == "odom":
+            return self._odom_pose()
+        if frame != "map":
             return None
+        if self._pose_source == "localized":
+            localized = self._localized_pose()
+            return localized if localized is not None else self._odom_pose()
+        if self._pose_source == "auto":
+            localized = self._localized_pose()
+            if localized is not None:
+                return localized
+        return self._odom_pose()
+
+    def _odom_pose(self) -> tuple[float, float, float] | None:
+        if self._last_odom is not None:
+            message = self._last_odom.pose.pose
+            return (
+                message.position.x,
+                message.position.y,
+                motion.yaw_from_quaternion(
+                    message.orientation.x,
+                    message.orientation.y,
+                    message.orientation.z,
+                    message.orientation.w,
+                ),
+            )
+        return self._tf_pose("odom", "base_footprint")
+
+    def _map_pose_available(self) -> bool:
+        """True when a pose in the map frame can actually be produced.
+
+        ``pose_source=odom`` is the simulation default and treats wheel
+        odometry as a map pose (the map origin is the spawn pose).
+        ``pose_source=localized`` must not silently fall back to odometry when
+        the AMCL/TF correction is gone: the affordance check uses this answer.
+        """
+        if self._pose_source == "localized":
+            return self._localized_pose() is not None
+        if self._pose_source == "auto" and self._localized_pose() is not None:
+            return True
+        return self._odom_pose() is not None
+
+    def _localized_pose(self) -> tuple[float, float, float] | None:
+        localized = self._tf_pose("map", "base_footprint")
+        if localized is not None:
+            return localized
+        if (
+            self._last_amcl is not None
+            and time.monotonic() - self._last_amcl_monotonic < 2.0
+        ):
+            message = self._last_amcl.pose.pose
+            return (
+                message.position.x,
+                message.position.y,
+                motion.yaw_from_quaternion(
+                    message.orientation.x,
+                    message.orientation.y,
+                    message.orientation.z,
+                    message.orientation.w,
+                ),
+            )
+        return None
+
+    def _tf_pose(self, source: str, target: str) -> tuple[float, float, float] | None:
+        try:
+            transform = self._tf_buffer.lookup_transform(source, target, Time())
+        except Exception:  # noqa: BLE001 - TF is optional at startup
+            if not self._tf_warned:
+                self._tf_warned = True
+                self.get_logger().info(
+                    f"TF {source}->{target} not available yet; using AMCL/odometry"
+                )
+            return None
+        translation = transform.transform.translation
+        rotation = transform.transform.rotation
         return (
-            message.position.x,
-            message.position.y,
+            translation.x,
+            translation.y,
             motion.yaw_from_quaternion(
-                message.orientation.x,
-                message.orientation.y,
-                message.orientation.z,
-                message.orientation.w,
+                rotation.x, rotation.y, rotation.z, rotation.w
             ),
         )
 
@@ -421,14 +570,20 @@ class TaskManager(Node):
             self.cmd_pub.publish(self._twist(0.0, 0.0))
 
     def _publish_status(self) -> None:
+        odom_pose = self._odom_pose()
+        localized_pose = self._localized_pose()
         pose = self._pose("map")
-        if pose is None:
-            pose = self._pose("odom")
-        pose_frame = "map" if self._pose("map") is not None else "odom"
+        pose_frame = "map" if pose is not None else "odom"
         scan = self._last_scan
         clearance = None
         if scan is not None:
             clearance = motion.front_min_range(scan.ranges, scan.angle_min, scan.angle_increment)
+
+        def as_dict(value):
+            if value is None:
+                return None
+            return {"x": value[0], "y": value[1], "yaw": value[2]}
+
         with self._lock:
             payload = {
                 "stamp": time.time(),
@@ -436,16 +591,18 @@ class TaskManager(Node):
                 "paused": self._paused,
                 "queued_jobs": self._jobs.qsize(),
                 "pose": (
-                    {"frame": pose_frame, "x": pose[0], "y": pose[1], "yaw": pose[2]}
-                    if pose
-                    else None
+                    {"frame": pose_frame, **as_dict(pose)} if pose else None
                 ),
+                "odom_pose": as_dict(odom_pose),
+                "localized_pose": as_dict(localized_pose),
                 "nearest": (
                     self.site.nearest(pose[0], pose[1]).name if pose and self.site.waypoints else None
                 ),
                 "clearance_m": clearance,
+                "min_clearance_m": self._scan_min_range,
                 "map_seen": self._map_seen,
-                "localized": self._pose("map") is not None,
+                "localized": self._map_pose_available(),
+                "pose_source": self._pose_source,
                 "battery_pct": 100.0,
                 "stop_latency_ms": self._stop_latency_ms,
                 "stop_count": self._stop_count,
@@ -490,8 +647,15 @@ class TaskManager(Node):
                     self._current_step = step
                     self._current_index = index
                     self._active_skill = step.skill
+                    self._step_min_clearance = None
                 self.get_logger().info(f"step {index + 1}/{len(job.plan.steps)}: {step.skill}")
                 result = self._execute_with_pause(step)
+                closest = self._step_min_clearance
+                if closest is not None and closest < 0.14:
+                    self.get_logger().warning(
+                        f"step {step.skill}: LiDAR reported {closest:.2f} m clearance "
+                        "(contact-level)"
+                    )
                 self._publish_result(
                     {
                         "status": result.status,
@@ -500,6 +664,9 @@ class TaskManager(Node):
                         "error": result.error,
                         "step": index,
                         "of": len(job.plan.steps),
+                        "min_clearance_m": (
+                            round(closest, 3) if closest is not None else None
+                        ),
                     }
                 )
                 if not result.ok and result.status != "paused":
@@ -598,8 +765,6 @@ class TaskManager(Node):
         direction = params.get("direction", "forward")
         sign = 1.0 if direction == "forward" else -1.0
         speed = motion.linear_speed(mods)
-        if self._stamped:
-            pass
         start_pose = self._pose("odom")
         if start_pose is None:
             return SkillResult(False, "error", error="odometry unavailable")
@@ -702,11 +867,19 @@ class TaskManager(Node):
         return SkillResult(True, "ok", f"rotated {math.degrees(rotated):.1f} deg")
 
     def _skill_move_until(self, params: dict[str, Any], mods: list[str]) -> SkillResult:
-        threshold = 0.30 if params.get("mode") != "wall" else 0.35
+        mode = params.get("mode", "obstacle")
+        threshold = 0.30 if mode != "wall" else 0.35
         speed = min(0.12, motion.linear_speed(mods))
-        start = self._pose("odom")
+        target_pose = params.get("target_pose") or {}
+        target = (
+            (float(target_pose["x"]), float(target_pose["y"]))
+            if mode == "place" and "x" in target_pose and "y" in target_pose
+            else None
+        )
+        pose_frame = "map" if target is not None else "odom"
+        start = self._pose(pose_frame)
         if start is None:
-            return SkillResult(False, "error", error="odometry unavailable")
+            return SkillResult(False, "error", error=f"{pose_frame} pose unavailable")
         rate = 1.0 / max(self._control_hz, 1.0)
         distance = 0.0
         while distance < float(params.get("max_distance_m", 5.0)):
@@ -728,9 +901,28 @@ class TaskManager(Node):
                 return SkillResult(
                     True, "ok", f"obstacle at {clearance:.2f} m after {distance:.2f} m"
                 )
-            pose = self._pose("odom")
-            if pose is not None:
-                distance = math.hypot(pose[0] - start[0], pose[1] - start[1])
+            pose = self._pose(pose_frame)
+            if pose is None:
+                self._publish_zero(1)
+                return SkillResult(False, "error", error=f"{pose_frame} pose lost")
+            distance = math.hypot(pose[0] - start[0], pose[1] - start[1])
+            if target is not None:
+                to_target = math.hypot(target[0] - pose[0], target[1] - pose[1])
+                if to_target <= 0.35:
+                    self._publish_zero(2)
+                    name = target_pose.get("name") or "place"
+                    return SkillResult(
+                        True, "ok", f"reached {name} at {to_target:.2f} m"
+                    )
+                # Face the place before advancing: MOVE_UNTIL is forward-only.
+                error = motion.angle_error(
+                    motion.heading_to(pose[0], pose[1], target[0], target[1]), pose[2]
+                )
+                if abs(error) > 0.35:
+                    angular = math.copysign(min(0.6, max(0.25, abs(error))), error)
+                    self.cmd_pub.publish(self._twist(0.0, angular))
+                    self._sleep_controlled(rate)
+                    continue
             self.cmd_pub.publish(self._twist(speed, 0.0))
             self._sleep_controlled(rate)
         self._publish_zero(2)
@@ -738,11 +930,13 @@ class TaskManager(Node):
 
     def _skill_turn_until(self, params: dict[str, Any], mods: list[str]) -> SkillResult:
         mode = params.get("mode")
+        pose_frame = "odom"
         if mode == "heading":
             target_yaw = float(params["heading_rad"])
         else:
+            pose_frame = "map"
             target_pose = params.get("target_pose") or {}
-            pose = self._pose("map")
+            pose = self._pose(pose_frame)
             if pose is None:
                 return SkillResult(False, "error", error="localization unavailable")
             target_yaw = motion.heading_to(pose[0], pose[1], target_pose["x"], target_pose["y"])
@@ -755,12 +949,12 @@ class TaskManager(Node):
             if self._paused:
                 self._publish_zero(1)
                 return SkillResult(False, "paused", "paused")
-            # Control on odometry; the map bearing was fixed at the start so a
-            # 1 Hz AMCL update does not make the loop oscillate.
-            pose = self._pose("odom")
+            # The map bearing was fixed at the start so a 1 Hz AMCL update does
+            # not make the loop oscillate; the pose frame matches the bearing.
+            pose = self._pose(pose_frame)
             if pose is None:
                 self._publish_zero(1)
-                return SkillResult(False, "error", error="odometry unavailable")
+                return SkillResult(False, "error", error=f"{pose_frame} pose unavailable")
             error = motion.angle_error(target_yaw, pose[2])
             if abs(error) < 0.03:
                 self._publish_zero(2)
@@ -799,64 +993,126 @@ class TaskManager(Node):
     def _navigate_route(
         self, target: dict[str, Any], timeout: float | None = None
     ) -> SkillResult | None:
-        """A* route + waypoint follower. None means "let Nav2 try"."""
+        """A* route + LiDAR-aware follower. None means "let Nav2 try"."""
         if self._grid is None:
             return None
-        pose = self._pose("map")
-        if pose is None:
-            return None
         name = str(target.get("name", "goal"))
-        plan = plan_route(
-            self._grid,
-            (pose[0], pose[1]),
-            (float(target["x"]), float(target["y"])),
-            clearance_cells=self._route_clearance,
-            spacing=self._route_spacing,
-        )
-        if plan is None:
-            self.get_logger().warning(
-                f"no A* route to {name} from ({pose[0]:.2f}, {pose[1]:.2f}); trying Nav2"
-            )
-            return None
-        if plan.start_adjusted or plan.goal_adjusted:
-            self.get_logger().info(
-                f"route {name}: snapped start ({pose[0]:.2f}, {pose[1]:.2f})"
-                f"->({plan.start[0]:.2f}, {plan.start[1]:.2f}), "
-                f"goal ({target['x']:.2f}, {target['y']:.2f})"
-                f"->({plan.goal[0]:.2f}, {plan.goal[1]:.2f})"
-            )
-        self.get_logger().info(
-            f"route {name}: {len(plan.points)} points, {plan.length():.2f} m"
-            f" (A* on {self._grid_name})"
-        )
-        follower = PathFollower(
-            _RouteRobot(self), FollowParams(linear_speed=self._route_speed)
-        )
+        goal_xy = (float(target["x"]), float(target["y"]))
         deadline = time.monotonic() + (
             timeout if timeout is not None else self._route_timeout
         )
-        status, reason = follower.follow(
-            plan.points,
-            deadline=deadline,
-            goal_yaw=float(target.get("yaw", 0.0)),
-        )
-        if status == "ok":
-            self._publish_zero(2)
-            reached = self._pose("map")
-            detail = (
-                f"reached {name} ({reached[0]:.2f}, {reached[1]:.2f}) via A* route"
-                if reached
-                else f"reached {name} via A* route"
+        reasons: list[str] = []
+        for attempt in range(1, self._route_attempts + 1):
+            pose = self._pose("map")
+            if pose is None:
+                return None
+            if self._check_pose_divergence(pose):
+                self._publish_zero(2)
+                return SkillResult(
+                    False,
+                    "failed",
+                    error=(
+                        f"AMCL/TF and odometry diverge by more than "
+                        f"{self._max_pose_divergence:.2f} m; navigation stopped"
+                    ),
+                )
+            plan = None
+            used_clearance = self._route_clearance
+            for clearance in range(self._route_clearance, 2, -1):
+                plan = plan_route(
+                    self._grid,
+                    (pose[0], pose[1]),
+                    goal_xy,
+                    clearance_cells=clearance,
+                    spacing=self._route_spacing,
+                    soft_clearance_cells=self._route_soft_clearance,
+                    soft_cost_weight=self._route_soft_weight,
+                    min_clearance_m=self._route_min_clearance,
+                )
+                if plan is not None:
+                    used_clearance = clearance
+                    break
+            if plan is None:
+                reasons.append(
+                    f"no A* route from ({pose[0]:.2f}, {pose[1]:.2f})"
+                )
+                break
+            if plan.start_adjusted or plan.goal_adjusted:
+                self.get_logger().info(
+                    f"route {name}: snapped start ({pose[0]:.2f}, {pose[1]:.2f})"
+                    f"->({plan.start[0]:.2f}, {plan.start[1]:.2f}), "
+                    f"goal ({goal_xy[0]:.2f}, {goal_xy[1]:.2f})"
+                    f"->({plan.goal[0]:.2f}, {plan.goal[1]:.2f})"
+                )
+            if used_clearance < self._route_clearance:
+                self.get_logger().warning(
+                    f"route {name}: reduced clearance to {used_clearance} cells "
+                    f"({used_clearance * self._grid.resolution:.2f} m)"
+                )
+            if plan.min_clearance_m < self._route_min_clearance:
+                self.get_logger().warning(
+                    f"route {name}: minimum continuous clearance "
+                    f"{plan.min_clearance_m:.2f} m is below the "
+                    f"{self._route_min_clearance:.2f} m target"
+                )
+            self.get_logger().info(
+                f"route {name}: {len(plan.points)} points, {plan.length():.2f} m, "
+                f"min clearance {plan.min_clearance_m:.2f} m "
+                f"(attempt {attempt}/{self._route_attempts}, "
+                f"A* on {self._grid_name})"
             )
-            return SkillResult(True, "ok", detail)
-        if status in ("stopped", "paused"):
+            follower = PathFollower(
+                _RouteRobot(self), FollowParams(linear_speed=self._route_speed)
+            )
+            status, reason = follower.follow(
+                plan.points,
+                deadline=deadline,
+                goal_yaw=float(target.get("yaw", 0.0)),
+            )
+            if status == "ok":
+                self._publish_zero(2)
+                reached = self._pose("map")
+                detail = (
+                    f"reached {name} ({reached[0]:.2f}, {reached[1]:.2f}) via A* route"
+                    if reached
+                    else f"reached {name} via A* route"
+                )
+                return SkillResult(True, "ok", detail)
+            if status in ("stopped", "paused"):
+                self._publish_zero(1)
+                return SkillResult(False, status, reason)
+            reasons.append(reason)
+            self.get_logger().warning(
+                f"A* route to {name} attempt {attempt} failed ({reason})"
+            )
             self._publish_zero(1)
-            return SkillResult(False, status, reason)
+            if attempt < self._route_attempts:
+                time.sleep(0.3)
         self.get_logger().warning(
-            f"A* route to {name} failed ({reason}); trying Nav2"
+            f"A* route to {name} failed ({'; '.join(reasons) or 'unknown'}); trying Nav2"
         )
-        self._publish_zero(1)
         return None
+
+    def _check_pose_divergence(self, _map_pose: tuple[float, float, float]) -> bool:
+        """Report (and in ``localized`` mode stop) a lost AMCL/TF correction."""
+        odom = self._odom_pose()
+        localized = self._localized_pose()
+        if odom is None or localized is None:
+            return False
+        distance = math.hypot(localized[0] - odom[0], localized[1] - odom[1])
+        if distance > self._max_pose_divergence:
+            if not self._divergence_warned:
+                self._divergence_warned = True
+                self.get_logger().warning(
+                    f"AMCL/TF pose differs from odometry by {distance:.2f} m "
+                    f"(map origin is the spawn pose; using {self._pose_source}); "
+                    "the lidar may be seeing props absent from the wall map"
+                )
+            return self._pose_source == "localized"
+        if self._divergence_warned:
+            self._divergence_warned = False
+            self.get_logger().info("AMCL/TF and odometry agree again")
+        return False
 
     def _navigate_nav2(
         self, target: dict[str, Any], timeout: float | None = None

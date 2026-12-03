@@ -29,7 +29,13 @@ def _repo_root() -> Path:
     env = os.environ.get("ARV_ROOT")
     if env:
         return Path(env)
-    return Path(__file__).resolve().parents[4]
+    # Source tree, symlink-installed tree and copied install tree all resolve
+    # to the same checkout by looking for the repo landmarks.
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "sites").is_dir() and (parent / "src" / "arv_bringup").is_dir():
+            return parent
+    return here.parents[3]
 
 
 def _site_for(house: str, site_arg: str) -> Path | None:
@@ -71,7 +77,14 @@ def launch_setup(context, *args, **kwargs):
         PythonLaunchDescriptionSource(str(gz_sim_launch)),
         launch_arguments={"gz_args": " ".join(gz_args), "on_exit_shutdown": "true"}.items(),
     )
-    actions = [gz_server]
+    turtlebot_models = Path(get_package_share_directory("turtlebot3_gazebo")) / "models"
+    arv_models = _repo_root() / "src" / "arv_bringup" / "models"
+    actions = [
+        # The resource path must be set before the Gazebo server starts.
+        AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", str(turtlebot_models)),
+        AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", str(arv_models)),
+        gz_server,
+    ]
 
     if gui:
         gz_client = IncludeLaunchDescription(
@@ -80,12 +93,12 @@ def launch_setup(context, *args, **kwargs):
         )
         actions.append(gz_client)
 
-    turtlebot_models = Path(get_package_share_directory("turtlebot3_gazebo")) / "models"
-    actions.append(
-        AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", str(turtlebot_models))
-    )
-
-    robot_sdf = turtlebot_models / "turtlebot3_burger" / "model.sdf"
+    # Local Burger model with sane contact friction: the stock one uses
+    # mu=100000 on the wheels and a frictional caster, which drags the base
+    # sideways and makes wheel odometry diverge from the real pose.
+    robot_sdf = arv_models / "turtlebot3_burger" / "model.sdf"
+    if not robot_sdf.exists():
+        robot_sdf = turtlebot_models / "turtlebot3_burger" / "model.sdf"
     spawn = Node(
         package="ros_gz_sim",
         executable="create",

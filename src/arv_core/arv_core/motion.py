@@ -89,11 +89,16 @@ def heading_to(x_from: float, y_from: float, x_to: float, y_to: float) -> float:
     return wrap_angle(math.atan2(y_to - y_from, x_to - x_from))
 
 
-def front_min_range(
-    ranges: Iterable[float], angle_min: float, angle_increment: float, half_width_deg: float = 20.0
+def sector_min_range(
+    ranges: Iterable[float],
+    angle_min: float,
+    angle_increment: float,
+    center_deg: float = 0.0,
+    half_width_deg: float = 20.0,
 ) -> float | None:
-    """Minimum finite range inside a front sector of the laser scan."""
+    """Minimum finite range inside an arbitrary laser sector (degrees)."""
     half = math.radians(half_width_deg)
+    center = math.radians(center_deg)
     best: float | None = None
     for index, distance in enumerate(ranges):
         if distance is None:
@@ -105,26 +110,20 @@ def front_min_range(
         if not math.isfinite(value) or value <= 0.0:
             continue
         angle = angle_min + index * angle_increment
-        if abs(wrap_angle(angle)) <= half:
+        if abs(wrap_angle(angle - center)) <= half:
             if best is None or value < best:
                 best = value
     return best
+
+
+def front_min_range(
+    ranges: Iterable[float], angle_min: float, angle_increment: float, half_width_deg: float = 20.0
+) -> float | None:
+    """Minimum finite range inside a front sector of the laser scan."""
+    return sector_min_range(ranges, angle_min, angle_increment, 0.0, half_width_deg)
 
 
 def rear_min_range(
     ranges: Iterable[float], angle_min: float, angle_increment: float, half_width_deg: float = 20.0
 ) -> float | None:
-    half = math.radians(half_width_deg)
-    best: float | None = None
-    for index, distance in enumerate(ranges):
-        try:
-            value = float(distance)
-        except (TypeError, ValueError):
-            continue
-        if not math.isfinite(value) or value <= 0.0:
-            continue
-        angle = angle_min + index * angle_increment
-        if abs(wrap_angle(angle - math.pi)) <= half:
-            if best is None or value < best:
-                best = value
-    return best
+    return sector_min_range(ranges, angle_min, angle_increment, 180.0, half_width_deg)
