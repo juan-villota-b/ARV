@@ -17,8 +17,10 @@ Run it through the wrapper so ROS and the workspace are sourced:
 from __future__ import annotations
 
 import json
+import math
 import os
 import queue
+import signal
 import subprocess
 import sys
 import threading
@@ -41,9 +43,12 @@ class RosBridge:
         from nav_msgs.msg import OccupancyGrid, Path
         from rclpy.node import Node
         from rclpy.qos import DurabilityPolicy, QoSProfile
+        from rclpy.time import Time
         from std_msgs.msg import String
+        from tf2_ros import Buffer, TransformListener
 
         self.rclpy = rclpy
+        self._Time = Time
         self.lock = threading.Lock()
         self.map = None
         self.path: list[tuple[float, float]] = []
@@ -55,6 +60,8 @@ class RosBridge:
 
         rclpy.init()
         self.node = Node("arv_gui")
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self.node)
         qos = QoSProfile(depth=1)
         qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
         self.text_pub = self.node.create_publisher(String, "/arv/text", 10)
@@ -113,6 +120,9 @@ class RosBridge:
             return
         with self.lock:
             self.exploration = payload
+            pose = payload.get("pose")
+            if isinstance(pose, (list, tuple)) and len(pose) == 3:
+                self.pose = (float(pose[0]), float(pose[1]), float(pose[2]))
         stats = payload.get("stats") or {}
         self.messages.put(
             "[explore] {state} · {m2} m² · {frontiers} fronteras · {reason}".format(
@@ -128,12 +138,38 @@ class RosBridge:
 
         self.text_pub.publish(String(data=text))
 
+    def _pose_from_tf(self) -> tuple[float, float, float] | None:
+        """Robot pose from SLAM/navigation TF, independent of /arv/status."""
+        try:
+            transform = self.tf_buffer.lookup_transform(
+                "map", "base_footprint", self._Time()
+            )
+        except Exception:  # noqa: BLE001 - TF not ready
+            return None
+        translation = transform.transform.translation
+        rotation = transform.transform.rotation
+        yaw = math.atan2(
+            2.0 * (rotation.w * rotation.z + rotation.x * rotation.y),
+            1.0 - 2.0 * (rotation.y * rotation.y + rotation.z * rotation.z),
+        )
+        return (translation.x, translation.y, yaw)
+
+    def clear_map(self) -> None:
+        with self.lock:
+            self.map = None
+            self.path = []
+            self.pose = None
+            self.nearest = None
+            self.skill = "idle"
+            self.exploration = None
+
     def snapshot(self):
         with self.lock:
+            pose = self.pose
             return (
                 self.map,
                 list(self.path),
-                self.pose,
+                pose if pose is not None else self._pose_from_tf(),
                 self.nearest,
                 self.skill,
                 self.exploration,
@@ -164,6 +200,11 @@ class App:
         self.photo = None
         self._map_key = None
         self.bridge: RosBridge | None = None
+        self.rooms = []
+        self.naming = False
+        self._grid = None
+        self._static_map = None
+        self._view = None
         self._build()
         self._start_ros()
         self._load_preloaded_map()
@@ -191,6 +232,7 @@ class App:
         ttk.Label(map_tab, textvariable=self.map_info, padding=(6, 3)).pack(fill="x")
         self.canvas = tk.Canvas(map_tab, background="#20262c", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
+        self.canvas.bind("<Button-1>", self._on_map_click)
         controls = ttk.Frame(map_tab, padding=6)
         controls.pack(fill="x")
         self.explore_btn = ttk.Button(
@@ -209,6 +251,9 @@ class App:
             controls, text="4. Patrullar toda la casa", command=self.patrol
         )
         self.patrol_btn.pack(side="left", padx=3)
+        ttk.Button(controls, text="Empezar de cero", command=self.reset_all).pack(
+            side="right", padx=3
+        )
         ttk.Button(controls, text="Detener", command=self.stop).pack(side="right", padx=3)
 
         gz_tab = ttk.Frame(self.tabs)
@@ -245,10 +290,11 @@ class App:
 
     def _load_preloaded_map(self) -> None:
         house = self.house.get().strip() or DEFAULT_HOUSE
+        self._load_names(house)
         explored = ROOT / "maps" / f"{house}_explored.yaml"
         canonical = ROOT / "maps" / f"{house}.yaml"
         path = explored if explored.exists() else canonical
-        coverage = self._coverage(house)
+        coverage = self._coverage(house) if explored.exists() else None
         marker = Path(str(path)).with_suffix(".ready") if path.exists() else None
         complete = bool(marker and marker.exists()) or bool(
             coverage
@@ -258,7 +304,12 @@ class App:
         site = ROOT / "sites" / f"site_{house}_nombres.yaml"
         if path.exists():
             self._draw_file_map(path)
-            if complete:
+            if not explored.exists():
+                self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
+                self.status.set(
+                    "Sin mapa explorado: elegí Explorar (se muestra la referencia)"
+                )
+            elif complete:
                 self.explore_btn.configure(state="disabled", text="Mapa completo")
                 pct = (
                     f" ({coverage['known_fraction'] * 100:.0f}%)"
@@ -314,6 +365,10 @@ class App:
             from PIL import Image, ImageTk
 
             image = Image.frombytes("L", (grid.width, grid.height), pixels)
+            from arv_explore.frontier import Grid as FrontierGrid
+
+            self._grid = FrontierGrid.from_yaml(path)
+            self._static_map = (image, grid.origin_x, grid.origin_y, grid.resolution)
             self._render(image, grid.origin_x, grid.origin_y, grid.resolution)
         except Exception as exc:  # noqa: BLE001
             self.status.set(f"No pude dibujar {path.name}: {exc}")
@@ -336,6 +391,7 @@ class App:
             Image.Resampling.NEAREST,
         ).convert("RGB")
         draw = ImageDraw.Draw(shown)
+        self._view = (origin_x, origin_y, resolution, height, scale)
 
         def pixel(x: float, y: float) -> tuple[int, int]:
             return (
@@ -347,6 +403,12 @@ class App:
             points = [pixel(x, y) for x, y in path]
             if len(points) > 1:
                 draw.line(points, fill=(0, 210, 90), width=3)
+        for room in self.rooms:
+            px, py = pixel(room.x, room.y)
+            draw.ellipse(
+                (px - 5, py - 5, px + 5, py + 5), fill=(255, 176, 0)
+            )
+            draw.text((px + 7, py - 6), room.name, fill=(255, 255, 255))
         if pose:
             x, y, _yaw = pose
             px, py = pixel(x, y)
@@ -355,6 +417,97 @@ class App:
         self.photo = ImageTk.PhotoImage(shown)
         self.canvas.delete("all")
         self.canvas.create_image(0, 0, anchor="nw", image=self.photo)
+
+    def _load_names(self, house: str) -> None:
+        from arv_explore import naming
+
+        project = ROOT / "maps" / "labels" / f"{house}.json"
+        if not project.exists():
+            self.rooms = []
+            return
+        try:
+            self.rooms = list(naming.load_labels(project).rooms)
+        except Exception as exc:  # noqa: BLE001
+            self.rooms = []
+            self.write_console(f"[nombres] no pude cargar {project.name}: {exc}")
+
+    def _save_names(self) -> None:
+        from arv_explore import naming
+
+        house = self._house()
+        map_path = ROOT / "maps" / f"{house}_explored.yaml"
+        labels = naming.LabelSet(
+            house=house,
+            map_yaml=str(map_path),
+            rooms=list(self.rooms),
+            start_world=self._start_world(house),
+        )
+        naming.save_labels(labels, ROOT / "maps" / "labels" / f"{house}.json")
+        naming.save(
+            labels,
+            site_path=ROOT / "sites" / f"site_{house}_nombres.yaml",
+            cortex_path=ROOT / "cortex" / "configs" / f"site_{house}_nombres.json",
+            map_path=map_path,
+        )
+        self.status.set(f"{len(self.rooms)} lugares guardados")
+
+    @staticmethod
+    def _start_world(house: str) -> tuple[float, float, float] | None:
+        import yaml
+
+        for site in (ROOT / "sites" / f"site_{house}.yaml",):
+            if not site.exists():
+                continue
+            try:
+                data = yaml.safe_load(site.read_text(encoding="utf-8")) or {}
+            except (OSError, yaml.YAMLError):
+                continue
+            start = data.get("start_world")
+            if isinstance(start, (list, tuple)) and len(start) >= 2:
+                return (
+                    float(start[0]),
+                    float(start[1]),
+                    float(start[2]) if len(start) > 2 else 0.0,
+                )
+        return None
+
+    def _on_map_click(self, event) -> None:
+        """In naming mode, a click marks one room and saves the site."""
+        if not self.naming:
+            return
+        if self._view is None or self._grid is None:
+            self.status.set("Cargá un mapa explorado antes de nombrar")
+            return
+        from tkinter import messagebox, simpledialog
+
+        from arv_explore.labeler import safe_point
+        from arv_explore.naming import NamingError, RoomLabel
+
+        origin_x, origin_y, resolution, height, scale = self._view
+        x = origin_x + (event.x / scale) * resolution
+        y = origin_y + (height - event.y / scale) * resolution
+        point, reason = safe_point(self._grid, x, y)
+        if point is None:
+            messagebox.showwarning("Punto inválido", reason or "elegí otro punto")
+            return
+        name = simpledialog.askstring(
+            "Nombrar habitación",
+            "¿Cómo se llama este lugar?",
+            parent=self.window,
+        )
+        if not name or not name.strip():
+            return
+        self.rooms.append(RoomLabel(name.strip(), point[0], point[1], 0.0))
+        try:
+            self._save_names()
+        except NamingError as error:
+            self.rooms.pop()
+            messagebox.showerror("Nombre inválido", str(error))
+        except Exception as error:  # noqa: BLE001
+            self.rooms.pop()
+            messagebox.showerror("No pude guardar", str(error))
+        if self._static_map is not None:
+            self._render(*self._static_map)
 
     def _draw_live_map(self, msg) -> None:
         from PIL import Image
@@ -469,7 +622,23 @@ class App:
         self._run("explore", self._house(), "--no-rviz", "--timeout=1800")
 
     def label(self) -> None:
-        self._run("label", self._house())
+        self.naming = not self.naming
+        self.label_btn.configure(
+            text="2. Terminar de nombrar" if self.naming else "2. Nombrar habitaciones"
+        )
+        if self.naming:
+            self._load_names(self._house())
+            if self._static_map is not None:
+                self._render(*self._static_map)
+            if self.rooms:
+                self.status.set(
+                    f"Modo nombres: {len(self.rooms)} lugares; clic para agregar otro"
+                )
+            else:
+                self.status.set("Modo nombres: clic en cada habitación del mapa")
+        else:
+            self.status.set(f"{len(self.rooms)} lugares nombrados")
+            self._load_preloaded_map()
 
     def navigate(self) -> None:
         self._run("navigate", self._house(), "--no-rviz")
@@ -477,15 +646,58 @@ class App:
     def patrol(self) -> None:
         self._run("patrol", self._house(), "1")
 
-    def stop(self) -> None:
-        subprocess.Popen(
-            ["bash", str(ROOT / "scripts" / "arv_flow.sh"), "stop"],
+    def stop(self, quiet: bool = False) -> None:
+        # Kill the flow this app launched (its own process group) and then the
+        # whole ARV stack. Killing only `ros2 run ...` left the actual explore
+        # executable alive, which is why "Deteniendo backend" never stopped it.
+        if self.process is not None and self.process.poll() is None:
+            try:
+                os.killpg(self.process.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            self.process = None
+        result = subprocess.run(
+            ["bash", str(ROOT / "scripts" / "arv_kill.sh")],
             cwd=str(ROOT),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
+            capture_output=True,
+            text=True,
         )
-        self.status.set("Deteniendo backend")
+        if self.bridge is not None:
+            self.bridge.clear_map()
+        self._map_key = None
+        if not quiet:
+            self._load_preloaded_map()
+        if result.returncode == 0:
+            self.status.set("Backend detenido")
+        else:
+            self.status.set("Quedaron procesos vivos; corré scripts/arv_kill.sh")
+
+    def reset_all(self) -> None:
+        """Stop everything and delete the explored map and names of this house."""
+        from tkinter import messagebox
+
+        house = self._house()
+        if not messagebox.askyesno(
+            "Empezar de cero",
+            "Se detiene todo y se borran el mapa explorado, el sitio nombrado "
+            f"y el proyecto de nombres de {house}.\n\n¿Seguir?",
+        ):
+            return
+        self.stop(quiet=True)
+        for path in (
+            ROOT / "maps" / f"{house}_explored.yaml",
+            ROOT / "maps" / f"{house}_explored.pgm",
+            ROOT / "maps" / f"{house}_explored.ready",
+            ROOT / "sites" / f"site_{house}_nombres.yaml",
+            ROOT / "cortex" / "configs" / f"site_{house}_nombres.json",
+            ROOT / "maps" / "labels" / f"{house}.json",
+        ):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+        self._load_preloaded_map()
+        self.status.set("Listo para empezar de cero: elegí Explorar")
 
     def open_gazebo(self) -> None:
         if subprocess.run(
