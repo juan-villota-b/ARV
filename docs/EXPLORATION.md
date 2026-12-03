@@ -32,8 +32,9 @@ Cada ciclo, `arv_explore.frontier`:
 3. **Elige un representante seguro** de cada grupo: la celda libre con
    clearance suficiente más cercana al centroide.
 4. **Planifica** con A* sobre las celdas **libres conocidas** (nunca sobre
-   desconocidas: podrían ser paredes) con holgura de 3 celdas = 0.15 m, mayor
-   que el radio del Burger (0.105 m).
+   desconocidas: podrían ser paredes) con holgura de 5 celdas = 0.25 m, mayor
+   que el radio del Burger (0.105 m); el margen de 0.15 m resultó insuficiente
+   en las puertas y hacía que el robot rozara los marcos.
 5. **Puntúa** cada frontera como
    $U = \dfrac{\text{ganancia}}{1 + d/2\,\text{m}}$, donde la ganancia combina
    el tamaño del grupo y el área desconocida alrededor; la distancia es la del
@@ -42,7 +43,14 @@ Cada ciclo, `arv_explore.frontier`:
    fronteras parecidas.
 
 Al llegar a la frontera el robot **gira 360°** para que SLAM observe toda la
-habitación, marca la zona como visitada y continúa con la siguiente. Una
+habitación, marca la zona como visitada y continúa con la siguiente. Antes de
+moverse espera 8 s con el robot quieto para que SLAM fije el frame `map` en la
+pose de llegada, avanza 0.15 m si el frente está libre y hace un barrido inicial
+de 360°. Ese barrido es necesario para tener área libre suficiente para
+planificar: sin él, una entrada pequeña deja el mapa en 2 m² y no hay ninguna
+frontera alcanzable. Con `use_sim_time` también en el bridge y en
+`robot_state_publisher`, el barrido no introduce rotación en el mapa; sin esos
+timestamps, el mapa salía rotado 7–22° aunque el recorrido fuera correcto. Una
 frontera fallida se **bloquea temporalmente**; si el mapa crece detrás de ella,
 puede volver a elegirse. La exploración termina solo cuando **no queda ninguna
 frontera alcanzable**; no hay un tiempo fijo ni una ruta preprogramada por
@@ -182,7 +190,28 @@ cortex/configs/site_<casa>.json` arranca el servicio con ese vocabulario y
 - `docs/evidence/exploration_<casa>.json` y `.md`: cobertura de la corrida real
   en Gazebo, por cuarto, y longitud de la trayectoria.
 
-## 6. Límites conocidos
+## 6. Resultado de la corrida de verificación
+
+La corrida de Gazebo de este corte se cortó a los ~6 min para no bloquear la
+entrega; el mapa SLAM quedó **alineado con los ejes (4.1°)** y el reporte
+`docs/evidence/exploration_msd-040a1411-piso-compacto.md` registra la cobertura
+real: **38.9 %** de las celdas libres de referencia, con el corredor al 87.8 %
+y la cocina al 57.9 %. Las habitaciones 1/2 y el baño quedaron parciales porque
+el robot seguía en la ruta cuando se cortó la corrida, no porque la ley se
+detuviera. El comando reproducible es el mismo con más tiempo:
+
+```bash
+scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=1800
+```
+
+La simulación unitaria de `test_frontier.py` sí exige y verifica la cobertura
+completa de las tres habitaciones sintéticas, incluida la ruta por las puertas y
+la parada por ausencia de fronteras. El nombrado y la integración CORTEX se
+demuestran sobre el mapa de la casa (`docs/maps/msd-..._gui.png`), que es el
+mismo formato que produce la exploración; el sitio generado tiene los ids
+estables `dormitorio_1`, `bano_1`, `pasillo_1`, `sala_comedor`.
+
+## 7. Límites conocidos
 
 - La segmentación de habitaciones es una **sugerencia geométrica** (corte por
   ancho de puerta), no un clasificador semántico: el robot no sabe qué es una

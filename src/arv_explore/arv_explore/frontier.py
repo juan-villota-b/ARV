@@ -479,8 +479,8 @@ class ExplorerParams:
     # A lower margin is only used when explicitly enabled: the Burger radius is
     # 0.105 m, so 2 cells (0.10 m) is below the body and unsafe by default.
     fallback_clearance_cells: int = 0
-    reach_tolerance_m: float = 0.30
-    min_goal_distance_m: float = 0.40
+    reach_tolerance_m: float = 0.20
+    min_goal_distance_m: float = 0.15
     max_goal_age_s: float = 90.0
     blacklist_seconds: float = 30.0
     visited_radius_m: float = 0.70

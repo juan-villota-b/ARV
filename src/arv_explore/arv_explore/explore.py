@@ -73,7 +73,7 @@ class Explore(Node):
         self.declare_parameter("min_frontier_cells", 4)
         self.declare_parameter("clearance_cells", 5)
         self.declare_parameter("fallback_clearance_cells", 2)
-        self.declare_parameter("reach_tolerance_m", 0.30)
+        self.declare_parameter("reach_tolerance_m", 0.20)
         self.declare_parameter("max_goal_age_s", 90.0)
         self.declare_parameter("blacklist_seconds", 30.0)
         self.declare_parameter("min_known_free_cells", 40)
@@ -83,9 +83,10 @@ class Explore(Node):
         self.declare_parameter("spin_turns", 1.0)
         self.declare_parameter("spin_speed", 0.50)
         self.declare_parameter("initial_spin_turns", 1.0)
-        self.declare_parameter("front_guard_m", 0.18)
+        self.declare_parameter("front_guard_m", 0.20)
         self.declare_parameter("reach_point_m", 0.12)
-        self.declare_parameter("settle_s", 6.0)
+        self.declare_parameter("settle_s", 8.0)
+        self.declare_parameter("warmup_forward_m", 0.15)
         self.declare_parameter("start_delay_s", 2.0)
         self.declare_parameter("stuck_timeout_s", 15.0)
         self.declare_parameter("max_runtime_s", 900)
@@ -107,7 +108,6 @@ class Explore(Node):
         )
         self.explorer = FrontierExplorer(params)
 
-        self._map: OccupancyGrid | None = None
         self._grid: Grid | None = None
         self._scan: LaserScan | None = None
         self._odom_pose: tuple[float, float, float] | None = None
@@ -128,7 +128,6 @@ class Explore(Node):
 
     # ------------------------------------------------------------- callbacks
     def _on_map(self, message: OccupancyGrid) -> None:
-        self._map = message
         try:
             self._grid = Grid.from_ros_map(message)
         except ValueError as error:  # malformed map: stop using it
@@ -420,6 +419,14 @@ class Explore(Node):
         settle = float(self.get_parameter("settle_s").value)
         self.stop()
         self._sleep(settle)
+        warmup = float(self.get_parameter("warmup_forward_m").value)
+        if warmup > 0:
+            clearance = self._front_clearance()
+            if clearance is None or clearance > warmup + 0.45:
+                self.get_logger().info(f"warmup: {warmup:.2f} m straight before the first sweep")
+                self._drive_straight(warmup, speed=0.06)
+            else:
+                self.get_logger().info(f"warmup skipped: obstacle at {clearance:.2f} m")
         initial_turns = float(self.get_parameter("initial_spin_turns").value)
         if initial_turns > 0:
             self.get_logger().info(f"initial sweep: {initial_turns:.1f} turns")

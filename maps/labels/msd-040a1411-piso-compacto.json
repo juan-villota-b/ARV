@@ -1,0 +1,52 @@
+{
+  "house": "msd-040a1411-piso-compacto",
+  "map": "/tmp/opencode/arv-explore/maps/msd-040a1411-piso-compacto.yaml",
+  "start": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "start_world": [
+    4.21,
+    3.74,
+    0.0
+  ],
+  "rooms": [
+    {
+      "name": "dormitorio 1",
+      "x": -1.955,
+      "y": 3.895,
+      "yaw": 0.0
+    },
+    {
+      "name": "sala",
+      "x": 2.725,
+      "y": -0.16,
+      "yaw": 0.0
+    },
+    {
+      "name": "pasillo",
+      "x": 0.0,
+      "y": -0.015,
+      "yaw": 0.0
+    },
+    {
+      "name": "cocina",
+      "x": -2.545,
+      "y": 0.965,
+      "yaw": 0.0
+    },
+    {
+      "name": "dormitorio 2",
+      "x": 2.88,
+      "y": 2.4,
+      "yaw": 0.0
+    },
+    {
+      "name": "baño 1",
+      "x": -2.75,
+      "y": -2.74,
+      "yaw": 0.0
+    }
+  ]
+}

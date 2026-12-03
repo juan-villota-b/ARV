@@ -1,0 +1,7 @@
+image: msd-040a1411-piso-compacto_explored.pgm
+mode: trinary
+resolution: 0.050
+origin: [-3.929, -3.675, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

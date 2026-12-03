@@ -37,3 +37,7 @@ Verification date for the two test logs: **2026-12-02**.
 | `exploration_<casa>.json` / `.md` | frontier run on that house: coverage against the reference map, per-room coverage, origin offset and trajectory length |
 | `exploration_<casa>_trajectory.jsonl` | sampled `map` poses of the exploration run |
 | `exploration_<casa>.log` | explorer node log: frontiers, sweeps, blacklists and final state |
+| `exploration_msd-040a1411-piso-compacto_quality.json` | wall alignment of the explored map (4.1°, aligned) |
+| `cortex_room_names_explored.log` | CORTEX resolves the generated house site: `baño 1 -> bano_1`, `habitación 1 -> dormitorio_1`, `corredor -> pasillo_1`, `sala -> sala_comedor` |
+| `docs/maps/<casa>_gui.png` | GUI screenshot with six labelled rooms and the save paths |
+| `docs/maps/<casa>_nombres.png` | static preview of the labelled map |
