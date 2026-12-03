@@ -93,8 +93,8 @@ wait_idle() {
   started=$(date +%s)
   while true; do
     status="$(timeout 4 ros2 topic echo --once /arv/status 2>/dev/null || true)"
-    if printf '%s' "$status" | grep -q "active_skill: idle" &&
-       printf '%s' "$status" | grep -q "queued_jobs: 0"; then
+    if printf '%s' "$status" | grep -qE '"active_skill"[[:space:]]*:[[:space:]]*"idle"' &&
+       printf '%s' "$status" | grep -qE '"queued_jobs"[[:space:]]*:[[:space:]]*0'; then
       return 0
     fi
     [ $(( $(date +%s) - started )) -ge "$timeout" ] && return 1

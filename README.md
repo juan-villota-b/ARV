@@ -133,9 +133,9 @@ RViz (en otra terminal), con la ruta A* en `/arv/route`:
 ```bash
 source /opt/ros/lyrical/setup.bash
 source install/setup.bash
-rviz2 -d /opt/ros/lyrical/share/nav2_bringup/rviz/nav2_default_view.rviz \
+rviz2 -d install/arv_bringup/share/arv_bringup/rviz/arv.rviz \
       --ros-args -p use_sim_time:=true
-# agregar Path -> /arv/route, Map -> /map, LaserScan -> /scan
+# el Path ya apunta a /arv/route; también se espeja en /plan
 ```
 
 Órdenes de ejemplo:

@@ -240,7 +240,13 @@ class TaskManager(Node):
         self.status_pub = self.create_publisher(String, "/arv/status", 10)
         self.result_pub = self.create_publisher(String, "/arv/skill_result", 10)
         self.plan_pub = self.create_publisher(String, "/arv/plan", 10)
-        self.route_pub = self.create_publisher(Path, "/arv/route", 10)
+        route_qos = QoSProfile(depth=1)
+        route_qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
+        self.route_pub = self.create_publisher(Path, "/arv/route", route_qos)
+        # Mirror the primary A* route on Nav2's standard /plan topic so the
+        # stock RViz configuration (Path -> plan) draws it without edits.
+        self.path_view_pub = self.create_publisher(Path, "/plan", 10)
+        self._last_route: list[tuple[float, float]] = []
         self.create_subscription(String, "/arv/contract", self._on_contract, 10, callback_group=group)
         self.create_subscription(Empty, "/arv/stop", self._on_stop, 10, callback_group=group)
         self.create_subscription(String, "/arv/text", self._on_text, 10, callback_group=group)
@@ -569,6 +575,7 @@ class TaskManager(Node):
 
     def _publish_route(self, points: list[tuple[float, float]]) -> None:
         """Publish the planned A* route so RViz can draw the line."""
+        self._last_route = list(points)
         message = Path()
         message.header.frame_id = "map"
         message.header.stamp = self.get_clock().now().to_msg()
@@ -580,6 +587,7 @@ class TaskManager(Node):
             pose.pose.orientation.w = 1.0
             message.poses.append(pose)
         self.route_pub.publish(message)
+        self.path_view_pub.publish(message)
 
     def _publish_zero(self, burst: int = 1) -> None:
         for _ in range(max(0, burst)):
@@ -653,6 +661,9 @@ class TaskManager(Node):
                 "last_result": self._last_result,
             }
         self.status_pub.publish(String(data=json.dumps(payload, ensure_ascii=False)))
+        # Republish the last route at 1 Hz so RViz opened after the plan still
+        # receives it (the Path display is not always transient-local).
+        self._publish_route(self._last_route)
 
     def _emit_error(self, error: str) -> None:
         self.get_logger().error(error)
