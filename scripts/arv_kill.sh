@@ -73,15 +73,32 @@ PATTERNS=(
   "arv_console"
 )
 
+is_protected() {
+  # An isolated session exports ARV_PROTECT=1; a global cleanup from another
+  # experiment must not kill it.
+  tr '\0' '\n' < "/proc/$1/environ" 2>/dev/null | grep -qx "ARV_PROTECT=1"
+}
+
 for pattern in "${PATTERNS[@]}"; do
-  pkill -9 -f "$pattern" 2>/dev/null || true
+  for pid in $(pgrep -f "$pattern" 2>/dev/null || true); do
+    [ "$pid" = "$$" ] && continue
+    if is_protected "$pid"; then
+      continue
+    fi
+    kill -9 "$pid" 2>/dev/null || true
+  done
 done
 
 sleep 0.4
 
-if pgrep -af "gz-sim" >/dev/null 2>&1; then
-  echo "[arv] WARNING: Gazebo processes still alive:" >&2
-  pgrep -af "gz-sim" >&2 || true
+ALIVE=""
+for pid in $(pgrep -f "gz-sim" 2>/dev/null || true); do
+  if ! is_protected "$pid"; then
+    ALIVE="$ALIVE $pid"
+  fi
+done
+if [ -n "$ALIVE" ]; then
+  echo "[arv] WARNING: Gazebo processes still alive:$ALIVE" >&2
   [ "$MODE" = "--process-only" ] && exit 0
   exit 1
 fi
