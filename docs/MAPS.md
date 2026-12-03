@@ -44,6 +44,14 @@ Los mundos de Gazebo usan un único suelo neutro: ya no hay parches de color que
 se salgan de las paredes. Los nombres y las coordenadas viven en el mapa 2D y
 en `sites/site_<casa>.yaml`.
 
+La decoración que no colisiona (muebles, marcos de puerta, ventanas, baranda)
+lleva `visibility_flags=2`, y el LiDAR del Burger ignora ese bit con
+`visibility_mask=4294967293`: sus rayos coinciden con el mapa de paredes y no
+inventan obstáculos donde hay una cama o un sofá. Un objeto dinámico real
+(caja, silla, persona) conserva la visibilidad normal y se sigue detectando;
+verificado con un cilindro de prueba a 0.6 m (el frente pasó de 1.04 m a
+0.53 m).
+
 ## Casa 1 — `msd-040a1411-piso-compacto`
 
 ![Vista 2D](maps/msd-040a1411-piso-compacto.png)
