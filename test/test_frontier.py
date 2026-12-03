@@ -287,7 +287,7 @@ class FrontierBiasTests(unittest.TestCase):
         left = Frontier(cells=((5, 8),), cell=(5, 8), gain=10.0)
         right = Frontier(cells=((5, 3),), cell=(5, 3), gain=10.0)
 
-        def fake_path(g, start, goal, *, margin=3):
+        def fake_path(g, start, goal, *, margin=3, **_kwargs):
             gx, gy = g.cell_to_world(*goal)
             return [(start[0], start[1]), (gx, gy)]
 

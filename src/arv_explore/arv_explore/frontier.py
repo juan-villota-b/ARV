@@ -399,8 +399,16 @@ def plan_path(
     goal_cell: tuple[int, int],
     *,
     margin: int = 3,
+    soft_clearance_cells: float = 0.0,
+    soft_cost_weight: float = 0.0,
 ) -> list[tuple[float, float]] | None:
-    """A* over known-free cells, snapped to cells with the requested margin."""
+    """A* over known-free cells, snapped to cells with the requested margin.
+
+    ``soft_clearance_cells`` / ``soft_cost_weight`` add the same medial-axis
+    cost used by the known-map planner: cells far from walls are cheaper, so
+    the route runs down the middle of the corridor instead of hugging the
+    margin. This is the red line the exploration robot actually follows.
+    """
     start_cell = grid.nearest_clear(
         *grid.world_to_cell(*start), radius=10, margin=margin
     )
@@ -414,6 +422,17 @@ def plan_path(
 
     def heuristic(cell: tuple[int, int]) -> float:
         return math.hypot(cell[0] - goal[0], cell[1] - goal[1])
+
+    clearance = grid.clearance_cells() if soft_clearance_cells > 0 else None
+
+    def step_penalty(i: int, j: int) -> float:
+        if clearance is None or soft_cost_weight <= 0:
+            return 0.0
+        distance = clearance[grid.index(i, j)]
+        if distance >= soft_clearance_cells:
+            return 0.0
+        ratio = (soft_clearance_cells - distance) / soft_clearance_cells
+        return soft_cost_weight * ratio * ratio
 
     open_heap: list[tuple[float, tuple[int, int]]] = [(heuristic(start_cell), start_cell)]
     came_from: dict[tuple[int, int], tuple[int, int]] = {}
@@ -433,7 +452,7 @@ def plan_path(
                 if not grid.is_clear(current[0], current[1] + dj, margin):
                     continue
             neighbour = (ni, nj)
-            new_cost = cost[current] + step
+            new_cost = cost[current] + step + step_penalty(ni, nj)
             if new_cost < cost.get(neighbour, math.inf):
                 cost[neighbour] = new_cost
                 came_from[neighbour] = current
@@ -493,6 +512,9 @@ class ExplorerParams:
     novelty_distance_m: float = 5.0
     # Reward routes that run mostly through open space (few obstacles).
     open_ratio_weight: float = 0.4
+    # Medial-axis cost: route down the centre of corridors, not on the margin.
+    soft_clearance_cells: float = 14.0
+    soft_cost_weight: float = 6.0
     info_radius_cells: int = 12
     min_known_free_cells: int = 40
     # Prefer the front-right opening when two frontiers have a similar
@@ -670,7 +692,14 @@ class FrontierExplorer:
                 if self._is_visited(world[0], world[1], frontier.gain):
                     continue
                 for margin in margins:
-                    path = plan_path(grid, (pose[0], pose[1]), cell, margin=margin)
+                    path = plan_path(
+                        grid,
+                        (pose[0], pose[1]),
+                        cell,
+                        margin=margin,
+                        soft_clearance_cells=self.params.soft_clearance_cells,
+                        soft_cost_weight=self.params.soft_cost_weight,
+                    )
                     if path is not None:
                         used_margin = margin
                         break
@@ -777,7 +806,14 @@ class FrontierExplorer:
             if now - target.selected_at > self.params.max_goal_age_s:
                 self.notify_failure(now, "goal age")
             else:
-                path = plan_path(grid, pose, target.goal_cell, margin=target.margin)
+                path = plan_path(
+                    grid,
+                    pose,
+                    target.goal_cell,
+                    margin=target.margin,
+                    soft_clearance_cells=self.params.soft_clearance_cells,
+                    soft_cost_weight=self.params.soft_cost_weight,
+                )
                 if path is None:
                     self.notify_failure(now, "path lost")
                 else:
