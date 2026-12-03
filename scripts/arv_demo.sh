@@ -13,18 +13,23 @@ COMMAND="${1:-start}"
 shift || true
 HOUSE="msd-040a1411-piso-compacto"
 GUI="false"
+SITE_OVERRIDE=""
+MAP_OVERRIDE=""
 for arg in "$@"; do
   case "$arg" in
     --gui) GUI="true" ;;
+    --site=*) SITE_OVERRIDE="${arg#--site=}" ;;
+    --map=*) MAP_OVERRIDE="${arg#--map=}" ;;
     -*) arv_die "unknown flag $arg" ;;
     *) HOUSE="$arg" ;;
   esac
 done
-SITE="$(arv_site_for "$HOUSE")"
+SITE="${SITE_OVERRIDE:-$(arv_site_for "$HOUSE")}"
+MAP="${MAP_OVERRIDE:-$ARV_ROOT/maps/$HOUSE.yaml}"
 
 case "$COMMAND" in
   start)
-    [ -f "$ARV_ROOT/maps/$HOUSE.yaml" ] || arv_die "no map for $HOUSE (run scripts/arv_mapping.sh $HOUSE)"
+    [ -f "$MAP" ] || arv_die "no map for $HOUSE (run scripts/arv_mapping.sh $HOUSE)"
     "$SCRIPT_DIR/arv_kill.sh" --quiet
     # Always start the simulation headless and open the Gazebo GUI as a
     # separate client. Closing the window can never take down Nav2/ARV.
@@ -34,7 +39,11 @@ case "$COMMAND" in
       echo $! >"$ARV_RUN_DIR/gui.pid"
       arv_log "Gazebo GUI client started (close it and reopen with scripts/arv_gui.sh)"
     fi
-    "$SCRIPT_DIR/arv_nav.sh" start "$HOUSE"
+    if [ -n "$MAP_OVERRIDE" ]; then
+      "$SCRIPT_DIR/arv_nav.sh" start "$HOUSE" --map="$MAP_OVERRIDE"
+    else
+      "$SCRIPT_DIR/arv_nav.sh" start "$HOUSE"
+    fi
     arv_log "starting ARV nodes"
     arv_start_bg arv ros2 launch arv_bringup arv.launch.py "house:=$HOUSE" "site:=$SITE" >/dev/null
     arv_wait_topic /arv/status 60 || arv_die "ARV stack did not start; see $ARV_RUN_DIR/arv.log"

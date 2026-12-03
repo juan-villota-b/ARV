@@ -1,0 +1,68 @@
+# ARV Studio: explorar, nombrar, navegar y patrullar
+
+El flujo completo de la casa desconocida queda unido en tres piezas:
+
+```text
+1. Explorar y mapear      2. Nombrar habitaciones      3. Navegar / patrullar
+   Gazebo + SLAM             GUI sobre el mapa            mapa explorado + sitio
+   RViz en vivo              sites/site_<casa>_nombres   CORTEX + A* + LiDAR
+```
+
+El sitio de referencia (`sites/site_<casa>.yaml`) y su mapa no se tocan. El flujo
+escribe:
+
+- `maps/<casa>_explored.yaml/.pgm` — mapa SLAM de la exploración.
+- `sites/site_<casa>_nombres.yaml` — nombres puestos por el usuario.
+- `cortex/configs/site_<casa>_nombres.json` — mismo vocabulario para CORTEX.
+
+## Terminal
+
+```bash
+cd ~/Documentos/Semestre_VIII/Robótica/ARV
+
+# 1) explorar sin mapa; abre RViz si hay DISPLAY
+scripts/arv_flow.sh explore msd-040a1411-piso-compacto --timeout=1800
+
+# 2) abrir la GUI de nombres
+scripts/arv_flow.sh label msd-040a1411-piso-compacto
+
+# 3) navegar sobre el mapa explorado y el sitio nombrado
+scripts/arv_flow.sh navigate msd-040a1411-piso-compacto
+
+# 4) recorrer todas las habitaciones nombradas
+scripts/arv_flow.sh patrol msd-040a1411-piso-compacto 1
+
+# o todo seguido
+scripts/arv_flow.sh all msd-040a1411-piso-compacto --timeout=1800
+
+# detener todo
+scripts/arv_flow.sh stop
+```
+
+`patrol` envía un contrato `PATROL` con todos los waypoints del sitio; el
+`task_manager` calcula A* desde la pose actual a cada uno, con la memoria de
+obstáculos LiDAR y la ruta visible en `/arv/route`.
+
+## Panel gráfico
+
+```bash
+python3 tools/arv_app.py
+```
+
+El panel permite lanzar las mismas fases con botones:
+
+1. **Explorar y mapear**.
+2. **Nombrar habitaciones** (abre la GUI existente).
+3. **Navegar en el mapa**.
+4. **Patrullar toda la casa**.
+5. **Flujo completo**.
+6. **RViz** y **Detener**.
+
+RViz se abre automáticamente en exploración/navegación. El Path debe estar en
+**`/arv/route`** (no en `/plan`, que también usa Nav2).
+
+## Requisitos
+
+- `scripts/arv_build.sh` antes de usar el flujo (instala launch, RViz y nodos).
+- `python3-tk` y `python3-pil` para la GUI.
+- `DISPLAY` para RViz/GUI; la exploración y la navegación funcionan headless.

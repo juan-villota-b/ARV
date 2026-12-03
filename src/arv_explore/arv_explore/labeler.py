@@ -652,22 +652,33 @@ def main(argv: list[str] | None = None) -> int:
     )
     labels.house = house
     labels.map_yaml = str(map_path)
+    device = {
+        "site": Path(args.site) if args.site else site_path,
+        "cortex": Path(args.cortex) if args.cortex else cortex_path,
+        "project": Path(args.project) if args.project else project_path,
+        "repo_root": str(repo_root),
+    }
     # Keep the Gazebo spawn pose of the house: the robot arrived at that
     # entrance and the generated site must not move it to the world origin.
-    if labels.start_world is None and device["site"].exists():
-        try:
-            import yaml
+    if labels.start_world is None:
+        candidates = [device["site"], repo_root / "sites" / f"site_{house}.yaml"]
+        for candidate in candidates:
+            if not candidate.exists():
+                continue
+            try:
+                import yaml
 
-            previous = yaml.safe_load(device["site"].read_text(encoding="utf-8")) or {}
-            raw_start = previous.get("start_world")
-            if isinstance(raw_start, (list, tuple)) and len(raw_start) >= 2:
-                labels.start_world = (
-                    float(raw_start[0]),
-                    float(raw_start[1]),
-                    float(raw_start[2]) if len(raw_start) > 2 else 0.0,
-                )
-        except (OSError, ValueError, TypeError):
-            pass
+                previous = yaml.safe_load(candidate.read_text(encoding="utf-8")) or {}
+                raw_start = previous.get("start_world")
+                if isinstance(raw_start, (list, tuple)) and len(raw_start) >= 2:
+                    labels.start_world = (
+                        float(raw_start[0]),
+                        float(raw_start[1]),
+                        float(raw_start[2]) if len(raw_start) > 2 else 0.0,
+                    )
+                    break
+            except (OSError, ValueError, TypeError):
+                continue
     if args.start_world:
         values = [
             float(part)
@@ -682,13 +693,6 @@ def main(argv: list[str] | None = None) -> int:
             values[1],
             values[2] if len(values) == 3 else 0.0,
         )
-    device = {
-        "site": Path(args.site) if args.site else site_path,
-        "cortex": Path(args.cortex) if args.cortex else cortex_path,
-        "project": Path(args.project) if args.project else project_path,
-        "repo_root": str(repo_root),
-    }
-
     if args.headless:
         grid = _load_map(map_path)
         validate(labels)

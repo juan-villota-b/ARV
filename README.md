@@ -20,7 +20,7 @@ Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cort
 
 Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
 [arquitectura](docs/ARCHITECTURE.md) · [exploración y nombrado](docs/EXPLORATION.md) ·
-[demo y evidencia](docs/DEMO.md)
+[demo y evidencia](docs/DEMO.md) · [flujo explorar → nombrar → navegar](docs/APP.md)
 
 ---
 
