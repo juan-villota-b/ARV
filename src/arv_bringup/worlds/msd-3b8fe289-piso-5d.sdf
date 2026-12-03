@@ -38,19 +38,6 @@
         <visual name="floor_visual"><geometry><box><size>15.240 16.200 0.1</size></box></geometry><material><ambient>0.62 0.60 0.56 1</ambient><diffuse>0.70 0.68 0.63 1</diffuse></material></visual>
       </link>
     </model>
-    <model name="room_floors">
-      <static>true</static>
-      <link name="rooms_link">
-        <visual name="room_floor_0"><pose>5.260 2.013 0.003 0 0 0</pose><geometry><box><size>2.520 3.585 0.004</size></box></geometry><material><ambient>0.820 0.550 0.450 1</ambient><diffuse>0.820 0.550 0.450 1</diffuse></material></visual>
-        <visual name="room_floor_1"><pose>6.530 6.040 0.003 0 0 0</pose><geometry><box><size>5.610 3.570 0.004</size></box></geometry><material><ambient>0.550 0.720 0.550 1</ambient><diffuse>0.550 0.720 0.550 1</diffuse></material></visual>
-        <visual name="room_floor_2"><pose>5.010 8.817 0.003 0 0 0</pose><geometry><box><size>2.460 3.625 0.004</size></box></geometry><material><ambient>0.550 0.650 0.820 1</ambient><diffuse>0.550 0.650 0.820 1</diffuse></material></visual>
-        <visual name="room_floor_3"><pose>7.010 9.567 0.003 0 0 0</pose><geometry><box><size>1.570 2.125 0.004</size></box></geometry><material><ambient>0.850 0.720 0.450 1</ambient><diffuse>0.850 0.720 0.450 1</diffuse></material></visual>
-        <visual name="room_floor_4"><pose>1.888 2.602 0.003 0 0 0</pose><geometry><box><size>3.335 4.765 0.004</size></box></geometry><material><ambient>0.720 0.600 0.780 1</ambient><diffuse>0.720 0.600 0.780 1</diffuse></material></visual>
-        <visual name="room_floor_5"><pose>8.410 3.240 0.003 0 0 0</pose><geometry><box><size>2.980 4.950 0.004</size></box></geometry><material><ambient>0.500 0.720 0.780 1</ambient><diffuse>0.500 0.720 0.780 1</diffuse></material></visual>
-        <visual name="room_floor_6"><pose>8.860 9.067 0.003 0 0 0</pose><geometry><box><size>1.870 3.125 0.004</size></box></geometry><material><ambient>0.820 0.780 0.500 1</ambient><diffuse>0.820 0.780 0.500 1</diffuse></material></visual>
-        <visual name="room_floor_7"><pose>2.900 7.230 0.003 0 0 0</pose><geometry><box><size>3.410 4.980 0.004</size></box></geometry><material><ambient>0.780 0.600 0.680 1</ambient><diffuse>0.780 0.600 0.680 1</diffuse></material></visual>
-      </link>
-    </model>
     <model name="house_walls">
       <static>true</static>
       <link name="walls_link">
@@ -159,17 +146,17 @@
         <visual name="furniture_0"><pose>5.260 1.540 0.275 0 0 0</pose><geometry><box><size>1.386 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
         <visual name="furniture_1"><pose>4.550 3.455 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
         <visual name="furniture_2"><pose>5.010 8.840 0.275 0 0 0</pose><geometry><box><size>1.353 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
-        <visual name="furniture_3"><pose>4.330 10.540 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
+        <visual name="furniture_3"><pose>4.330 7.440 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
         <visual name="furniture_4"><pose>6.675 8.955 0.225 0 0 0</pose><geometry><box><size>0.420 0.600 0.450</size></box></geometry><material><ambient>0.900 0.900 0.880 1</ambient><diffuse>0.900 0.900 0.880 1</diffuse></material></visual>
-        <visual name="furniture_5"><pose>7.345 10.445 0.400 0 0 0</pose><geometry><box><size>0.600 0.400 0.800</size></box></geometry><material><ambient>0.900 0.900 0.880 1</ambient><diffuse>0.900 0.900 0.880 1</diffuse></material></visual>
-        <visual name="furniture_6"><pose>7.245 9.055 0.030 0 0 0</pose><geometry><box><size>0.900 0.900 0.060</size></box></geometry><material><ambient>0.550 0.570 0.600 1</ambient><diffuse>0.550 0.570 0.600 1</diffuse></material></visual>
+        <visual name="furniture_5"><pose>6.860 9.500 0.400 0 0 0</pose><geometry><box><size>0.600 0.400 0.800</size></box></geometry><material><ambient>0.900 0.900 0.880 1</ambient><diffuse>0.900 0.900 0.880 1</diffuse></material></visual>
+        <visual name="furniture_6"><pose>7.010 10.250 0.030 0 0 0</pose><geometry><box><size>0.900 0.900 0.060</size></box></geometry><material><ambient>0.550 0.570 0.600 1</ambient><diffuse>0.550 0.570 0.600 1</diffuse></material></visual>
         <visual name="furniture_7"><pose>1.850 2.310 0.275 0 0 0</pose><geometry><box><size>1.500 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
-        <visual name="furniture_8"><pose>0.695 4.635 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
+        <visual name="furniture_8"><pose>3.005 4.635 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
         <visual name="furniture_9"><pose>8.410 3.090 0.275 0 0 0</pose><geometry><box><size>1.500 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
-        <visual name="furniture_10"><pose>9.350 5.365 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
-        <visual name="furniture_11"><pose>8.860 10.540 0.450 0 0 0</pose><geometry><box><size>1.403 0.600 0.900</size></box></geometry><material><ambient>0.900 0.900 0.880 1</ambient><diffuse>0.900 0.900 0.880 1</diffuse></material></visual>
+        <visual name="furniture_10"><pose>7.470 1.115 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
+        <visual name="furniture_11"><pose>8.710 9.060 0.450 0 0 0</pose><geometry><box><size>1.403 0.600 0.900</size></box></geometry><material><ambient>0.900 0.900 0.880 1</ambient><diffuse>0.900 0.900 0.880 1</diffuse></material></visual>
         <visual name="furniture_12"><pose>8.375 7.955 0.850 0 0 0</pose><geometry><box><size>0.700 0.700 1.700</size></box></geometry><material><ambient>0.550 0.570 0.600 1</ambient><diffuse>0.550 0.570 0.600 1</diffuse></material></visual>
-        <visual name="furniture_13"><pose>2.900 7.080 0.275 0 0 0</pose><geometry><box><size>1.500 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
+        <visual name="furniture_13"><pose>2.600 6.930 0.275 0 0 0</pose><geometry><box><size>1.500 2.000 0.550</size></box></geometry><material><ambient>0.360 0.450 0.600 1</ambient><diffuse>0.360 0.450 0.600 1</diffuse></material></visual>
         <visual name="furniture_14"><pose>1.745 9.370 0.900 0 0 0</pose><geometry><box><size>0.900 0.500 1.800</size></box></geometry><material><ambient>0.520 0.340 0.200 1</ambient><diffuse>0.520 0.340 0.200 1</diffuse></material></visual>
       </link>
     </model>

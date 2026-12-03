@@ -15,7 +15,6 @@ setup(
         ("share/" + package_name + "/launch", glob.glob("launch/*.py")),
         ("share/" + package_name + "/config", glob.glob("config/*.yaml")),
         ("share/" + package_name + "/worlds", glob.glob("worlds/*.sdf")),
-        ("share/" + package_name + "/materials", glob.glob("materials/*.png")),
         ("share/" + package_name + "/rviz", glob.glob("rviz/*.rviz")),
     ],
     install_requires=["setuptools"],

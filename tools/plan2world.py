@@ -5,11 +5,10 @@ A plan is a small JSON description of a real floor plan: wall centerlines,
 rooms and a start pose, all in meters (plan coordinates, +y north).
 
 Outputs for ``maps/plans/<slug>.json``:
-  src/arv_bringup/worlds/<slug>.sdf      Gazebo Sim world (walls + floors + lights)
-  src/arv_bringup/materials/<slug>.png   floor texture with room names
+  src/arv_bringup/worlds/<slug>.sdf      Gazebo Sim world (walls + neutral floor + lights)
   maps/<slug>.pgm / <slug>.yaml          ground-truth occupancy map (map frame)
   sites/site_<slug>.yaml                 named places in the map frame
-  docs/maps/<slug>.png                   review preview
+  docs/maps/<slug>.png                   review map: one labelled point per room
 
 The map frame origin is the robot start pose (x, y, yaw), matching what SLAM
 produces when the robot starts there. Wall/room coordinates are transformed
@@ -30,16 +29,31 @@ ROOT = Path(__file__).resolve().parents[1]
 RESOLUTION = 0.05
 DEFAULT_WALL_HEIGHT = 2.5
 DEFAULT_WALL_THICKNESS = 0.12
-ROOM_COLORS = [
-    (0.82, 0.55, 0.45),
-    (0.55, 0.72, 0.55),
-    (0.55, 0.65, 0.82),
-    (0.85, 0.72, 0.45),
-    (0.72, 0.60, 0.78),
-    (0.50, 0.72, 0.78),
-    (0.82, 0.78, 0.50),
-    (0.78, 0.60, 0.68),
-]
+
+
+def room_display_name(room: dict, bathroom_total: int) -> str:
+    """Human label for a room, never an internal key.
+
+    The plan files carry ``display_name``; when a plan was written before the
+    labels were normalised, derive the same names from the slug so the preview
+    never shows ``dormitorio_1`` or ``pasillo_1``.
+    """
+    name = str(room.get("name", ""))
+    display = str(room.get("display_name") or "").strip()
+    key = display.casefold() if display else name.replace("_", " ").casefold()
+    if name.startswith("dormitorio") or key.startswith(("dormitorio", "habitacion", "habitación")):
+        suffix = name.split("_")[-1]
+        return f"habitación {suffix}" if suffix.isdigit() else "habitación"
+    if name.startswith("bano") or key.startswith(("bano", "baño")):
+        suffix = name.split("_")[-1]
+        return f"baño {suffix}" if bathroom_total > 1 and suffix.isdigit() else "baño"
+    if name.startswith("sala") or key.startswith("sala"):
+        return "sala"
+    if name.startswith("pasillo") or key.startswith(("pasillo", "corredor")):
+        return "corredor"
+    if name == "cocina" or key == "cocina":
+        return "cocina"
+    return display or name.replace("_", " ")
 
 
 def load_plan(path: Path) -> dict:
@@ -287,14 +301,18 @@ def _furniture(room: dict) -> list[tuple[float, float, float, float, float, str]
 
 
 def furniture_placements(plan: dict) -> list[tuple[float, float, float, float, float, str, str]]:
-    """World-space furniture exactly as the Gazebo world places it.
+    """World-space furniture used by the Gazebo world and the 2D map.
 
-    Returns (cx, cy, width, depth, height, color, room_name). The navigation
-    map uses the same rectangles, so A* never drives through a bed or a table.
+    Returns (cx, cy, width, depth, height, color, room_name). The furniture is
+    visual only (no collision), so the navigation map is walls-only; a piece
+    that would cross a wall or block a door is mirrored or dropped instead of
+    floating outside the house.
     """
     xs = [value for wall in plan["walls"] for value in (wall[0], wall[2])]
     ys = [value for wall in plan["walls"] for value in (wall[1], wall[3])]
     wx1, wy1, wx2, wy2 = min(xs), min(ys), max(xs), max(ys)
+    half_wall = float(plan.get("wall_thickness_m", 0.12)) / 2.0 + 0.02
+
     def overlaps_door(px: float, py: float, fw: float, fd: float) -> bool:
         for door in plan.get("doors", []):
             if abs(float(door["x"]) - px) <= fw / 2.0 + 0.08 and abs(
@@ -303,31 +321,142 @@ def furniture_placements(plan: dict) -> list[tuple[float, float, float, float, f
                 return True
         return False
 
+    def crosses_wall(px: float, py: float, fw: float, fd: float) -> bool:
+        rx1, rx2 = px - fw / 2.0 - half_wall, px + fw / 2.0 + half_wall
+        ry1, ry2 = py - fd / 2.0 - half_wall, py + fd / 2.0 + half_wall
+        for ax, ay, bx, by in plan["walls"]:
+            if abs(ay - by) < 1e-6:  # horizontal wall
+                if ry1 <= ay <= ry2 and max(min(ax, bx), rx1) <= min(max(ax, bx), rx2):
+                    return True
+            elif abs(ax - bx) < 1e-6:  # vertical wall
+                if rx1 <= ax <= rx2 and max(min(ay, by), ry1) <= min(max(ay, by), ry2):
+                    return True
+            elif _distance_point_segment(px, py, ax, ay, bx, by) <= max(fw, fd) / 2.0 + half_wall:
+                return True
+        return False
+
+    placed: list[tuple[float, float, float, float]] = []
+
+    def overlaps_item(px: float, py: float, fw: float, fd: float) -> bool:
+        for ox, oy, ow, od in placed:
+            if (
+                abs(px - ox) < (fw + ow) / 2.0 + 0.04
+                and abs(py - oy) < (fd + od) / 2.0 + 0.04
+            ):
+                return True
+        return False
+
+    def fits(px: float, py: float, fw: float, fd: float) -> bool:
+        return (
+            not overlaps_door(px, py, fw, fd)
+            and not crosses_wall(px, py, fw, fd)
+            and not overlaps_item(px, py, fw, fd)
+        )
+
     items: list[tuple[float, float, float, float, float, str, str]] = []
     for room in plan["rooms"]:
         rx, ry = room["center"]
         for dx, dy, fw, fd, fh, color_name in _furniture(room):
             px = max(wx1 + 0.25, min(wx2 - 0.25, rx + dx))
             py = max(wy1 + 0.25, min(wy2 - 0.25, ry + dy))
-            if overlaps_door(px, py, fw, fd):
-                # Never put a bed or wardrobe in front of a door. Mirror it to
-                # another corner and keep the first position that clears every
-                # opening.
-                for cx, cy in (
-                    (2.0 * rx - px, py),
-                    (px, 2.0 * ry - py),
-                    (2.0 * rx - px, 2.0 * ry - py),
-                ):
+            if not fits(px, py, fw, fd):
+                # Walk out from the room centre (then mirror to another
+                # corner) and keep the first position that clears doors and
+                # walls. A bed that pokes through a 3 m wall gets shifted a
+                # few decimetres instead of being drawn outside the house.
+                candidates: list[tuple[float, float]] = []
+                for step in (0.15, 0.30, 0.45, 0.60):
+                    for ox in (-step, 0.0, step):
+                        for oy in (-step, 0.0, step):
+                            if ox or oy:
+                                candidates.append((rx + ox, ry + oy))
+                candidates.extend(
+                    (
+                        (2.0 * rx - px, py),
+                        (px, 2.0 * ry - py),
+                        (2.0 * rx - px, 2.0 * ry - py),
+                    )
+                )
+                for cx, cy in candidates:
                     cx = max(wx1 + 0.25, min(wx2 - 0.25, cx))
                     cy = max(wy1 + 0.25, min(wy2 - 0.25, cy))
-                    if not overlaps_door(cx, cy, fw, fd):
+                    if fits(cx, cy, fw, fd):
                         px, py = cx, cy
                         break
+                else:
+                    continue  # no valid spot: omit the piece
+            placed.append((px, py, fw, fd))
             items.append((px, py, fw, fd, fh, color_name, room["name"]))
     return items
 
 
-def write_world(plan: dict, world_path: Path, texture_path: Path | None) -> None:
+def _free_waypoint(
+    plan: dict,
+    room: dict,
+    items: list[tuple[float, float, float, float, float, str, str]],
+) -> tuple[float, float, float]:
+    """Closest reachable point to the room centre.
+
+    The geometric centre of a bedroom is inside the bed, and the centre of the
+    kitchen is inside the counter. The LiDAR sees that furniture (it is visual,
+    not in the wall map), so a GOTO to the centre stops before arriving. The
+    waypoint is moved to the closest point with wall clearance and no furniture
+    under the robot, while staying inside the room box.
+    """
+    rx, ry = room["center"]
+    rw, rh = room.get("size", [1.0, 1.0])
+    xmin, xmax = rx - rw / 2.0 + 0.12, rx + rw / 2.0 - 0.12
+    ymin, ymax = ry - rh / 2.0 + 0.12, ry + rh / 2.0 - 0.12
+    if xmin > xmax or ymin > ymax:
+        return (float(room["center"][0]), float(room["center"][1]), float(room.get("pose", [0, 0, 0])[2]))
+    walls = wall_segments(plan)
+    robot = 0.113
+
+    def wall_clearance(x: float, y: float) -> float:
+        return min(
+            _distance_point_segment(x, y, ax, ay, bx, by) for ax, ay, bx, by in walls
+        )
+
+    def clear_of_furniture(x: float, y: float, margin: float) -> bool:
+        for px, py, fw, fd, _fh, _color, _name in items:
+            if (
+                abs(x - px) < fw / 2.0 + robot + margin
+                and abs(y - py) < fd / 2.0 + robot + margin
+            ):
+                return False
+        return True
+
+    step = 0.05
+    candidates: list[tuple[float, float]] = []
+    xi = xmin
+    while xi <= xmax + 1e-9:
+        yi = ymin
+        while yi <= ymax + 1e-9:
+            candidates.append((xi, yi))
+            yi += step
+        xi += step
+    candidates.sort(key=lambda point: math.hypot(point[0] - rx, point[1] - ry))
+    for wall_margin, furniture_margin in ((0.16, 0.06), (0.10, 0.02), (0.05, 0.0)):
+        for x, y in candidates:
+            if wall_clearance(x, y) < robot + wall_margin:
+                continue
+            if not clear_of_furniture(x, y, furniture_margin):
+                continue
+            yaw = float(room.get("pose", [0.0, 0.0, 0.0])[2])
+            return (round(x, 3), round(y, 3), yaw)
+    yaw = float(room.get("pose", [0.0, 0.0, 0.0])[2])
+    return (float(rx), float(ry), yaw)
+
+
+def assign_waypoint_poses(plan: dict) -> None:
+    """Move every room pose to the closest reachable free point."""
+    items = furniture_placements(plan)
+    for room in plan["rooms"]:
+        x, y, yaw = _free_waypoint(plan, room, items)
+        room["pose"] = [x, y, yaw]
+
+
+def write_world(plan: dict, world_path: Path) -> None:
     x1, y1, x2, y2 = bounds_of(plan, margin=0.4)
     width, depth = x2 - x1, y2 - y1
     cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
@@ -387,33 +516,9 @@ def write_world(plan: dict, world_path: Path, texture_path: Path | None) -> None
     lines.append("      </link>")
     lines.append("    </model>")
 
-    lines.append('    <model name="room_floors">')
-    lines.append("      <static>true</static>")
-    lines.append('      <link name="rooms_link">')
-    wall_xs = [value for wall in plan["walls"] for value in (wall[0], wall[2])]
-    wall_ys = [value for wall in plan["walls"] for value in (wall[1], wall[3])]
-    wx1, wy1, wx2, wy2 = min(wall_xs), min(wall_ys), max(wall_xs), max(wall_ys)
-    for index, room in enumerate(plan["rooms"]):
-        rx, ry = room["center"]
-        rw, rh = room.get("size", [1.0, 1.0])
-        # Room polygons are irregular; the plan only carries axis-aligned
-        # bounding boxes. Clip them to the perimeter so the floor colour does
-        # not bleed outside the house.
-        rx1 = max(wx1 + 0.16, rx - rw / 2)
-        rx2 = min(wx2 - 0.16, rx + rw / 2)
-        ry1 = max(wy1 + 0.16, ry - rh / 2)
-        ry2 = min(wy2 - 0.16, ry + rh / 2)
-        rw, rh = max(0.2, rx2 - rx1), max(0.2, ry2 - ry1)
-        rx, ry = (rx1 + rx2) / 2, (ry1 + ry2) / 2
-        color = ROOM_COLORS[index % len(ROOM_COLORS)]
-        lines.append(
-            f'        <visual name="room_floor_{index}"><pose>{rx:.3f} {ry:.3f} 0.003 0 0 0</pose>'
-            f"<geometry><box><size>{rw:.3f} {rh:.3f} 0.004</size></box></geometry>"
-            f"<material><ambient>{color[0]:.3f} {color[1]:.3f} {color[2]:.3f} 1</ambient>"
-            f"<diffuse>{color[0]:.3f} {color[1]:.3f} {color[2]:.3f} 1</diffuse></material></visual>"
-        )
-    lines.append("      </link>")
-    lines.append("    </model>")
+    # No room floors: the axis-aligned room boxes bleed outside the real walls
+    # and overlap each other, so they read as colored divisions that are not
+    # the house. The single neutral floor above is the whole house surface.
 
     lines.append('    <model name="house_walls">')
     lines.append("      <static>true</static>")
@@ -436,6 +541,9 @@ def write_world(plan: dict, world_path: Path, texture_path: Path | None) -> None
         )
     lines.append("      </link>")
     lines.append("    </model>")
+    wall_xs = [value for wall in plan["walls"] for value in (wall[0], wall[2])]
+    wall_ys = [value for wall in plan["walls"] for value in (wall[1], wall[3])]
+    wx1, wy1, wx2, wy2 = min(wall_xs), min(wall_ys), max(wall_xs), max(wall_ys)
     # A low railing follows the footprint. Unlike the old full-height sealed
     # rectangle, it reads as a terrace edge, not a second wall.
     lines.append('    <model name="railing">')
@@ -609,68 +717,203 @@ def write_site(plan: dict, to_map, yaw_to_map, site_path: Path, map_rel: str) ->
     return site
 
 
-def write_preview(plan: dict, preview_path: Path, texture_path: Path | None) -> bool:
+def write_preview(plan: dict, preview_path: Path, to_map) -> bool:
+    """Render the review map: walls, one labelled point per room, start pose.
+
+    The map is drawn in the ``map`` frame (the same frame the site and Nav2
+    use), so the printed coordinates are the ones the robot resolves. There are
+    no colored room areas: a colored rectangle is not a room boundary, and the
+    axis-aligned boxes bleed outside the real walls.
+    """
     try:
         import matplotlib
 
         matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
         import matplotlib.patches as patches
+        import matplotlib.pyplot as plt
     except Exception:  # noqa: BLE001
         return False
 
-    x1, y1, x2, y2 = bounds_of(plan, margin=0.3)
-    fig_w = max(4.0, (x2 - x1) * 0.9)
-    fig_h = max(3.0, (y2 - y1) * 0.9)
-    for texture in (False, True):
-        fig = plt.figure(figsize=(fig_w, fig_h), dpi=120)
-        ax = fig.add_axes([0, 0, 1, 1])
-        ax.set_xlim(x1, x2)
-        ax.set_ylim(y1, y2)
-        ax.set_aspect("equal")
-        ax.axis("off")
-        ax.add_patch(patches.Rectangle((x1, y1), x2 - x1, y2 - y1, facecolor="#f4f1ea" if not texture else "#efece4"))
-        for index, room in enumerate(plan["rooms"]):
-            cx, cy = room["center"]
-            w, h = room.get("size", [1, 1])
-            color = ROOM_COLORS[index % len(ROOM_COLORS)]
-            ax.add_patch(
-                patches.Rectangle(
-                    (cx - w / 2, cy - h / 2), w, h,
-                    facecolor=color,
-                    edgecolor="none",
-                    linewidth=0.5,
-                )
+    bathroom_total = sum(1 for room in plan["rooms"] if room["name"].startswith("bano"))
+
+    walls: list[tuple[float, float, float, float]] = []
+    xs: list[float] = []
+    ys: list[float] = []
+    for x1, y1, x2, y2 in wall_segments(plan):
+        mx1, my1 = to_map(x1, y1)
+        mx2, my2 = to_map(x2, y2)
+        walls.append((mx1, my1, mx2, my2))
+        xs.extend((mx1, mx2))
+        ys.extend((my1, my2))
+    margin = 0.75
+    x1, x2 = min(xs) - margin, max(xs) + margin
+    y1, y2 = min(ys) - margin, max(ys) + margin
+
+    fig, ax = plt.subplots(
+        figsize=(max(6.4, (x2 - x1) * 0.82), max(5.6, (y2 - y1) * 0.82)), dpi=140
+    )
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#fbfbf8")
+    ax.grid(True, color="#deded8", linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+
+    # Furniture outlines (visual only, same rectangles as the Gazebo world)
+    # make the empty rooms readable without painting room areas.
+    for px, py, fw, fd, _fh, _color, _room in furniture_placements(plan):
+        corners = [
+            to_map(px - fw / 2, py - fd / 2),
+            to_map(px + fw / 2, py - fd / 2),
+            to_map(px + fw / 2, py + fd / 2),
+            to_map(px - fw / 2, py + fd / 2),
+        ]
+        ax.add_patch(
+            patches.Polygon(
+                corners,
+                closed=True,
+                fill=False,
+                edgecolor="#c6c4bd",
+                linewidth=0.9,
+                zorder=1,
             )
-            ax.text(cx, cy, room["name"].replace("_", " "), ha="center", va="center",
-                    fontsize=10 if not texture else 8, color="#333333",
-                    family="DejaVu Sans", fontweight="bold" if not texture else "normal")
-        for ax_, ay_, bx_, by_ in wall_segments(plan):
-            ax.plot([ax_, bx_], [ay_, by_], color="#2b2b2b" if not texture else "#4a4a4a",
-                    linewidth=4.0 if not texture else 3.0, solid_capstyle="round")
-        if not texture:
-            sx, sy = plan["start"][0], plan["start"][1]
-            yaw = plan["start"][2] if len(plan["start"]) > 2 else 0.0
-            ax.annotate("", xy=(sx + 0.6 * math.cos(yaw), sy + 0.6 * math.sin(yaw)),
-                        xytext=(sx, sy), arrowprops=dict(arrowstyle="->", color="#c0392b", lw=2))
-            ax.plot([sx], [sy], "o", color="#c0392b", markersize=5)
-            fig.text(
-                0.5,
-                0.985,
-                f"{plan.get('title', plan['slug'])}  ·  {x2 - x1:.1f} × {y2 - y1:.1f} m  ·  "
-                f"{len(plan['rooms'])} rooms",
-                ha="center",
-                va="top",
-                fontsize=9,
-                color="#333333",
+        )
+
+    # Walls: a light band for the 0.12 m thickness plus the dark centreline.
+    for ax_, ay_, bx_, by_ in walls:
+        ax.plot(
+            [ax_, bx_],
+            [ay_, by_],
+            color="#d9d7d0",
+            linewidth=7.0,
+            solid_capstyle="butt",
+            zorder=2,
+        )
+        ax.plot(
+            [ax_, bx_],
+            [ay_, by_],
+            color="#252525",
+            linewidth=1.9,
+            solid_capstyle="butt",
+            zorder=3,
+        )
+
+    # Door jambs: two short ticks perpendicular to the wall mark the openings,
+    # so a gap reads as a door and not as a missing wall.
+    for door in plan.get("doors", []):
+        wall_index = int(door.get("wall_index", -1))
+        if not (0 <= wall_index < len(plan["walls"])):
+            continue
+        wx1, wy1, wx2, wy2 = plan["walls"][wall_index]
+        length = math.hypot(wx2 - wx1, wy2 - wy1)
+        if length < 1e-6:
+            continue
+        ux, uy = (wx2 - wx1) / length, (wy2 - wy1) / length
+        half = float(door.get("width_m", 0.85)) / 2.0
+        cx, cy = float(door["x"]), float(door["y"])
+        for side in (-1.0, 1.0):
+            jx, jy = cx + side * half * ux, cy + side * half * uy
+            t1 = to_map(jx - 0.11 * uy, jy + 0.11 * ux)
+            t2 = to_map(jx + 0.11 * uy, jy - 0.11 * ux)
+            ax.plot(
+                [t1[0], t2[0]],
+                [t1[1], t2[1]],
+                color="#252525",
+                linewidth=2.2,
+                solid_capstyle="butt",
+                zorder=4,
             )
-        if texture and texture_path is not None:
-            texture_path.parent.mkdir(parents=True, exist_ok=True)
-            fig.savefig(texture_path, dpi=110)
-        elif not texture:
-            preview_path.parent.mkdir(parents=True, exist_ok=True)
-            fig.savefig(preview_path, dpi=120)
-        plt.close(fig)
+
+    for room in plan["rooms"]:
+        pose = room.get("pose") or [room["center"][0], room["center"][1], 0.0]
+        mx, my = to_map(float(pose[0]), float(pose[1]))
+        label = room_display_name(room, bathroom_total)
+        ax.plot(
+            [mx],
+            [my],
+            marker="o",
+            markersize=7.5,
+            markerfacecolor="#b03a3a",
+            markeredgecolor="#ffffff",
+            markeredgewidth=1.4,
+            zorder=5,
+        )
+        near_origin = math.hypot(mx, my) < 0.05
+        if near_origin:
+            # The corridor waypoint is the spawn pose; put its label to the
+            # side so it does not collide with the start marker or the wall.
+            text_offset, align, vertical = (12, 0), "left", "center"
+        else:
+            text_offset, align, vertical = (0, 10), "center", "bottom"
+        ax.annotate(
+            f"{label}\n({mx:.2f}, {my:.2f})",
+            (mx, my),
+            xytext=text_offset,
+            textcoords="offset points",
+            ha=align,
+            va=vertical,
+            fontsize=8.6,
+            color="#1b1b1b",
+            linespacing=1.15,
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="none", alpha=0.90),
+            zorder=6,
+        )
+
+    # Start pose: the map origin is the spawn pose by construction.
+    ax.annotate(
+        "",
+        xy=(0.6, 0.0),
+        xytext=(0.0, 0.0),
+        arrowprops=dict(arrowstyle="-|>", color="#2e7d32", lw=2.2, shrinkA=0, shrinkB=0),
+        zorder=5,
+    )
+    ax.plot(
+        [0.0],
+        [0.0],
+        marker="o",
+        markersize=8.5,
+        markerfacecolor="#2e7d32",
+        markeredgecolor="#ffffff",
+        markeredgewidth=1.4,
+        zorder=6,
+    )
+    ax.annotate(
+        "inicio\n(0.00, 0.00)",
+        (0.0, 0.0),
+        xytext=(0, -12),
+        textcoords="offset points",
+        ha="center",
+        va="top",
+        fontsize=8.8,
+        color="#1b5e20",
+        linespacing=1.15,
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor="none", alpha=0.92),
+        zorder=6,
+    )
+
+    ax.set_xlim(x1, x2)
+    ax.set_ylim(y1, y2)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x [m]")
+    ax.set_ylabel("y [m]")
+    ax.set_title(
+        f"{plan.get('title', plan['slug'])}\n"
+        f"{x2 - x1 - 2 * margin:.1f} × {y2 - y1 - 2 * margin:.1f} m · "
+        f"{len(plan['rooms'])} habitaciones",
+        fontsize=10.5,
+        color="#222222",
+    )
+    fig.text(
+        0.5,
+        0.01,
+        "coordenadas en el frame map · origen = pose inicial",
+        ha="center",
+        va="bottom",
+        fontsize=8.4,
+        color="#666666",
+    )
+    fig.tight_layout(rect=(0, 0.025, 1, 1))
+    preview_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(preview_path, dpi=140, facecolor="#ffffff")
+    plt.close(fig)
     return True
 
 
@@ -680,16 +923,15 @@ def generate(plan_path: Path) -> dict:
     to_map, yaw_to_map = transform_factory(plan["start"])
 
     world_path = ROOT / "src" / "arv_bringup" / "worlds" / f"{slug}.sdf"
-    texture_path = ROOT / "src" / "arv_bringup" / "materials" / f"{slug}.png"
     map_pgm = ROOT / "maps" / f"{slug}_gt.pgm"
     map_yaml = ROOT / "maps" / f"{slug}_gt.yaml"
     site_path = ROOT / "sites" / f"site_{slug}.yaml"
     preview_path = ROOT / "docs" / "maps" / f"{slug}.png"
 
-    write_world(plan, world_path, texture_path)
+    write_world(plan, world_path)
     meta = write_map(plan, to_map, map_pgm, map_yaml)
     site = write_site(plan, to_map, yaw_to_map, site_path, f"../maps/{slug}.yaml")
-    rendered = write_preview(plan, preview_path, texture_path)
+    rendered = write_preview(plan, preview_path, to_map)
     return {
         "slug": slug,
         "plan": str(plan_path),
