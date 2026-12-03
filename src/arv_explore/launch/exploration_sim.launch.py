@@ -39,6 +39,7 @@ def _repo_root() -> Path:
 def launch_setup(context, *args, **kwargs):
     house = LaunchConfiguration("house").perform(context)
     gui = LaunchConfiguration("gui").perform(context).lower() in ("true", "1")
+    use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() in ("true", "1")
     site_arg = LaunchConfiguration("site").perform(context)
     site_path = Path(site_arg) if site_arg else _repo_root() / "sites" / f"site_{house}.yaml"
 
@@ -105,7 +106,12 @@ def launch_setup(context, *args, **kwargs):
             package="ros_gz_bridge",
             executable="parameter_bridge",
             name="gz_bridge",
-            parameters=[{"config_file": str(bringup / "config" / "bridge.yaml")}],
+            parameters=[
+                {
+                    "config_file": str(bringup / "config" / "bridge.yaml"),
+                    "use_sim_time": use_sim_time,
+                }
+            ],
             output="screen",
         )
     )
@@ -115,7 +121,12 @@ def launch_setup(context, *args, **kwargs):
             package="robot_state_publisher",
             executable="robot_state_publisher",
             name="robot_state_publisher",
-            parameters=[{"robot_description": urdf.read_text(encoding="utf-8")}],
+            parameters=[
+                {
+                    "robot_description": urdf.read_text(encoding="utf-8"),
+                    "use_sim_time": use_sim_time,
+                }
+            ],
             output="screen",
         )
     )
@@ -128,6 +139,7 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("house", default_value="msd-040a1411-piso-compacto"),
             DeclareLaunchArgument("site", default_value=""),
             DeclareLaunchArgument("gui", default_value="false"),
+            DeclareLaunchArgument("use_sim_time", default_value="true"),
             OpaqueFunction(function=launch_setup),
         ]
     )

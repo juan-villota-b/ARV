@@ -56,7 +56,11 @@ El ejecutor ROS (`arv_explore/explore.py`) hace tres cosas más:
 - frena con el LiDAR frontal de 360° antes de tocar algo, y detecta
   atascamiento por progreso de pose, no por tiempo de pared;
 - publica `/arv/exploration_status` (JSON), `/arv/exploration_done` y, si se le
-  pasa `trajectory_path`, una línea JSON por muestra para la evidencia.
+  pasa `trajectory_path`, una línea JSON por muestra para la evidencia;
+- el lanzador de simulación pone `use_sim_time:=true` también en el bridge y en
+  `robot_state_publisher` (no solo en SLAM): sin eso los timestamps de `/scan`
+  y de TF no coinciden y el mapa SLAM sale rotado aunque el recorrido sea
+  correcto.
 
 ## 2. Correr la exploración
 

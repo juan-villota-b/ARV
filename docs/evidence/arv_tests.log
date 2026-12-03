@@ -43,13 +43,44 @@ test_unknown_numbered_place_is_not_guessed (test_core.SiteTests.test_unknown_num
 test_unknown_place (test_core.SiteTests.test_unknown_place) ... ok
 test_allows_navigation (test_core.UnsupportedActionTests.test_allows_navigation) ... ok
 test_rejects_manipulation (test_core.UnsupportedActionTests.test_rejects_manipulation) ... ok
+test_empty_map_waits (test_frontier.ExplorationLawTests.test_empty_map_waits) ... ok
+test_expired_blacklist_does_not_block_done (test_frontier.ExplorationLawTests.test_expired_blacklist_does_not_block_done) ... ok
+test_fully_known_house_is_done (test_frontier.ExplorationLawTests.test_fully_known_house_is_done) ... ok
+test_law_explores_every_room_and_stops (test_frontier.ExplorationLawTests.test_law_explores_every_room_and_stops) ... ok
+test_frontier_cells_and_clusters (test_frontier.GridTests.test_frontier_cells_and_clusters) ... ok
+test_plan_path_fails_when_door_is_closed (test_frontier.GridTests.test_plan_path_fails_when_door_is_closed) ... ok
+test_plan_path_goes_through_the_door_with_clearance (test_frontier.GridTests.test_plan_path_goes_through_the_door_with_clearance) ... ok
+test_yaml_keeps_ros_convention_and_flips_rows (test_frontier.GridTests.test_yaml_keeps_ros_convention_and_flips_rows) ... ok
+test_no_free_space_returns_no_rooms (test_frontier.RoomSegmentationTests.test_no_free_space_returns_no_rooms) ... ok
+test_three_rooms_are_separated_by_doors (test_frontier.RoomSegmentationTests.test_three_rooms_are_separated_by_doors) ... ok
 test_path_reaches_room (test_grid.GridPlannerTests.test_path_reaches_room) ... ok
 test_resample_spacing (test_grid.GridPlannerTests.test_resample_spacing) ... ok
 test_roundtrip (test_grid.GridPlannerTests.test_roundtrip) ... ok
 test_start_is_free (test_grid.GridPlannerTests.test_start_is_free) ... ok
 test_wall_is_not_clear (test_grid.GridPlannerTests.test_wall_is_not_clear) ... ok
+test_bathroom_synonyms_keep_the_number (test_naming.AliasTests.test_bathroom_synonyms_keep_the_number) ... ok
+test_duplicate_id_is_rejected (test_naming.AliasTests.test_duplicate_id_is_rejected) ... ok
+test_habitacion_synonyms (test_naming.AliasTests.test_habitacion_synonyms) ... ok
+test_lone_second_bathroom_is_rejected (test_naming.AliasTests.test_lone_second_bathroom_is_rejected) ... ok
+test_reserved_home_alias_is_rejected (test_naming.AliasTests.test_reserved_home_alias_is_rejected) ... ok
+test_single_bathroom_accepts_the_generic_word (test_naming.AliasTests.test_single_bathroom_accepts_the_generic_word) ... ok
+test_user_spellings_become_stable_ids (test_naming.CanonicalIdTests.test_user_spellings_become_stable_ids) ... ok
+test_cortex_exporter_and_labeler_share_the_same_vocabulary (test_naming.ExportTests.test_cortex_exporter_and_labeler_share_the_same_vocabulary) ... ok
+test_json_round_trip_keeps_the_gui_project (test_naming.ExportTests.test_json_round_trip_keeps_the_gui_project) ... ok
+test_saved_files_load_and_resolve_user_phrases (test_naming.ExportTests.test_saved_files_load_and_resolve_user_phrases) ... ok
+test_site_and_cortex_share_ids_and_aliases (test_naming.ExportTests.test_site_and_cortex_share_ids_and_aliases) ... ok
 test_mapping_costmap_keeps_a_live_obstacle_layer (test_nav2_params.Nav2CostmapTests.test_mapping_costmap_keeps_a_live_obstacle_layer) ... ok
 test_navigation_costmap_plans_on_the_static_map (test_nav2_params.Nav2CostmapTests.test_navigation_costmap_plans_on_the_static_map) ... ok
+test_identical_maps_are_fully_covered (test_report.CoverageTests.test_identical_maps_are_fully_covered) ... ok
+test_origin_offset_is_compensated (test_report.CoverageTests.test_origin_offset_is_compensated) ... ok
+test_room_coverage_uses_the_plan_start_pose (test_report.CoverageTests.test_room_coverage_uses_the_plan_start_pose) ... ok
+test_trajectory_summary (test_report.CoverageTests.test_trajectory_summary) ... ok
+test_unknown_map_has_no_coverage (test_report.CoverageTests.test_unknown_map_has_no_coverage) ... ok
+test_click_on_a_wall_is_rejected (test_report.LabelGeometryTests.test_click_on_a_wall_is_rejected) ... ok
+test_preview_is_written (test_report.LabelGeometryTests.test_preview_is_written) ... ok
+test_safe_click_keeps_the_clearance (test_report.LabelGeometryTests.test_safe_click_keeps_the_clearance) ... ok
+test_site_with_a_wall_waypoint_is_rejected (test_report.LabelGeometryTests.test_site_with_a_wall_waypoint_is_rejected) ... ok
+test_world_image_round_trip (test_report.LabelGeometryTests.test_world_image_round_trip) ... ok
 test_already_at_target_does_not_spin (test_route.PathFollowerTests.test_already_at_target_does_not_spin) ... ok
 test_empty_path_fails (test_route.PathFollowerTests.test_empty_path_fails) ... ok
 test_goal_yaw_is_reached (test_route.PathFollowerTests.test_goal_yaw_is_reached) ... ok
@@ -78,6 +109,6 @@ The pose that NavFn could not plan from must have an A* route. ... ok
 test_route_is_shorter_than_a_detour (test_route.RoutePlannerTests.test_route_is_shorter_than_a_detour) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 1.051s
+Ran 108 tests in 19.125s
 
 OK
