@@ -82,6 +82,8 @@ arv_wait_topic /map 90 || arv_die "SLAM did not publish /map (log: $ARV_RUN_DIR/
 arv_log "SLAM ready"
 
 arv_log "exploring with frontier law (timeout ${TIMEOUT}s)"
+# Any previous "complete" marker is stale now: this run will overwrite the map.
+rm -f "$EXPLORED.ready"
 set +e
 timeout "$TIMEOUT" ros2 run arv_explore explore --ros-args \
   -p use_sim_time:=true \
@@ -123,7 +125,48 @@ if [ -f "$REFERENCE" ]; then
     --markdown "$ARV_ROOT/docs/evidence/exploration_${HOUSE}.md"
 fi
 
-arv_log "explored map ready: $EXPLORED.yaml"
+# The ready marker is the honest "this map is complete" signal for the GUI:
+# it is written only when the explorer itself declared that no reachable
+# frontier was left (exit code 0). A timeout or a kill leaves a partial map
+# without the marker, so the interface never offers navigation on it.
+READY="$EXPLORED.ready"
+rm -f "$READY"
+if [ "$EXPLORE_CODE" -eq 0 ]; then
+  python3 - "$READY" "$HOUSE" "$EXPLORED.yaml" \
+    "$ARV_ROOT/docs/evidence/exploration_${HOUSE}.json" <<'PY'
+import json
+import sys
+import time
+from pathlib import Path
+
+marker, house, explored, report = sys.argv[1:5]
+coverage = None
+report_path = Path(report)
+if report_path.exists():
+    try:
+        coverage = json.loads(report_path.read_text(encoding="utf-8")).get("coverage")
+    except (OSError, json.JSONDecodeError):
+        coverage = None
+Path(marker).write_text(
+    json.dumps(
+        {
+            "house": house,
+            "map": explored,
+            "done": True,
+            "reason": "no reachable frontier left",
+            "coverage": coverage,
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        },
+        indent=2,
+    )
+    + "\n",
+    encoding="utf-8",
+)
+PY
+  arv_log "explored map complete: $EXPLORED.yaml (marker $READY)"
+else
+  arv_log "explored map is PARTIAL (code $EXPLORE_CODE); no ready marker written"
+fi
 if [ "$LABEL" = "true" ]; then
   arv_log "opening the room labelling GUI"
   python3 "$ARV_ROOT/tools/label_rooms.py" --map "$EXPLORED.yaml" --house "$HOUSE"

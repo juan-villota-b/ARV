@@ -73,7 +73,11 @@ case "$COMMAND" in
     CODE=$?
     set -e
     [ -f "$MAP" ] || arv_die "exploration did not save $MAP (code $CODE)"
-    arv_log "explored map ready: $MAP"
+    if [ -f "$MAP.ready" ]; then
+      arv_log "explored map complete: $MAP"
+    else
+      arv_log "explored map saved but PARTIAL (code $CODE): $MAP"
+    fi
     "$SCRIPT_DIR/arv_kill.sh" --quiet
     ;;
   label)
@@ -103,6 +107,8 @@ case "$COMMAND" in
     ;;
   all)
     "$0" explore "$HOUSE" --timeout="$TIMEOUT"
+    [ -f "$MAP.ready" ] || arv_die \
+      "mapa parcial: no se nombra ni se navega hasta que la exploración termine sola (volvé a correr scripts/arv_flow.sh explore)"
     "$0" label "$HOUSE"
     "$0" navigate "$HOUSE"
     "$0" patrol "$HOUSE" "$REPETITIONS"
