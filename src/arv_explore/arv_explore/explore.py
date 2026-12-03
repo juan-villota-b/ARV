@@ -19,8 +19,8 @@ import sys
 import time
 
 import rclpy
-from geometry_msgs.msg import TwistStamped
-from nav_msgs.msg import OccupancyGrid, Odometry
+from geometry_msgs.msg import PoseStamped, TwistStamped
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import LaserScan
@@ -127,10 +127,11 @@ class Explore(Node):
         self._finished_reason = ""
         self._last_decision = None
 
-        self.cmd_pub = self.create_publisher(TwistStamped, "/cmd_vel", 10)
-        self.status_pub = self.create_publisher(String, "/arv/exploration_status", 10)
         transient = QoSProfile(depth=1)
         transient.durability = DurabilityPolicy.TRANSIENT_LOCAL
+        self.cmd_pub = self.create_publisher(TwistStamped, "/cmd_vel", 10)
+        self.status_pub = self.create_publisher(String, "/arv/exploration_status", 10)
+        self.route_pub = self.create_publisher(Path, "/arv/route", transient)
         self.done_pub = self.create_publisher(Bool, "/arv/exploration_done", 10)
         self.create_subscription(OccupancyGrid, "/map", self._on_map, transient)
         self.create_subscription(LaserScan, "/scan", self._on_scan, 10)
@@ -452,6 +453,22 @@ class Explore(Node):
         return "fail", "shutdown"
 
     # ------------------------------------------------------------------- run
+    def _publish_route(self, path) -> None:
+        """Expose the current plan on /arv/route so RViz and the GUI draw it."""
+        if not path:
+            return
+        message = Path()
+        message.header.frame_id = "map"
+        message.header.stamp = self.get_clock().now().to_msg()
+        for x, y in path:
+            pose = PoseStamped()
+            pose.header = message.header
+            pose.pose.position.x = float(x)
+            pose.pose.position.y = float(y)
+            pose.pose.orientation.w = 1.0
+            message.poses.append(pose)
+        self.route_pub.publish(message)
+
     def _publish_status(self, decision, force: bool = False) -> None:
         now = time.monotonic()
         period = float(self.get_parameter("status_period_s").value)
@@ -467,6 +484,7 @@ class Explore(Node):
             "stats": decision.stats,
         }
         self.status_pub.publish(String(data=json.dumps(payload)))
+        self._publish_route(decision.path)
         self._write_trajectory(pose, payload)
 
     def _write_trajectory(self, pose, payload: dict) -> None:
