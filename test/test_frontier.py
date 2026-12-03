@@ -173,6 +173,47 @@ class ExplorationLawTests(unittest.TestCase):
         decision = explorer.update(known, (1.0, 2.5, 0.0), now=31.0)
         self.assertEqual(decision.kind, "done")
 
+    def test_open_room_rim_centroid_does_not_end_exploration(self) -> None:
+        """A room-wide frontier rim must be driven to its boundary, not its centroid.
+
+        Regression for the "pizza" map: the whole rim of an open room is one
+        cluster whose centroid is the robot itself. Using that centroid as the
+        goal made the robot "reach" the frontier without moving and declare the
+        house complete after the first sweep.
+        """
+        width, height = 240, 180
+        truth = Grid(width, height, RESOLUTION, 0.0, 0.0, [FREE] * (width * height))
+        for i in range(width):
+            for j in (0, 1, height - 2, height - 1):
+                truth.set(i, j, OCCUPIED)
+        for j in range(height):
+            for i in (0, 1, width - 2, width - 1):
+                truth.set(i, j, OCCUPIED)
+        known = Grid(
+            width, height, RESOLUTION, 0.0, 0.0, [UNKNOWN] * (width * height)
+        )
+        pose = (6.0, 4.5, 0.0)
+        reveal(known, truth, pose[0], pose[1], radius=3.5)
+        explorer = FrontierExplorer(
+            ExplorerParams(
+                min_frontier_cells=4,
+                clearance_cells=5,
+                fallback_clearance_cells=2,
+            )
+        )
+        decision = explorer.update(known, pose, now=0.0)
+        self.assertEqual(decision.kind, "explore")
+        self.assertIsNotNone(decision.goal)
+        goal_distance = math.hypot(
+            decision.goal[0] - pose[0], decision.goal[1] - pose[1]
+        )
+        # The rim is ~3.5 m away; the centroid trap gave ~0 m.
+        self.assertGreater(goal_distance, 2.5)
+        # And after that goal is marked visited the room is not finished yet.
+        explorer.notify_spin_done(now=1.0)
+        decision = explorer.update(known, decision.goal + (0.0,), now=2.0)
+        self.assertIn(decision.kind, {"explore", "wait"})
+
     def test_law_explores_every_room_and_stops(self) -> None:
         truth = make_house()
         known = Grid(

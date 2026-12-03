@@ -500,6 +500,7 @@ class ExplorerParams:
 class Target:
     frontier: Frontier
     goal: tuple[float, float]
+    goal_cell: tuple[int, int]
     path: list[tuple[float, float]]
     selected_at: float
     last_seen: float
@@ -589,7 +590,7 @@ class FrontierExplorer:
                 target.goal[0],
                 target.goal[1],
                 now + self.params.blacklist_seconds,
-                max(0.6, 2.0 * self.params.reach_tolerance_m),
+                max(0.9, 2.0 * self.params.reach_tolerance_m),
             )
         )
         self._target = None
@@ -620,28 +621,54 @@ class FrontierExplorer:
         frontiers = find_frontiers(
             grid,
             min_size=self.params.min_frontier_cells,
-            margin=self.params.clearance_cells,
+            # Cluster detection must not drop a tight door before the planner
+            # gets to try the smaller margins below.
+            margin=1,
             info_radius_cells=self.params.info_radius_cells,
         )
         candidates: list[Target] = []
         margins = [self.params.clearance_cells]
         if 0 < self.params.fallback_clearance_cells < self.params.clearance_cells:
             margins.append(self.params.fallback_clearance_cells)
+        # Last resort: SLAM walls are 1-2 cells thicker than the plan, so a
+        # real 0.8 m door can look like a 0.25 m gap. Margin 1 still asks for
+        # one free cell around the path and lets the robot go through gaps it
+        # physically fits, instead of ending the exploration at the door.
+        if 1 not in margins:
+            margins.append(1)
         for frontier in frontiers:
-            goal = grid.cell_to_world(*frontier.cell)
-            distance = math.hypot(goal[0] - pose[0], goal[1] - pose[1])
-            if distance < self.params.min_goal_distance_m:
-                continue
-            if self._is_blacklisted(goal[0], goal[1], now):
-                continue
-            if self._is_visited(goal[0], goal[1], frontier.gain):
-                continue
+            # A frontier cluster can be the whole rim of a room, so its
+            # centroid may sit in the middle of already-known space. Driving to
+            # that centroid "reached" the frontier without touching unknown
+            # space, and the cluster was then marked visited: the house was
+            # declared complete after a few metres (the classic pizza map).
+            # Use real frontier cells on the unknown boundary instead, nearest
+            # first, and keep the first reachable one.
+            cells = sorted(
+                frontier.cells,
+                key=lambda cell: (
+                    (grid.cell_to_world(*cell)[0] - pose[0]) ** 2
+                    + (grid.cell_to_world(*cell)[1] - pose[1]) ** 2
+                ),
+            )
             path = None
             used_margin = margins[0]
-            for margin in margins:
-                path = plan_path(grid, (pose[0], pose[1]), frontier.cell, margin=margin)
+            for cell in cells:
+                world = grid.cell_to_world(*cell)
+                distance = math.hypot(world[0] - pose[0], world[1] - pose[1])
+                if distance < self.params.min_goal_distance_m:
+                    continue
+                if self._is_blacklisted(world[0], world[1], now):
+                    continue
+                if self._is_visited(world[0], world[1], frontier.gain):
+                    continue
+                for margin in margins:
+                    path = plan_path(grid, (pose[0], pose[1]), cell, margin=margin)
+                    if path is not None:
+                        used_margin = margin
+                        break
                 if path is not None:
-                    used_margin = margin
+                    goal_cell = cell
                     break
             if path is None:
                 continue
@@ -674,6 +701,7 @@ class FrontierExplorer:
                 Target(
                     frontier=frontier,
                     goal=goal,
+                    goal_cell=goal_cell,
                     path=path,
                     selected_at=now,
                     last_seen=now,
@@ -719,11 +747,12 @@ class FrontierExplorer:
             if now - target.selected_at > self.params.max_goal_age_s:
                 self.notify_failure(now, "goal age")
             else:
-                path = plan_path(grid, pose, target.frontier.cell, margin=target.margin)
+                path = plan_path(grid, pose, target.goal_cell, margin=target.margin)
                 if path is None:
                     self.notify_failure(now, "path lost")
                 else:
                     target.path = path
+                    target.goal = path[-1]
                     target.last_seen = now
                     return Decision(
                         "explore",

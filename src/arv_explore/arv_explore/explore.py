@@ -77,15 +77,26 @@ class Explore(Node):
         self.declare_parameter("max_goal_age_s", 90.0)
         self.declare_parameter("blacklist_seconds", 30.0)
         self.declare_parameter("min_known_free_cells", 40)
-        # Motion.
-        self.declare_parameter("linear_speed", 0.12)
-        self.declare_parameter("angular_speed", 0.75)
-        self.declare_parameter("spin_turns", 1.0)
+        # Motion. The LiDAR is a full 360 degrees scanner, so a full turn per
+        # frontier adds no information and only wastes time; the sweep is only
+        # kept (optionally) for the initial scan. Drive continuously with a
+        # carrot lookahead instead of stopping at every resampled waypoint.
+        self.declare_parameter("linear_speed", 0.18)
+        # Turn at 0.6 rad/s: with scans every 0.25 s (slam_mapping.yaml) that is
+        # 0.15 rad between scans, inside the 0.35 rad coarse search of the scan
+        # matcher. At 0.9 rad/s the matcher could lose the scan and the map
+        # drifted/rotated 15-20 degrees.
+        self.declare_parameter("angular_speed", 0.60)
+        self.declare_parameter("spin_turns", 0.0)
         self.declare_parameter("spin_speed", 0.50)
-        self.declare_parameter("initial_spin_turns", 1.0)
-        self.declare_parameter("front_guard_m", 0.20)
-        self.declare_parameter("reach_point_m", 0.12)
-        self.declare_parameter("settle_s", 8.0)
+        # The LiDAR is 360 degrees: an initial spin adds no information and,
+        # while the base rotates in place, small TF/scan timestamp offsets make
+        # SLAM accumulate a global rotation (the map appeared tilted ~15 deg).
+        self.declare_parameter("initial_spin_turns", 0.0)
+        self.declare_parameter("front_guard_m", 0.17)
+        self.declare_parameter("reach_point_m", 0.15)
+        self.declare_parameter("lookahead_m", 0.45)
+        self.declare_parameter("settle_s", 4.0)
         self.declare_parameter("warmup_forward_m", 0.15)
         self.declare_parameter("start_delay_s", 2.0)
         self.declare_parameter("stuck_timeout_s", 15.0)
@@ -114,6 +125,7 @@ class Explore(Node):
         self._last_status = 0.0
         self._done = False
         self._finished_reason = ""
+        self._last_decision = None
 
         self.cmd_pub = self.create_publisher(TwistStamped, "/cmd_vel", 10)
         self.status_pub = self.create_publisher(String, "/arv/exploration_status", 10)
@@ -349,24 +361,95 @@ class Explore(Node):
         return "fail", "shutdown"
 
     def _follow(self, path: list[tuple[float, float]]) -> tuple[str, str]:
-        for index, (x, y) in enumerate(path):
+        """Drive the whole path continuously with a carrot lookahead.
+
+        Stopping at every resampled waypoint was the main reason exploration
+        crawled: each 0.35 m hop cost a full stop, a turn in place and a new
+        acceleration. The lookahead keeps the base moving, only cutting speed
+        for the turns, and keeps the LiDAR guard and local escape as before.
+        """
+        linear_speed = float(self.get_parameter("linear_speed").value)
+        angular_speed = float(self.get_parameter("angular_speed").value)
+        reach = float(self.get_parameter("reach_point_m").value)
+        guard = float(self.get_parameter("front_guard_m").value)
+        stuck_timeout = float(self.get_parameter("stuck_timeout_s").value)
+        lookahead = max(0.30, float(self.get_parameter("lookahead_m").value))
+        goal = path[-1]
+        index = 0
+        last_progress = time.monotonic()
+        best_distance = math.inf
+        blocked_attempts = 0
+        escape_sign = 0.0
+        while rclpy.ok():
             pose = self._pose()
             if pose is None:
                 return "fail", "pose lost"
-            if index == 0 and math.hypot(x - pose[0], y - pose[1]) < 0.10:
-                continue
-            result, reason = self._drive_point(x, y)
-            if result != "ok":
-                pose = self._pose()
-                distance = math.inf if pose is None else math.hypot(x - pose[0], y - pose[1])
-                # A frontier is a region, not a single point: stopping 0.5 m
-                # short and sweeping still observes the room safely.
-                if result in {"blocked", "stuck"} and index == len(path) - 1 and distance < 0.60:
+            distance = math.hypot(goal[0] - pose[0], goal[1] - pose[1])
+            if distance <= max(0.12, reach):
+                self.cmd_pub.publish(self._twist())
+                return "ok", "reached"
+            now = time.monotonic()
+            if distance < best_distance - 0.03:
+                best_distance = distance
+                last_progress = now
+            elif now - last_progress > stuck_timeout:
+                self.stop()
+                return "fail", f"stuck {distance:.2f} m before waypoint"
+            # Advance the carrot while the next path point is already close.
+            while index < len(path) - 1:
+                px, py = path[index]
+                if math.hypot(px - pose[0], py - pose[1]) >= lookahead:
+                    break
+                index += 1
+            tx, ty = (path[index] if index < len(path) - 1 else goal)
+            error = wrap_angle(math.atan2(ty - pose[1], tx - pose[0]) - pose[2])
+            clearance = self._front_clearance()
+            if clearance is not None and clearance < guard and abs(error) < 0.50:
+                if blocked_attempts >= 3:
                     self.stop()
-                    return "ok", f"frontier close enough ({distance:.2f} m)"
-                return result, reason
-        self.stop()
-        return "ok", "path complete"
+                    return "blocked", f"obstacle {clearance:.2f} m ahead"
+                # Do not fail on the first chair leg: pick the freer side once
+                # and keep turning that way. Re-choosing the side on every
+                # attempt made the robot oscillate in place in front of tight
+                # furniture.
+                if escape_sign == 0.0:
+                    left = sector_min_range(self._scan, 75.0, 40.0)
+                    right = sector_min_range(self._scan, -75.0, 40.0)
+                    left = -1.0 if left is None else left
+                    right = -1.0 if right is None else right
+                    escape_sign = 1.0 if left >= right else -1.0
+                turn = 0.9 * escape_sign
+                self.get_logger().info(
+                    f"obstacle {clearance:.2f} m ahead; turning {turn:+.1f} rad"
+                )
+                if blocked_attempts == 0:
+                    rear = sector_min_range(self._scan, 180.0, 30.0)
+                    if rear is None or rear > 0.28:
+                        self._drive_straight(-0.18, speed=0.08)
+                if not self._rotate_angle(turn, speed=0.6, timeout=5.0):
+                    self.stop()
+                    return "blocked", "could not turn away"
+                # Move a little toward the free side so the same chair leg is
+                # not directly ahead again; the next loop re-aims at the route.
+                self._drive_straight(0.28, speed=0.10)
+                blocked_attempts += 1
+                last_progress = time.monotonic()
+                best_distance = math.inf
+                index = 0
+                continue
+            if abs(error) > 0.90:
+                angular = math.copysign(
+                    max(0.35, min(angular_speed, 1.7 * abs(error))), error
+                )
+                self.cmd_pub.publish(self._twist(0.0, angular))
+            else:
+                angular = max(-angular_speed, min(angular_speed, 1.5 * error))
+                linear = linear_speed * max(0.30, 1.0 - abs(error) / 1.2)
+                self.cmd_pub.publish(self._twist(linear, angular))
+            if self._last_decision is not None:
+                self._publish_status(self._last_decision)
+            rclpy.spin_once(self, timeout_sec=0.05)
+        return "fail", "shutdown"
 
     # ------------------------------------------------------------------- run
     def _publish_status(self, decision, force: bool = False) -> None:
@@ -445,6 +528,7 @@ class Explore(Node):
             grid = self._grid
             now = time.monotonic()
             decision = self.explorer.update(grid, pose, now)
+            self._last_decision = decision
             self._publish_status(decision)
             if decision.kind == "done":
                 self.get_logger().info(f"exploration complete: {decision.reason}")
@@ -460,7 +544,7 @@ class Explore(Node):
                 continue
             if decision.kind == "spin":
                 self.get_logger().info(
-                    f"frontier reached ({decision.goal[0]:.2f}, {decision.goal[1]:.2f}); sweeping room"
+                    f"frontier reached ({decision.goal[0]:.2f}, {decision.goal[1]:.2f}); continuing"
                 )
                 turns = float(self.get_parameter("spin_turns").value)
                 if self._spin(turns):
