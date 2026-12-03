@@ -483,9 +483,16 @@ class ExplorerParams:
     min_goal_distance_m: float = 0.15
     max_goal_age_s: float = 90.0
     blacklist_seconds: float = 30.0
-    visited_radius_m: float = 0.70
+    visited_radius_m: float = 1.0
     visited_gain_ratio: float = 1.5
-    utility_distance_m: float = 2.0
+    # Light travel-cost penalty: the user wants the next move to go deep into
+    # unexplored space, not nibble the closest frontier.
+    utility_distance_m: float = 6.0
+    # Bonus for frontiers far from every already visited point (new rooms).
+    novelty_bonus: float = 0.6
+    novelty_distance_m: float = 5.0
+    # Reward routes that run mostly through open space (few obstacles).
+    open_ratio_weight: float = 0.4
     info_radius_cells: int = 12
     min_known_free_cells: int = 40
     # Prefer the front-right opening when two frontiers have a similar
@@ -679,6 +686,29 @@ class FrontierExplorer:
             )
             utility = frontier.gain / (
                 1.0 + path_length / self.params.utility_distance_m
+            )
+            # Prefer frontiers far from everything already visited: that is
+            # where the house is still unknown.
+            if self._visited:
+                nearest_visited = min(
+                    math.hypot(goal[0] - v.goal[0], goal[1] - v.goal[1])
+                    for v in self._visited
+                )
+                novelty = min(1.0, nearest_visited / self.params.novelty_distance_m)
+                utility *= 1.0 + self.params.novelty_bonus * novelty
+            # Prefer routes that stay in open space; a tight doorway is short
+            # and only lowers the ratio a little.
+            clearance = grid.clearance_cells()
+            open_cells = 0
+            for x, y in path:
+                i, j = grid.world_to_cell(x, y)
+                if 0 <= i < grid.width and 0 <= j < grid.height:
+                    if clearance[grid.index(i, j)] >= self.params.clearance_cells:
+                        open_cells += 1
+            open_ratio = open_cells / max(1, len(path))
+            utility *= (
+                (1.0 - self.params.open_ratio_weight)
+                + self.params.open_ratio_weight * open_ratio
             )
             # Front-right preference: negative bearing is clockwise/right.
             bearing = math.atan2(goal[1] - pose[1], goal[0] - pose[0])

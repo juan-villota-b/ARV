@@ -41,9 +41,13 @@ Cada ciclo, `arv_explore.frontier`:
    plano, así que una puerta real de 0.8 m puede parecer de 0.25 m. La última
    holgura es la que deja cruzar los huecos por los que el robot cabe.
 5. **Puntúa** cada frontera como
-   $U = \dfrac{\text{ganancia}}{1 + d/2\,\text{m}}$, donde la ganancia combina
-   el tamaño del grupo y el área desconocida alrededor; la distancia es la del
-   camino, no la euclidiana.
+   $U = \dfrac{\text{ganancia}}{1 + d/6\,\text{m}} \times (1 + 0.6\,n) \times (0.6 + 0.4\,r)$,
+   donde la ganancia combina el tamaño del grupo y el área desconocida
+   alrededor, $d$ es la longitud real del camino (no la euclidiana), $n$ es la
+   novedad (qué tan lejos está de todo lo ya visitado) y $r$ es la fracción del
+   camino que va por espacio abierto. Así el siguiente movimiento prioriza
+   zonas nuevas, largas y despejadas en vez de mordisquear la frontera más
+   cercana.
 6. Aplica **histéresis** hacia la última zona elegida para no oscilar entre dos
    fronteras parecidas.
 7. Usa un **desempate frente-derecha**: si dos fronteras tienen utilidad
