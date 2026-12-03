@@ -15,41 +15,38 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src" / "arv_core"))
+sys.path.insert(0, str(ROOT / "src" / "arv_explore"))
+
+from arv_explore.naming import cortex_dict_from_site  # noqa: E402
 
 
-def export(site_path: Path) -> Path:
+def export(site_path: Path, output: Path | None = None) -> Path:
+    """Write the CORTEX vocabulary for a site.
+
+    The labeler calls this same function after writing the site, so the GUI
+    and the CLI cannot diverge. ``output`` lets it write to a temporary path
+    during tests.
+    """
     data = yaml.safe_load(site_path.read_text(encoding="utf-8")) or {}
-    waypoints = data.get("waypoints") or {}
-    places = []
-    for name, entry in waypoints.items():
-        aliases = [str(name), str(name).replace("_", " ")]
-        aliases.extend(str(alias) for alias in entry.get("aliases", []))
-        # Keep the order stable and drop duplicates.
-        seen: set[str] = set()
-        unique = []
-        for alias in aliases:
-            key = " ".join(alias.casefold().split())
-            if key and key not in seen:
-                seen.add(key)
-                unique.append(alias)
-        places.append({"id": str(name), "aliases": unique})
     slug = site_path.stem.removeprefix("site_")
-    output = ROOT / "cortex" / "configs" / f"site_{slug}.json"
+    if output is None:
+        output = ROOT / "cortex" / "configs" / f"site_{slug}.json"
+    payload = cortex_dict_from_site(data)
+    try:
+        source = site_path.relative_to(ROOT)
+    except ValueError:
+        source = site_path
+    payload["description"] = f"Generado por tools/site_to_cortex.py desde {source}"
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
-        json.dumps(
-            {
-                "description": f"Generado por tools/site_to_cortex.py desde {site_path.relative_to(ROOT)}",
-                "places": places,
-            },
-            indent=2,
-            ensure_ascii=False,
-        )
-        + "\n",
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return output

@@ -1,0 +1,12 @@
+== one bathroom only ==
+ve al baño -> accepted [('GOTO', 'bano_1')]
+ve al baño 2 -> review [('GOTO', 'baño 2')]
+ve a la cocina -> accepted [('GOTO', 'cocina')]
+== full house with two bathrooms and an arbitrary room ==
+ve al baño 1 -> accepted [('GOTO', 'bano_1', [])]
+ve al baño 2 -> accepted [('GOTO', 'bano_2', [])]
+andá a la habitación 1 -> accepted [('GOTO', 'dormitorio_1', [])]
+ve al corredor -> accepted [('GOTO', 'pasillo_1', [])]
+ve a la sala -> accepted [('GOTO', 'sala_comedor', [])]
+ve al cuarto de juguetes -> accepted [('GOTO', 'cuarto_de_juguetes', [])]
+acercate al baño 2 -> accepted [('APPROACH', 'bano_2', [])]

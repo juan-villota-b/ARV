@@ -16,35 +16,35 @@
       "id": "dormitorio_1",
       "aliases": [
         "dormitorio_1",
-        "dormitorio 1",
         "dormitorio",
         "habitación",
         "cuarto",
         "bedroom",
         "habitación 1",
-        "cuarto 1"
+        "cuarto 1",
+        "dormitorio 1"
       ]
     },
     {
       "id": "sala_comedor",
       "aliases": [
         "sala_comedor",
-        "sala comedor",
         "sala",
         "sala de estar",
         "living",
-        "comedor"
+        "comedor",
+        "sala comedor"
       ]
     },
     {
       "id": "pasillo_1",
       "aliases": [
         "pasillo_1",
-        "pasillo 1",
         "pasillo",
         "corredor",
         "hall",
-        "corridor"
+        "corridor",
+        "pasillo 1"
       ]
     },
     {
@@ -58,21 +58,21 @@
       "id": "dormitorio_2",
       "aliases": [
         "dormitorio_2",
-        "dormitorio 2",
         "habitación 2",
-        "cuarto 2"
+        "cuarto 2",
+        "dormitorio 2"
       ]
     },
     {
       "id": "bano_1",
       "aliases": [
         "bano_1",
-        "bano 1",
         "baño",
         "aseo",
         "bathroom",
         "wc",
-        "servicio"
+        "servicio",
+        "bano 1"
       ]
     }
   ]

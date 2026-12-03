@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "map": "maps/msd-040a1411-piso-compacto_explored.yaml",
+  "occupied_pixels": 1451,
+  "wall_angle_deg": 4.1,
+  "deviation_deg": 4.1,
+  "aligned": true
+}

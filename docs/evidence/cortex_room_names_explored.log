@@ -1,0 +1,7 @@
+ve al baño 1 -> accepted [('GOTO', 'bano_1')]
+andá a la habitación 1 -> accepted [('GOTO', 'dormitorio_1')]
+ve a la habitación 2 -> accepted [('GOTO', 'dormitorio_2')]
+ve al corredor -> accepted [('GOTO', 'pasillo_1')]
+ve a la sala -> accepted [('GOTO', 'sala_comedor')]
+ve a la cocina -> accepted [('GOTO', 'cocina')]
+volvé a casa -> accepted [('RETURN_HOME', None)]

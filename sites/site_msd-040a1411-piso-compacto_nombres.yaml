@@ -1,0 +1,173 @@
+name: msd-040a1411-piso-compacto
+description: Sitio generado por tools/label_rooms.py desde el mapa explorado; los
+  nombres son los que puso el usuario.
+frame: map
+start_map:
+- 0.0
+- 0.0
+- 0.0
+waypoints:
+  home:
+    pose:
+    - 0.0
+    - 0.0
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - home
+    - inicio
+    - origen
+    - base
+    - casa
+    - punto inicial
+  dormitorio_1:
+    pose:
+    - -1.955
+    - 3.895
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - dormitorio_1
+    - dormitorio 1
+    - el dormitorio 1
+    - dormitorio1
+    - habitación 1
+    - habitación1
+    - habitacion 1
+    - habitacion1
+    - cuarto 1
+    - cuarto1
+    - hab 1
+    - hab1
+    - pieza 1
+    - pieza1
+    - bedroom 1
+    - bedroom1
+    - recamara 1
+    - recamara1
+  sala_comedor:
+    pose:
+    - 2.725
+    - -0.16
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - sala_comedor
+    - sala
+    - la sala
+    - sala de estar
+    - sala comedor
+    - living
+    - living room
+    - sala-comedor
+    - la sala_comedor
+    - la sala de estar
+    - la sala comedor
+    - la living
+  pasillo_1:
+    pose:
+    - 0.0
+    - -0.015
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - pasillo_1
+    - pasillo
+    - el pasillo
+    - corredor
+    - hall
+    - corridor
+    - pasillo 1
+    - pasillo1
+    - corredor 1
+    - corredor1
+    - hall 1
+    - hall1
+    - corridor 1
+    - corridor1
+    - el corredor
+    - el hall
+  cocina:
+    pose:
+    - -2.545
+    - 0.965
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - cocina
+    - la cocina
+    - kitchen
+    - cocina comedor
+  dormitorio_2:
+    pose:
+    - 2.88
+    - 2.4
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - dormitorio_2
+    - dormitorio 2
+    - el dormitorio 2
+    - dormitorio2
+    - habitación 2
+    - habitación2
+    - habitacion 2
+    - habitacion2
+    - cuarto 2
+    - cuarto2
+    - hab 2
+    - hab2
+    - pieza 2
+    - pieza2
+    - bedroom 2
+    - bedroom2
+    - recamara 2
+    - recamara2
+  bano_1:
+    pose:
+    - -2.75
+    - -2.74
+    - 0.0
+    tolerance:
+      xy: 0.3
+      yaw: 0.35
+    aliases:
+    - bano_1
+    - baño 1
+    - bano 1
+    - el baño 1
+    - bano1
+    - baño1
+    - banio 1
+    - banio1
+    - aseo 1
+    - aseo1
+    - wc 1
+    - wc1
+    - servicio 1
+    - servicio1
+    - bathroom 1
+    - bathroom1
+    - toilette 1
+    - toilette1
+    - baño
+    - el baño
+    - bano
+    - el bano
+start_world:
+- 4.21
+- 3.74
+- 0.0
+map: /tmp/opencode/arv-explore/maps/msd-040a1411-piso-compacto.yaml

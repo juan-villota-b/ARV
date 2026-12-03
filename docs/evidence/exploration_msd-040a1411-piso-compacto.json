@@ -1,0 +1,66 @@
+{
+  "house": "msd-040a1411-piso-compacto",
+  "explored_map": "maps/msd-040a1411-piso-compacto_explored.yaml",
+  "reference_map": "maps/msd-040a1411-piso-compacto_gt.yaml",
+  "explored_stats": {
+    "known_free_m2": 28.84,
+    "unknown_cells": 22540
+  },
+  "coverage": {
+    "free_cells_reference": 31251,
+    "known_fraction": 0.3887,
+    "free_fraction": 0.3668,
+    "occupied_fraction": 0.0219,
+    "unknown_fraction": 0.5993,
+    "outside_fraction": 0.012,
+    "offset_cells": [
+      -16,
+      -22
+    ],
+    "rooms": [
+      {
+        "name": "habitación 1",
+        "free_cells": 3645,
+        "known_fraction": 0.2077
+      },
+      {
+        "name": "sala",
+        "free_cells": 7028,
+        "known_fraction": 0.3607
+      },
+      {
+        "name": "corredor",
+        "free_cells": 8640,
+        "known_fraction": 0.8781
+      },
+      {
+        "name": "cocina",
+        "free_cells": 2568,
+        "known_fraction": 0.5794
+      },
+      {
+        "name": "habitación 2",
+        "free_cells": 5856,
+        "known_fraction": 0.2606
+      },
+      {
+        "name": "baño",
+        "free_cells": 1421,
+        "known_fraction": 0.2808
+      }
+    ],
+    "min_room_coverage": 0.2077
+  },
+  "trajectory": {
+    "points": 21,
+    "length_m": 18.28,
+    "start": [
+      0.15,
+      -0.0
+    ],
+    "end": [
+      2.08,
+      -1.38
+    ]
+  }
+}
