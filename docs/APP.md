@@ -12,6 +12,8 @@ El sitio de referencia (`sites/site_<casa>.yaml`) y su mapa no se tocan. El fluj
 escribe:
 
 - `maps/<casa>_explored.yaml/.pgm` — mapa SLAM de la exploración.
+- `maps/<casa>_explored.ready` — marcador de mapa **completo** (solo aparece
+  cuando la exploración terminó sola, sin timeout).
 - `sites/site_<casa>_nombres.yaml` — nombres puestos por el usuario.
 - `cortex/configs/site_<casa>_nombres.json` — mismo vocabulario para CORTEX.
 
@@ -23,7 +25,9 @@ scripts/arv_all.sh
 ```
 
 Hace todo: exploración con RViz, GUI de nombres, navegación sobre el mapa
-explorado y patrulla de todas las habitaciones. Opcional:
+explorado y patrulla de todas las habitaciones. Si la exploración no termina
+sola (timeout), el comando se detiene antes de nombrar/navegar y avisa que el
+mapa quedó parcial. Opcional:
 
 ```bash
 scripts/arv_all.sh msd-3b8fe289-piso-5d 1800
@@ -64,10 +68,22 @@ obstáculos LiDAR y la ruta visible en `/arv/route`.
 scripts/arv_app.sh
 ```
 
-Abre la interfaz primero. La pestaña **Mapa** muestra el mapa en vivo y tiene
-los botones de explorar, nombrar, navegar y patrullar; **Gazebo** abre la GUI
-del simulador que ya está corriendo; **Consola** envía órdenes en español y
-muestra `/arv/plan` y `/arv/skill_result`. No necesita RViz.
+Abre la interfaz primero. La pestaña **Mapa** muestra el mapa en vivo (se
+redibuja cada vez que SLAM publica `/map`, ~1 Hz) con el robot, la ruta
+`/arv/route` y una línea de estado con m² libres, fronteras y fase del mapeo.
+La app y todo lo que lanza comparten `ROS_DOMAIN_ID=47` (el dominio de la
+exploración), así que si ya hay un mapeo corriendo en una terminal se ve al
+abrir la app. Los botones se habilitan en orden:
+
+- sin mapa: solo **Explorar y mapear**;
+- mapa parcial: **Mapear de nuevo** (vuelve a empezar; el mapa parcial se
+  reemplaza) y **Navegar** queda deshabilitado;
+- mapa completo (`_explored.ready`): **Nombrar habitaciones**;
+- con sitio nombrado: **Navegar ahora** y **Patrullar toda la casa**.
+
+**Gazebo** abre la GUI del simulador que ya está corriendo; **Consola** envía
+órdenes en español y muestra `/arv/plan` y `/arv/skill_result`. No necesita
+RViz.
 
 El panel permite lanzar las mismas fases con botones:
 

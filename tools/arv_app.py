@@ -29,8 +29,8 @@ sys.path.insert(0, str(ROOT / "src" / "arv_core"))
 sys.path.insert(0, str(ROOT / "src" / "arv_explore"))
 
 DEFAULT_HOUSE = "msd-040a1411-piso-compacto"
-MAP_READY_COVERAGE = 0.80
-MAP_READY_MIN_ROOM = 0.25
+MAP_READY_COVERAGE = 0.60
+MAP_READY_MIN_ROOM = 0.20
 
 
 class RosBridge:
@@ -50,6 +50,7 @@ class RosBridge:
         self.pose: tuple[float, float, float] | None = None
         self.nearest = None
         self.skill = "idle"
+        self.exploration: dict | None = None
         self.messages: queue.Queue[str] = queue.Queue()
 
         rclpy.init()
@@ -106,7 +107,21 @@ class RosBridge:
             self.messages.put(f"[plan] rejected: {'; '.join(plan.get('errors', []))}")
 
     def _on_exploration(self, msg) -> None:
-        self.messages.put("[explore] " + msg.data)
+        try:
+            payload = json.loads(msg.data)
+        except json.JSONDecodeError:
+            return
+        with self.lock:
+            self.exploration = payload
+        stats = payload.get("stats") or {}
+        self.messages.put(
+            "[explore] {state} · {m2} m² · {frontiers} fronteras · {reason}".format(
+                state=payload.get("state", "?"),
+                m2=stats.get("known_free_m2", "?"),
+                frontiers=stats.get("frontiers", "?"),
+                reason=payload.get("reason", ""),
+            )
+        )
 
     def send_text(self, text: str) -> None:
         from std_msgs.msg import String
@@ -115,7 +130,14 @@ class RosBridge:
 
     def snapshot(self):
         with self.lock:
-            return self.map, list(self.path), self.pose, self.nearest, self.skill
+            return (
+                self.map,
+                list(self.path),
+                self.pose,
+                self.nearest,
+                self.skill,
+                self.exploration,
+            )
 
     def shutdown(self) -> None:
         try:
@@ -165,6 +187,8 @@ class App:
 
         map_tab = ttk.Frame(self.tabs)
         self.tabs.add(map_tab, text="Mapa")
+        self.map_info = tk.StringVar(value="Sin /map todavía")
+        ttk.Label(map_tab, textvariable=self.map_info, padding=(6, 3)).pack(fill="x")
         self.canvas = tk.Canvas(map_tab, background="#20262c", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         controls = ttk.Frame(map_tab, padding=6)
@@ -225,18 +249,23 @@ class App:
         canonical = ROOT / "maps" / f"{house}.yaml"
         path = explored if explored.exists() else canonical
         coverage = self._coverage(house)
-        ready = bool(
+        marker = Path(str(path)).with_suffix(".ready") if path.exists() else None
+        complete = bool(marker and marker.exists()) or bool(
             coverage
             and coverage.get("known_fraction", 0.0) >= MAP_READY_COVERAGE
             and coverage.get("min_room_coverage", 0.0) >= MAP_READY_MIN_ROOM
         )
+        site = ROOT / "sites" / f"site_{house}_nombres.yaml"
         if path.exists():
             self._draw_file_map(path)
-            if ready:
+            if complete:
                 self.explore_btn.configure(state="disabled", text="Mapa completo")
-                self.status.set(
-                    f"Mapa completo ({coverage['known_fraction'] * 100:.0f}%) — elegí Navegar"
+                pct = (
+                    f" ({coverage['known_fraction'] * 100:.0f}%)"
+                    if coverage
+                    else ""
                 )
+                self.status.set(f"Mapa completo{pct} — elegí Nombrar o Navegar")
             else:
                 pct = (
                     f"{coverage['known_fraction'] * 100:.0f}%"
@@ -244,17 +273,23 @@ class App:
                     else "sin reporte"
                 )
                 self.explore_btn.configure(
-                    state="normal", text="1. Continuar mapeo"
+                    state="normal", text="1. Mapear de nuevo"
                 )
                 self.status.set(
-                    f"Mapa parcial ({pct}) — seguí mapeando antes de navegar"
+                    f"Mapa parcial ({pct}) — re-mapeá hasta que esté completo"
                 )
         else:
             self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
             self.status.set("Sin mapa: elegí Explorar")
-        self.label_btn.configure(
-            state="normal" if explored.exists() else "disabled"
+        self.label_btn.configure(state="normal" if complete else "disabled")
+        self.nav_btn.configure(
+            state="normal" if complete and site.exists() else "disabled"
         )
+        self.patrol_btn.configure(state="normal" if site.exists() else "disabled")
+        if complete and not site.exists():
+            self.status.set(
+                "Mapa completo — elegí Nombrar habitaciones antes de navegar"
+            )
 
     @staticmethod
     def _coverage(house: str) -> dict | None:
@@ -334,8 +369,8 @@ class App:
                 value = msg.data[j * width + i]
                 row.append(0 if value >= 65 else 255 if 0 <= value < 20 else 170)
         image = Image.frombytes("L", (width, height), bytes(row))
-        _map, path, pose, _nearest, _skill = (
-            self.bridge.snapshot() if self.bridge else (None, [], None, None, "")
+        _map, path, pose, _nearest, _skill, _exploration = (
+            self.bridge.snapshot() if self.bridge else (None, [], None, None, "", None)
         )
         self._render(image, info.origin.position.x, info.origin.position.y, info.resolution, pose, path)
 
@@ -360,7 +395,17 @@ class App:
                 except queue.Empty:
                     break
                 self.write_console(text)
-            msg, path, pose, nearest, skill = self.bridge.snapshot()
+            msg, path, pose, nearest, skill, exploration = self.bridge.snapshot()
+            if exploration:
+                stats = exploration.get("stats") or {}
+                self.map_info.set(
+                    "Mapeo: {state} · {m2} m² libres · {frontiers} fronteras · {reason}".format(
+                        state=exploration.get("state", "?"),
+                        m2=stats.get("known_free_m2", "?"),
+                        frontiers=stats.get("frontiers", "?"),
+                        reason=exploration.get("reason", ""),
+                    )
+                )
             if msg is not None:
                 key = (
                     msg.header.stamp.sec,

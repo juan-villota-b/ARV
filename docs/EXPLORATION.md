@@ -29,12 +29,17 @@ Cada ciclo, `arv_explore.frontier`:
 
 1. **Detecta** todas las fronteras y las agrupa por conectividad.
 2. **Descarta** grupos menores a `min_frontier_cells` (ruido de SLAM).
-3. **Elige un representante seguro** de cada grupo: la celda libre con
-   clearance suficiente más cercana al centroide.
+3. **Elige el objetivo** de cada grupo: una celda de frontera real sobre el
+   borde de lo desconocido, no el centroide del grupo. Cuando la frontera es el
+   borde completo de una habitación, su centroide cae en el centro ya conocido:
+   el robot "llegaba" a la frontera sin avanzar y declaraba la casa terminada
+   tras unos metros (el mapa tipo *pizza*). Se prueban las celdas no visitadas
+   más cercanas hasta encontrar una alcanzable.
 4. **Planifica** con A* sobre las celdas **libres conocidas** (nunca sobre
-   desconocidas: podrían ser paredes) con holgura de 5 celdas = 0.25 m, mayor
-   que el radio del Burger (0.105 m); el margen de 0.15 m resultó insuficiente
-   en las puertas y hacía que el robot rozara los marcos.
+   desconocidas: podrían ser paredes). Prueba holguras de 5, 2 y 1 celda
+   (0.25, 0.10 y 0.05 m): las paredes de SLAM son 1–2 celdas más gruesas que el
+   plano, así que una puerta real de 0.8 m puede parecer de 0.25 m. La última
+   holgura es la que deja cruzar los huecos por los que el robot cabe.
 5. **Puntúa** cada frontera como
    $U = \dfrac{\text{ganancia}}{1 + d/2\,\text{m}}$, donde la ganancia combina
    el tamaño del grupo y el área desconocida alrededor; la distancia es la del
@@ -47,19 +52,16 @@ Cada ciclo, `arv_explore.frontier`:
    la longitud real de la ruta siguen mandando, y el objetivo elegido se
    conserva hasta alcanzarlo, perderlo o agotar su tiempo.
 
-Al llegar a la frontera el robot **gira 360°** para que SLAM observe toda la
-habitación, marca la zona como visitada y continúa con la siguiente. Antes de
-moverse espera 8 s con el robot quieto para que SLAM fije el frame `map` en la
-pose de llegada, avanza 0.15 m si el frente está libre y hace un barrido inicial
-de 360°. Ese barrido es necesario para tener área libre suficiente para
-planificar: sin él, una entrada pequeña deja el mapa en 2 m² y no hay ninguna
-frontera alcanzable. Con `use_sim_time` también en el bridge y en
-`robot_state_publisher`, el barrido no introduce rotación en el mapa; sin esos
-timestamps, el mapa salía rotado 7–22° aunque el recorrido fuera correcto. Una
-frontera fallida se **bloquea temporalmente**; si el mapa crece detrás de ella,
-puede volver a elegirse. La exploración termina solo cuando **no queda ninguna
-frontera alcanzable**; no hay un tiempo fijo ni una ruta preprogramada por
-cuartos.
+Al llegar a la frontera el robot la marca como visitada y continúa con la
+siguiente, sin girar en el sitio. La espera inicial de 8 s se redujo a 4 s y el
+barrido inicial de 360° se eliminó: con un LiDAR de 360° y 5 Hz no aporta
+información nueva, y girando en el sitio los desfases de timestamp entre
+`/scan` y TF hacían que SLAM acumulara una rotación global de ~15°. Con
+`use_sim_time` también en el bridge y en `robot_state_publisher` el mapa queda
+alineado con los ejes. Una frontera fallida se **bloquea temporalmente**; si el
+mapa crece detrás de ella, puede volver a elegirse. La exploración termina solo
+cuando **no queda ninguna frontera alcanzable**; no hay un tiempo fijo ni una
+ruta preprogramada por cuartos.
 
 El ejecutor ROS (`arv_explore/explore.py`) hace tres cosas más:
 
@@ -84,6 +86,24 @@ source install/setup.bash
 scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=780
 # guarda maps/<casa>_explored.pgm/.yaml y docs/evidence/exploration_*.{json,md}
 ```
+
+El recorrido es continuo: el ejecutor sigue la ruta con un *carrot* de 0.45 m
+por delante en vez de frenar en cada waypoint de 0.35 m, y no hace giros de
+360° ni al inicio ni en cada frontera: el LiDAR ya ve la habitación entera y,
+girando en el sitio, los desfases de timestamp entre `/scan` y TF hacían que
+SLAM acumulara una rotación global (el mapa salía inclinado ~15°). Sin esos
+giros el mapa queda alineado con los ejes. Eso subió la velocidad efectiva de
+~0.04 m/s a ~0.07–0.15 m/s.
+
+El planificador prueba holguras de 5, 2 y 1 celda: las paredes de SLAM son
+1–2 celdas más gruesas que el plano, así que una puerta real de 0.8 m puede
+parecer de 0.25 m; con la última holgura el robot cruza los huecos por los que
+cabe en vez de terminar la exploración en la puerta.
+
+Si la corrida termina sola (`/arv/exploration_done` en `true`, salida 0), el
+script escribe `maps/<casa>_explored.ready` con la cobertura. Ese marcador es la
+señal de **mapa completo** que usa la interfaz; un timeout o un kill deja el
+mapa parcial **sin** marcador.
 
 El script **no llama a `scripts/arv_kill.sh`**: ese script mata todos los Gazebo
 de la máquina. Para poder correr junto a otro agente usa su propio proceso,
