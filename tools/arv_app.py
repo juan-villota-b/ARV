@@ -24,6 +24,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +52,7 @@ class RosBridge:
         self._Time = Time
         self.lock = threading.Lock()
         self.map = None
+        self.map_version = 0
         self.path: list[tuple[float, float]] = []
         self.pose: tuple[float, float, float] | None = None
         self.nearest = None
@@ -79,6 +81,7 @@ class RosBridge:
     def _on_map(self, msg) -> None:
         with self.lock:
             self.map = msg
+            self.map_version += 1
 
     def _on_route(self, msg) -> None:
         with self.lock:
@@ -157,6 +160,7 @@ class RosBridge:
     def clear_map(self) -> None:
         with self.lock:
             self.map = None
+            self.map_version += 1
             self.path = []
             self.pose = None
             self.nearest = None
@@ -173,6 +177,7 @@ class RosBridge:
                 self.nearest,
                 self.skill,
                 self.exploration,
+                self.map_version,
             )
 
     def shutdown(self) -> None:
@@ -205,6 +210,7 @@ class App:
         self._grid = None
         self._static_map = None
         self._view = None
+        self._map_meta_text = ""
         self._build()
         self._start_ros()
         self._load_preloaded_map()
@@ -229,7 +235,14 @@ class App:
         map_tab = ttk.Frame(self.tabs)
         self.tabs.add(map_tab, text="Mapa")
         self.map_info = tk.StringVar(value="Sin /map todavía")
-        ttk.Label(map_tab, textvariable=self.map_info, padding=(6, 3)).pack(fill="x")
+        map_header = ttk.Frame(map_tab)
+        map_header.pack(fill="x")
+        ttk.Label(map_header, textvariable=self.map_info, padding=(6, 3)).pack(
+            side="left", fill="x", expand=True
+        )
+        ttk.Button(
+            map_header, text="Mapa en RViz", command=self.open_rviz
+        ).pack(side="right", padx=6, pady=3)
         self.canvas = tk.Canvas(map_tab, background="#20262c", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Button-1>", self._on_map_click)
@@ -531,8 +544,10 @@ class App:
                 value = msg.data[j * width + i]
                 row.append(0 if value >= 65 else 255 if 0 <= value < 20 else 170)
         image = Image.frombytes("L", (width, height), bytes(row))
-        _map, path, pose, _nearest, _skill, _exploration = (
-            self.bridge.snapshot() if self.bridge else (None, [], None, None, "", None)
+        _map, path, pose, _nearest, _skill, _exploration, _version = (
+            self.bridge.snapshot()
+            if self.bridge
+            else (None, [], None, None, "", None, 0)
         )
         self._render(image, info.origin.position.x, info.origin.position.y, info.resolution, pose, path)
 
@@ -544,6 +559,23 @@ class App:
         self.console.configure(state="disabled")
 
     def _poll(self) -> None:
+        # One exception here must never kill the redraw loop: the finally
+        # reschedules it and the console shows what failed.
+        try:
+            self._poll_once()
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            self.write_console(f"[gui] error dibujando el mapa: {exc}")
+            self.write_console(traceback.format_exc())
+            self.status.set(f"Error en la interfaz: {exc}")
+        finally:
+            try:
+                self.window.after(150, self._poll)
+            except Exception:  # noqa: BLE001 - window already destroyed
+                pass
+
+    def _poll_once(self) -> None:
         while True:
             try:
                 text = self.queue.get_nowait()
@@ -557,27 +589,30 @@ class App:
                 except queue.Empty:
                     break
                 self.write_console(text)
-            msg, path, pose, nearest, skill, exploration = self.bridge.snapshot()
+            msg, path, pose, nearest, skill, exploration, map_version = (
+                self.bridge.snapshot()
+            )
+            info = ""
             if exploration:
                 stats = exploration.get("stats") or {}
-                self.map_info.set(
-                    "Mapeo: {state} · {m2} m² libres · {frontiers} fronteras · {reason}".format(
-                        state=exploration.get("state", "?"),
-                        m2=stats.get("known_free_m2", "?"),
-                        frontiers=stats.get("frontiers", "?"),
-                        reason=exploration.get("reason", ""),
-                    )
+                info = "Mapeo: {state} · {m2} m² libres · {frontiers} fronteras · {reason}".format(
+                    state=exploration.get("state", "?"),
+                    m2=stats.get("known_free_m2", "?"),
+                    frontiers=stats.get("frontiers", "?"),
+                    reason=exploration.get("reason", ""),
                 )
             if msg is not None:
-                key = (
-                    msg.header.stamp.sec,
-                    msg.header.stamp.nanosec,
-                    tuple(path),
-                    pose,
-                )
+                # A counter increments on every /map message; the header stamp
+                # can stay constant and froze the view.
+                key = (map_version, pose)
                 if key != self._map_key:
                     self._map_key = key
                     self._draw_live_map(msg)
+                    self._map_meta_text = (
+                        f"mapa {msg.info.width}×{msg.info.height}"
+                        f" · {time.strftime('%H:%M:%S')}"
+                    )
+                info = (info + " · " if info else "") + self._map_meta_text
                 self.status.set(
                     f"{skill} · nearest={nearest} · pose="
                     + (
@@ -588,12 +623,12 @@ class App:
                 self.status.set(
                     f"{skill} · nearest={nearest} · pose=({pose[0]:.2f}, {pose[1]:.2f})"
                 )
+            self.map_info.set(info or "Sin /map todavía")
         if self.process is not None and self.process.poll() is not None:
             code = self.process.returncode
             self.status.set("Listo" if code == 0 else f"Proceso terminado (código {code})")
             self.process = None
             self._load_preloaded_map()
-        self.window.after(150, self._poll)
 
     def _run(self, *args: str) -> None:
         if self.process is not None and self.process.poll() is None:
@@ -628,7 +663,9 @@ class App:
 
     # -------------------------------------------------------------- actions
     def explore(self) -> None:
-        self._run("explore", self._house(), "--no-rviz", "--timeout=1800")
+        # RViz is the live map view (same rendering as the lab guide); the app
+        # stays as the control panel. The flow opens it after its own cleanup.
+        self._run("explore", self._house(), "--rviz", "--timeout=1800")
 
     def label(self) -> None:
         self.naming = not self.naming
@@ -650,7 +687,7 @@ class App:
             self._load_preloaded_map()
 
     def navigate(self) -> None:
-        self._run("navigate", self._house(), "--no-rviz")
+        self._run("navigate", self._house(), "--rviz")
 
     def patrol(self) -> None:
         self._run("patrol", self._house(), "1")
@@ -707,6 +744,49 @@ class App:
                 pass
         self._load_preloaded_map()
         self.status.set("Listo para empezar de cero: elegí Explorar")
+
+    def open_rviz(self) -> None:
+        """Open RViz with the ARV config on the same ROS domain."""
+        if (
+            subprocess.run(
+                ["pgrep", "-f", "rviz2.*arv.rviz"], capture_output=True
+            ).returncode
+            == 0
+        ):
+            self.status.set("RViz ya está abierto")
+            return
+        config = (
+            ROOT
+            / "install"
+            / "arv_bringup"
+            / "share"
+            / "arv_bringup"
+            / "rviz"
+            / "arv.rviz"
+        )
+        if not config.exists():
+            config = ROOT / "src" / "arv_bringup" / "rviz" / "arv.rviz"
+        env = dict(os.environ)
+        env.setdefault("ROS_DOMAIN_ID", "47")
+        try:
+            subprocess.Popen(
+                [
+                    "rviz2",
+                    "-d",
+                    str(config),
+                    "--ros-args",
+                    "-p",
+                    "use_sim_time:=true",
+                ],
+                cwd=str(ROOT),
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            self.status.set("RViz abierto: /map, /scan, TF y /arv/route")
+        except OSError as exc:
+            self.status.set(f"No pude abrir RViz: {exc}")
 
     def open_gazebo(self) -> None:
         if subprocess.run(

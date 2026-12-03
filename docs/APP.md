@@ -68,12 +68,13 @@ obstáculos LiDAR y la ruta visible en `/arv/route`.
 scripts/arv_app.sh
 ```
 
-Abre la interfaz primero. La pestaña **Mapa** muestra el mapa en vivo (se
-redibuja cada vez que SLAM publica `/map`, ~1 Hz) con el robot, la ruta
-`/arv/route` y una línea de estado con m² libres, fronteras y fase del mapeo.
-La app y todo lo que lanza comparten `ROS_DOMAIN_ID=47` (el dominio de la
-exploración), así que si ya hay un mapeo corriendo en una terminal se ve al
-abrir la app. Los botones se habilitan en orden:
+Abre la interfaz primero. **RViz es el visor del mapa en vivo** (el mismo del
+laboratorio: `/map`, `/scan`, TF, `/arv/route` con Fixed Frame `map`). La app lo
+abre sola al lanzar **Explorar** o **Navegar**, o con el botón **Mapa en RViz**;
+la app queda como panel de control y como superficie para nombrar. La pestaña
+**Mapa** de la app muestra un resumen (m², fronteras, fase) y el mapa explorado
+estático para hacer clic y nombrar. Todo comparte `ROS_DOMAIN_ID=47`, así que un
+mapeo lanzado desde la app se ve en su RViz. Los botones se habilitan en orden:
 
 - sin mapa: solo **Explorar y mapear**;
 - mapa parcial: **Mapear de nuevo** (vuelve a empezar; el mapa parcial se
