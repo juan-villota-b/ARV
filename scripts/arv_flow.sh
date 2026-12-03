@@ -82,14 +82,18 @@ case "$COMMAND" in
     arv_log "named site ready: $SITE"
     ;;
   navigate)
-    [ -f "$MAP" ] || arv_die "no explored map: $MAP"
-    [ -f "$SITE" ] || arv_die "no named site: $SITE (run scripts/arv_flow.sh label)"
+    # Fall back to the current known map/site if the explored pair is absent.
+    [ -f "$MAP" ] || MAP="$ARV_ROOT/maps/$HOUSE.yaml"
+    [ -f "$SITE" ] || SITE="$(arv_site_for "$HOUSE")"
+    [ -f "$MAP" ] || arv_die "no map for $HOUSE"
+    [ -f "$SITE" ] || arv_die "no site for $HOUSE"
     arv_log "navigating on $MAP with $SITE"
     bash "$SCRIPT_DIR/arv_demo.sh" start "$HOUSE" --site="$SITE" --map="$MAP" --gui
     start_rviz
     ;;
   patrol)
-    [ -f "$SITE" ] || arv_die "no named site: $SITE"
+    [ -f "$SITE" ] || SITE="$(arv_site_for "$HOUSE")"
+    [ -f "$SITE" ] || arv_die "no site for $HOUSE"
     arv_log "patrolling every named place x$REPETITIONS"
     python3 "$ARV_ROOT/tools/patrol_site.py" --site "$SITE" --repetitions "$REPETITIONS"
     ;;
