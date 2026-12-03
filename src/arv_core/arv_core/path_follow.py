@@ -38,10 +38,10 @@ from . import motion
 class FollowParams:
     linear_speed: float = 0.12
     min_linear_speed: float = 0.03
-    max_angular: float = 0.9
+    max_angular: float = 0.7
     min_angular: float = 0.35
-    heading_gain: float = 1.4
-    lookahead_m: float = 0.30
+    heading_gain: float = 1.1
+    lookahead_m: float = 0.40
     goal_tolerance: float = 0.10
     max_cross_track_m: float = 0.75
     # Safety distances from the LiDAR origin, metres. The Burger body has a
