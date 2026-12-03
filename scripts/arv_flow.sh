@@ -21,11 +21,13 @@ HOUSE="msd-040a1411-piso-compacto"
 TIMEOUT="1800"
 REPETITIONS="1"
 RVIZ="true"
+GUI="false"
 POSITIONAL=()
 for arg in "$@"; do
   case "$arg" in
     --no-rviz) RVIZ="false" ;;
     --rviz) RVIZ="true" ;;
+    --gui) GUI="true" ;;
     --timeout=*) TIMEOUT="${arg#--timeout=}" ;;
     -*) arv_die "unknown flag $arg" ;;
     *) POSITIONAL+=("$arg") ;;
@@ -88,7 +90,9 @@ case "$COMMAND" in
     [ -f "$MAP" ] || arv_die "no map for $HOUSE"
     [ -f "$SITE" ] || arv_die "no site for $HOUSE"
     arv_log "navigating on $MAP with $SITE"
-    bash "$SCRIPT_DIR/arv_demo.sh" start "$HOUSE" --site="$SITE" --map="$MAP" --gui
+    DEMO_ARGS=(start "$HOUSE" --site="$SITE" --map="$MAP")
+    [ "$GUI" = "true" ] && DEMO_ARGS+=(--gui)
+    bash "$SCRIPT_DIR/arv_demo.sh" "${DEMO_ARGS[@]}"
     start_rviz
     ;;
   patrol)

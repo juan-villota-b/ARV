@@ -41,6 +41,7 @@ scripts/arv_flow.sh explore msd-040a1411-piso-compacto --timeout=1800
 scripts/arv_flow.sh label msd-040a1411-piso-compacto
 
 # 3) navegar sobre el mapa explorado y el sitio nombrado
+#    (agregá --gui si además querés abrir Gazebo)
 scripts/arv_flow.sh navigate msd-040a1411-piso-compacto
 
 # 4) recorrer todas las habitaciones nombradas
@@ -60,8 +61,13 @@ obstáculos LiDAR y la ruta visible en `/arv/route`.
 ## Panel gráfico
 
 ```bash
-python3 tools/arv_app.py
+scripts/arv_app.sh
 ```
+
+Abre la interfaz primero. La pestaña **Mapa** muestra el mapa en vivo y tiene
+los botones de explorar, nombrar, navegar y patrullar; **Gazebo** abre la GUI
+del simulador que ya está corriendo; **Consola** envía órdenes en español y
+muestra `/arv/plan` y `/arv/skill_result`. No necesita RViz.
 
 El panel permite lanzar las mismas fases con botones:
 
