@@ -47,50 +47,30 @@ comark: true
 
 ---
 
-<div class="kicker">La tesis del proyecto</div>
+<div class="kicker">El nombre</div>
 
-# No es un informe más: es el lazo completo
+<h1 class="portada-titulo" style="font-size:3.6rem !important; margin-bottom:0.2rem !important;">ARV</h1>
 
-<div class="grid grid-cols-[1.05fr_0.95fr] gap-6 items-start">
-
-<div class="text-[0.84rem] leading-relaxed">
-
-Los otros informes responden **una** pregunta: cinemática directa, inversa, control, trayectorias. ARV conecta todas las piezas en un solo sistema:
-
-<div class="grid grid-cols-4 gap-2 mt-3 text-center text-[0.66rem]">
-  <div class="node node-rojo"><div class="node-titulo">1 · lenguaje</div>orden en español</div>
-  <div class="node node-rojo"><div class="node-titulo">2 · intención</div>CORTEX → JSON</div>
-  <div class="node node-azul"><div class="node-titulo">3 · mundo</div>mapa + sitio</div>
-  <div class="node node-verde"><div class="node-titulo">4 · acción</div>A* + Nav2</div>
+<div class="text-[1.25rem] leading-snug mt-1">
+CORTEX entiende, <span class="azul">ARV actúa</span>.
 </div>
 
-<div class="carta mt-4">
-<div class="carta-titulo">La diferencia</div>
-El robot <strong>no entiende lenguaje</strong> y <strong>no conoce el mapa</strong>. CORTEX produce una pose; ARV la ejecuta. Los nombres de las habitaciones son configuración, no entrenamiento: cambiar de casa no cambia una línea de código.
+<div class="grid grid-cols-3 gap-3 mt-5 text-center">
+<div class="carta py-7">
+<div class="cifra text-3xl destacado">A</div>
+<div class="carta-titulo">Autonomía</div>
+Explora, mapea y decide sin mapa previo.
 </div>
-
-<div class="carta carta-verde mt-2">
-<div class="carta-titulo">Lo que se puede ver</div>
-Explorar sin mapa, definir los nombres en el sitio, navegar por voz, esquivar un armario en tiempo real y volver a la misma meta.
+<div class="carta py-7">
+<div class="cifra text-3xl azul">R</div>
+<div class="carta-titulo">Ruta</div>
+A* y Nav2 hasta la meta, por el centro.
 </div>
-
+<div class="carta py-7">
+<div class="cifra text-3xl verde">V</div>
+<div class="carta-titulo">Voz</div>
+Whisper + CORTEX en español, local.
 </div>
-
-<div>
-
-<div class="figura p-2">
-<img src="/casa1_plan.png" class="w-full max-h-[250px] object-contain" />
-<div class="figcap mt-1">Casa 1: 9.7 × 9.6 m, 6 habitaciones. El plano es el mismo que usa AMCL/Nav2.</div>
-</div>
-
-<div class="grid grid-cols-3 gap-2 mt-2 text-center">
-<div class="carta py-1.5"><div class="cifra text-base azul">3</div><div class="figcap">casas MSD</div></div>
-<div class="carta py-1.5"><div class="cifra text-base azul">20</div><div class="figcap">habitaciones</div></div>
-<div class="carta py-1.5"><div class="cifra text-base azul">0</div><div class="figcap">llamadas a la nube</div></div>
-</div>
-
-</div>
-
 </div>
 
 ---
