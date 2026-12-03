@@ -243,9 +243,6 @@ class TaskManager(Node):
         route_qos = QoSProfile(depth=1)
         route_qos.durability = DurabilityPolicy.TRANSIENT_LOCAL
         self.route_pub = self.create_publisher(Path, "/arv/route", route_qos)
-        # Mirror the primary A* route on Nav2's standard /plan topic so the
-        # stock RViz configuration (Path -> plan) draws it without edits.
-        self.path_view_pub = self.create_publisher(Path, "/plan", 10)
         self._last_route: list[tuple[float, float]] = []
         self.create_subscription(String, "/arv/contract", self._on_contract, 10, callback_group=group)
         self.create_subscription(Empty, "/arv/stop", self._on_stop, 10, callback_group=group)
@@ -587,7 +584,6 @@ class TaskManager(Node):
             pose.pose.orientation.w = 1.0
             message.poses.append(pose)
         self.route_pub.publish(message)
-        self.path_view_pub.publish(message)
 
     def _publish_zero(self, burst: int = 1) -> None:
         for _ in range(max(0, burst)):

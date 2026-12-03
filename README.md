@@ -135,7 +135,7 @@ source /opt/ros/lyrical/setup.bash
 source install/setup.bash
 rviz2 -d install/arv_bringup/share/arv_bringup/rviz/arv.rviz \
       --ros-args -p use_sim_time:=true
-# el Path ya apunta a /arv/route; también se espeja en /plan
+# el Path ya apunta a /arv/route (no uses /plan: Nav2 publica el suyo)
 ```
 
 Órdenes de ejemplo:

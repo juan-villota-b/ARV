@@ -63,10 +63,12 @@ route home: 8 points, 2.55 m (A* on msd-040a1411-piso-compacto.yaml)
 RETURN_HOME -> ok: reached home (-0.08, 0.04) via A* route
 ```
 
-La ruta A* se publica como `nav_msgs/Path` en **`/arv/route`** y se espeja en
-**`/plan`**, que es el topic que ya escucha el Path del RViz de Nav2. Se
-republica a 1 Hz, así que si abrís RViz después de dar la orden igual aparece.
-Si el seguimiento falla y entra Nav2, la ruta de respaldo también usa `/plan`.
+La ruta A* se publica como `nav_msgs/Path` en **`/arv/route`** y se republica a
+1 Hz, así que si abrís RViz después de dar la orden igual aparece. **No uses
+`/plan`**: Nav2 también publica ahí su propio plan y puede mostrar una ruta
+vieja que el robot no está siguiendo. El config `src/arv_bringup/rviz/arv.rviz`
+ya deja el Path apuntando a `/arv/route`. Si el seguimiento falla y entra Nav2,
+la ruta de respaldo aparece en `/plan`.
 
 `ve a la sala y luego al baño` es el caso que abortaba con `Nav2 result status 6`; ahora
 completa los dos tramos. El planificador de Nav2 también quedó sano: `ComputePathToPose`
