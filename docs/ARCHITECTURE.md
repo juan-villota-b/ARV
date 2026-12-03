@@ -56,7 +56,8 @@
 6. **`task_manager`** valida esquema, resuelve `place → pose` contra `site.yaml`, aplica `affordances.yaml` y ejecuta los pasos en orden.
 7. **Ejecución**:
    - `GOTO`, `APPROACH`, `RETURN_HOME`, `PATROL` → **A\* sobre `maps/<casa>.yaml`** desde la
-     pose actual + seguidor de waypoints. La ruta planeada se publica como
+     pose actual en el **frame `map` corregido por AMCL/TF** (`pose_source=auto`) + seguidor
+     de waypoints. Así la línea de RViz y el robot usan la misma pose. La ruta planeada se publica como
      `nav_msgs/Path` en **`/arv/route`** para verla en RViz. Si el seguidor reporta
      bloqueo, se agrega el obstáculo del LiDAR a una memoria transitoria y se
      replanifica desde la pose actual; Nav2 queda como respaldo. La ruta termina
