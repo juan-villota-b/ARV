@@ -292,24 +292,36 @@ class App:
         house = self.house.get().strip() or DEFAULT_HOUSE
         self._load_names(house)
         explored = ROOT / "maps" / f"{house}_explored.yaml"
-        canonical = ROOT / "maps" / f"{house}.yaml"
-        path = explored if explored.exists() else canonical
         coverage = self._coverage(house) if explored.exists() else None
-        marker = Path(str(path)).with_suffix(".ready") if path.exists() else None
-        complete = bool(marker and marker.exists()) or bool(
-            coverage
-            and coverage.get("known_fraction", 0.0) >= MAP_READY_COVERAGE
-            and coverage.get("min_room_coverage", 0.0) >= MAP_READY_MIN_ROOM
-        )
         site = ROOT / "sites" / f"site_{house}_nombres.yaml"
-        if path.exists():
-            self._draw_file_map(path)
-            if not explored.exists():
-                self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
-                self.status.set(
-                    "Sin mapa explorado: elegí Explorar (se muestra la referencia)"
-                )
-            elif complete:
+        complete = False
+        if not explored.exists():
+            # No explored map: never show the reference plan, it is not a map
+            # the robot built (it confused "why does this appear before mapping").
+            self._grid = None
+            self._static_map = None
+            self._view = None
+            self.rooms = []
+            self.canvas.delete("all")
+            self.canvas.create_text(
+                480,
+                300,
+                anchor="center",
+                fill="#c8d0d8",
+                font=("TkDefaultFont", 15),
+                text="Sin mapa todavía\n\nPresioná «1. Explorar y mapear»",
+            )
+            self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
+            self.status.set("Sin mapa: elegí Explorar y mapear")
+        else:
+            marker = explored.with_suffix(".ready")
+            complete = bool(marker.exists()) or bool(
+                coverage
+                and coverage.get("known_fraction", 0.0) >= MAP_READY_COVERAGE
+                and coverage.get("min_room_coverage", 0.0) >= MAP_READY_MIN_ROOM
+            )
+            self._draw_file_map(explored)
+            if complete:
                 self.explore_btn.configure(state="disabled", text="Mapa completo")
                 pct = (
                     f" ({coverage['known_fraction'] * 100:.0f}%)"
@@ -323,20 +335,17 @@ class App:
                     if coverage
                     else "sin reporte"
                 )
-                self.explore_btn.configure(
-                    state="normal", text="1. Mapear de nuevo"
-                )
+                self.explore_btn.configure(state="normal", text="1. Mapear de nuevo")
                 self.status.set(
                     f"Mapa parcial ({pct}) — re-mapeá hasta que esté completo"
                 )
-        else:
-            self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
-            self.status.set("Sin mapa: elegí Explorar")
         self.label_btn.configure(state="normal" if complete else "disabled")
         self.nav_btn.configure(
             state="normal" if complete and site.exists() else "disabled"
         )
-        self.patrol_btn.configure(state="normal" if site.exists() else "disabled")
+        self.patrol_btn.configure(
+            state="normal" if complete and site.exists() else "disabled"
+        )
         if complete and not site.exists():
             self.status.set(
                 "Mapa completo — elegí Nombrar habitaciones antes de navegar"
