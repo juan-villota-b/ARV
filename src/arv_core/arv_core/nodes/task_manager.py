@@ -33,6 +33,7 @@ from tf2_ros import Buffer, TransformListener
 from arv_core import language, motion
 from arv_core.affordances import Affordances
 from arv_core.grid_planner import GridMap, plan_route
+from arv_core.obstacles import ObstacleMemory, hit_is_known_wall, parse_blocked_distance
 from arv_core.path_follow import FollowParams, PathFollower
 from arv_core.planner import Plan, Step, plan as build_plan
 from arv_core.site import Site, SiteError
@@ -112,9 +113,17 @@ class TaskManager(Node):
         self.declare_parameter("route_min_clearance_m", 0.18)
         self.declare_parameter("route_soft_clearance_cells", 8)
         self.declare_parameter("route_soft_cost_weight", 2.0)
-        self.declare_parameter("route_attempts", 2)
+        self.declare_parameter("route_attempts", 3)
         self.declare_parameter("route_linear_speed_mps", 0.12)
         self.declare_parameter("route_timeout_s", 180.0)
+        # LiDAR detections that are not in the reference map (chairs, boxes,
+        # people). They become short-lived A* discs and force a real-time
+        # replan; after the TTL they expire so the robot does not avoid an
+        # empty spot forever.
+        self.declare_parameter("dynamic_obstacles", True)
+        self.declare_parameter("dynamic_obstacle_ttl_s", 25.0)
+        self.declare_parameter("dynamic_object_radius_m", 0.12)
+        self.declare_parameter("dynamic_safety_margin_m", 0.05)
         # ``odom`` is the trusted pose in this simulation: the map origin is
         # the spawn pose and wheel odometry is exact while there is no contact.
         # ``localized`` switches to AMCL/TF when a real map correction is
@@ -152,6 +161,19 @@ class TaskManager(Node):
         self._route_attempts = max(1, int(self.get_parameter("route_attempts").value))
         self._route_speed = float(self.get_parameter("route_linear_speed_mps").value)
         self._route_timeout = float(self.get_parameter("route_timeout_s").value)
+        self._dynamic_obstacles = bool(self.get_parameter("dynamic_obstacles").value)
+        self._dynamic_object_radius = float(
+            self.get_parameter("dynamic_object_radius_m").value
+        )
+        self._dynamic_safety_margin = float(
+            self.get_parameter("dynamic_safety_margin_m").value
+        )
+        self._obstacle_memory = ObstacleMemory(
+            ttl_s=float(self.get_parameter("dynamic_obstacle_ttl_s").value),
+            default_radius_m=(
+                self._dynamic_object_radius + 0.113 + self._dynamic_safety_margin
+            ),
+        )
         self._pose_source = str(self.get_parameter("pose_source").value)
         self._max_pose_divergence = float(self.get_parameter("max_pose_divergence_m").value)
         if bool(self.get_parameter("route_nav").value):
@@ -577,7 +599,9 @@ class TaskManager(Node):
         scan = self._last_scan
         clearance = None
         if scan is not None:
-            clearance = motion.front_min_range(scan.ranges, scan.angle_min, scan.angle_increment)
+            clearance = motion.front_min_range(
+                scan.ranges, scan.angle_min, scan.angle_increment
+            )
 
         def as_dict(value):
             if value is None:
@@ -600,6 +624,10 @@ class TaskManager(Node):
                 ),
                 "clearance_m": clearance,
                 "min_clearance_m": self._scan_min_range,
+                "dynamic_obstacles": [
+                    {"x": round(item.x, 2), "y": round(item.y, 2), "radius": round(item.radius, 2)}
+                    for item in self._obstacle_memory.snapshot()
+                ],
                 "map_seen": self._map_seen,
                 "localized": self._map_pose_available(),
                 "pose_source": self._pose_source,
@@ -639,6 +667,10 @@ class TaskManager(Node):
                 self._current_job = job
                 self._stop_event.clear()
                 self._paused = False
+            # A new order starts from a fresh obstacle picture: a chair that
+            # was in the way before may be gone, and the LiDAR will report it
+            # again if it is still there.
+            self._obstacle_memory.clear()
             self.get_logger().info(f"executing plan with {len(job.plan.steps)} step(s)")
             for index, step in enumerate(job.plan.steps):
                 if self._stop_event.is_set():
@@ -1016,6 +1048,10 @@ class TaskManager(Node):
                         f"{self._max_pose_divergence:.2f} m; navigation stopped"
                     ),
                 )
+            self._obstacle_memory.prune()
+            dynamic = (
+                self._obstacle_memory.circles() if self._dynamic_obstacles else ()
+            )
             plan = None
             used_clearance = self._route_clearance
             for clearance in range(self._route_clearance, 2, -1):
@@ -1028,6 +1064,7 @@ class TaskManager(Node):
                     soft_clearance_cells=self._route_soft_clearance,
                     soft_cost_weight=self._route_soft_weight,
                     min_clearance_m=self._route_min_clearance,
+                    dynamic_obstacles=dynamic,
                 )
                 if plan is not None:
                     used_clearance = clearance
@@ -1035,6 +1072,11 @@ class TaskManager(Node):
             if plan is None:
                 reasons.append(
                     f"no A* route from ({pose[0]:.2f}, {pose[1]:.2f})"
+                    + (
+                        f" around {len(dynamic)} dynamic obstacle(s)"
+                        if dynamic
+                        else ""
+                    )
                 )
                 break
             if plan.start_adjusted or plan.goal_adjusted:
@@ -1057,9 +1099,16 @@ class TaskManager(Node):
                 )
             self.get_logger().info(
                 f"route {name}: {len(plan.points)} points, {plan.length():.2f} m, "
-                f"min clearance {plan.min_clearance_m:.2f} m "
+                f"min clearance {plan.min_clearance_m:.2f} m, "
+                f"from ({pose[0]:.2f}, {pose[1]:.2f}) "
                 f"(attempt {attempt}/{self._route_attempts}, "
-                f"A* on {self._grid_name})"
+                f"A* on {self._grid_name}"
+                + (
+                    f", avoiding {len(dynamic)} dynamic obstacle(s)"
+                    if dynamic
+                    else ""
+                )
+                + ")"
             )
             follower = PathFollower(
                 _RouteRobot(self), FollowParams(linear_speed=self._route_speed)
@@ -1073,7 +1122,8 @@ class TaskManager(Node):
                 self._publish_zero(2)
                 reached = self._pose("map")
                 detail = (
-                    f"reached {name} ({reached[0]:.2f}, {reached[1]:.2f}) via A* route"
+                    f"from ({pose[0]:.2f}, {pose[1]:.2f}) to "
+                    f"({reached[0]:.2f}, {reached[1]:.2f}) via A* route"
                     if reached
                     else f"reached {name} via A* route"
                 )
@@ -1082,6 +1132,43 @@ class TaskManager(Node):
                 self._publish_zero(1)
                 return SkillResult(False, status, reason)
             reasons.append(reason)
+            # A LiDAR-only obstacle is not in the map: remember where it was
+            # so the next attempt plans around it instead of repeating the same
+            # collision course. The follower reports the range after backing
+            # up, so use the pose it recorded *before* the backup; the hit
+            # point is then checked against the static map, because a wall at
+            # a corner is already handled by A* and must not become a phantom
+            # dynamic disc that traps the robot.
+            blocked_distance = parse_blocked_distance(reason)
+            block = getattr(follower, "last_block", None)
+            if block is not None:
+                hit_pose, blocked_distance = block
+            else:
+                hit_pose = self._pose("map") or pose
+            known_wall = self._grid is not None and blocked_distance is not None and hit_is_known_wall(
+                self._grid, hit_pose, blocked_distance
+            )
+            if (
+                blocked_distance is not None
+                and self._dynamic_obstacles
+                and not known_wall
+            ):
+                hit = self._obstacle_memory.add_from_hit(
+                    hit_pose,
+                    blocked_distance,
+                    object_radius_m=self._dynamic_object_radius,
+                    safety_margin_m=self._dynamic_safety_margin,
+                )
+                self.get_logger().warning(
+                    f"dynamic obstacle at ({hit.x:.2f}, {hit.y:.2f}) "
+                    f"r={hit.radius:.2f} m from a {blocked_distance:.2f} m LiDAR "
+                    f"hit; replanning ({len(self._obstacle_memory)} remembered)"
+                )
+            elif blocked_distance is not None:
+                self.get_logger().info(
+                    f"LiDAR hit at {blocked_distance:.2f} m is static geometry "
+                    f"already in {self._grid_name}; no dynamic obstacle added"
+                )
             self.get_logger().warning(
                 f"A* route to {name} attempt {attempt} failed ({reason})"
             )

@@ -107,6 +107,9 @@ class PathFollower:
         self.robot = robot
         self.params = params or FollowParams()
         self.clock = clock
+        # Pose and front range at the last "obstacle ahead" block, recorded
+        # before the backup so the caller can place the hit in the map frame.
+        self.last_block: tuple[tuple[float, float, float], float] | None = None
 
     # ------------------------------------------------------------------ api
     def follow(
@@ -116,6 +119,7 @@ class PathFollower:
         goal_yaw: float | None = None,
     ) -> tuple[str, str]:
         """Drive ``path``; returns ("ok" | "stopped" | "paused" | "failed" | "blocked", reason)."""
+        self.last_block = None
         if not path:
             return "failed", "empty path"
         if len(path) == 1:
@@ -159,24 +163,42 @@ class PathFollower:
                 return "blocked", f"cross-track error {cross_track:.2f} m"
             carrot = self._point_at(segments, along + self.params.lookahead_m, path)
 
-            front = self._sector(0.0, self.params.front_half_width_deg)
-            if front is not None and front < self.params.safety_stop_m:
-                self.robot.publish(0.0, 0.0)
-                rear = self._sector(180.0, self.params.rear_half_width_deg)
-                if rear is not None and rear > self.params.safety_stop_m:
-                    self._back_up()
-                return "blocked", f"obstacle {front:.2f} m ahead"
-
             error = motion.angle_error(
                 motion.heading_to(pose[0], pose[1], carrot[0], carrot[1]), pose[2]
             )
             if abs(error) > self.params.max_heading_error_for_forward:
+                # A sharp corner can put a wall inside the front sector while
+                # the robot still has to turn away from it. Rotating first
+                # avoids declaring a false obstacle; the all-round guard keeps
+                # the turn itself safe.
                 closest = self._min_clearance()
                 if closest is not None and closest < self.params.rotate_guard_m:
                     self.robot.publish(0.0, 0.0)
                     return "blocked", f"no room to rotate ({closest:.2f} m)"
                 self.robot.publish(0.0, math.copysign(self.params.min_angular, error))
             else:
+                front = self._sector(0.0, self.params.front_half_width_deg)
+                if front is not None and front < self.params.safety_stop_m:
+                    # The wall may be the corner the path is turning around.
+                    # If the carrot is clearly off-axis, rotate toward it
+                    # instead of declaring a false obstacle; the all-round
+                    # guard still protects the turn.
+                    if abs(error) > 0.20:
+                        closest = self._min_clearance()
+                        if closest is not None and closest < self.params.rotate_guard_m:
+                            self.robot.publish(0.0, 0.0)
+                            return "blocked", f"no room to turn ({closest:.2f} m)"
+                        self.robot.publish(
+                            0.0, math.copysign(self.params.min_angular, error)
+                        )
+                        self.robot.pause(self.params.period_s)
+                        continue
+                    self.robot.publish(0.0, 0.0)
+                    self.last_block = (pose, front)
+                    rear = self._sector(180.0, self.params.rear_half_width_deg)
+                    if rear is not None and rear > self.params.safety_stop_m:
+                        self._back_up()
+                    return "blocked", f"obstacle {front:.2f} m ahead"
                 scale = self._speed_scale(front)
                 speed = self.params.linear_speed * scale * max(0.35, math.cos(error))
                 if speed > 0.0:
