@@ -125,6 +125,12 @@ scripts/arv_all.sh
 # opcional: scripts/arv_all.sh <house> <timeout_s>
 ```
 
+Interfaz gráfica primero (mapa en vivo, Gazebo y consola):
+
+```bash
+scripts/arv_app.sh
+```
+
 Demo completa (casa 1 ya mapeada):
 
 ```bash
