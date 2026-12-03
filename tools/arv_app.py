@@ -29,6 +29,8 @@ sys.path.insert(0, str(ROOT / "src" / "arv_core"))
 sys.path.insert(0, str(ROOT / "src" / "arv_explore"))
 
 DEFAULT_HOUSE = "msd-040a1411-piso-compacto"
+MAP_READY_COVERAGE = 0.80
+MAP_READY_MIN_ROOM = 0.25
 
 
 class RosBridge:
@@ -222,22 +224,48 @@ class App:
         explored = ROOT / "maps" / f"{house}_explored.yaml"
         canonical = ROOT / "maps" / f"{house}.yaml"
         path = explored if explored.exists() else canonical
+        coverage = self._coverage(house)
+        ready = bool(
+            coverage
+            and coverage.get("known_fraction", 0.0) >= MAP_READY_COVERAGE
+            and coverage.get("min_room_coverage", 0.0) >= MAP_READY_MIN_ROOM
+        )
         if path.exists():
             self._draw_file_map(path)
-            if explored.exists():
-                self.explore_btn.configure(state="disabled")
-                self.status.set(f"Mapa explorado cargado: {path.name} — elegí Navegar")
-            else:
-                self.explore_btn.configure(state="normal")
+            if ready:
+                self.explore_btn.configure(state="disabled", text="Mapa completo")
                 self.status.set(
-                    f"Mapa de referencia cargado: {path.name} — podés Explorar o Navegar"
+                    f"Mapa completo ({coverage['known_fraction'] * 100:.0f}%) — elegí Navegar"
+                )
+            else:
+                pct = (
+                    f"{coverage['known_fraction'] * 100:.0f}%"
+                    if coverage
+                    else "sin reporte"
+                )
+                self.explore_btn.configure(
+                    state="normal", text="1. Continuar mapeo"
+                )
+                self.status.set(
+                    f"Mapa parcial ({pct}) — seguí mapeando antes de navegar"
                 )
         else:
-            self.explore_btn.configure(state="normal")
+            self.explore_btn.configure(state="normal", text="1. Explorar y mapear")
             self.status.set("Sin mapa: elegí Explorar")
         self.label_btn.configure(
             state="normal" if explored.exists() else "disabled"
         )
+
+    @staticmethod
+    def _coverage(house: str) -> dict | None:
+        report = ROOT / "docs" / "evidence" / f"exploration_{house}.json"
+        if not report.exists():
+            return None
+        try:
+            data = json.loads(report.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        return data.get("coverage")
 
     def _draw_file_map(self, path: Path) -> None:
         try:
