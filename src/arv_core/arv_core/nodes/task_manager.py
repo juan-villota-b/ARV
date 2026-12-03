@@ -124,11 +124,12 @@ class TaskManager(Node):
         self.declare_parameter("dynamic_obstacle_ttl_s", 25.0)
         self.declare_parameter("dynamic_object_radius_m", 0.12)
         self.declare_parameter("dynamic_safety_margin_m", 0.05)
-        # ``odom`` is the trusted pose in this simulation: the map origin is
-        # the spawn pose and wheel odometry is exact while there is no contact.
-        # ``localized`` switches to AMCL/TF when a real map correction is
-        # wanted; ``auto`` prefers AMCL/TF and falls back to odometry.
-        self.declare_parameter("pose_source", "odom")
+        # ``auto`` plans in the same map frame RViz and Nav2 display: AMCL/TF
+        # when it is available, odometry only before the first correction.
+        # ``odom`` was the old default and made the A* line drift away from the
+        # robot whenever AMCL corrected a wheel-slip error; ``localized``
+        # refuses to navigate without the correction.
+        self.declare_parameter("pose_source", "auto")
         self.declare_parameter("max_pose_divergence_m", 0.5)
 
         site_path = self.get_parameter("site_path").value
