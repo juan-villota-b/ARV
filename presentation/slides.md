@@ -1,6 +1,6 @@
 ---
 theme: default
-title: ARV — CORTEX entiende, ARV actúa
+title: ARV
 info: |
   ## Proyecto final de Robótica
   Navegación en español, 100 % local, sobre ROS 2 y Gazebo
@@ -22,7 +22,7 @@ comark: true
 
 <div class="etiqueta">Robótica · UNAL Manizales · 2026-2</div>
 
-<h1 class="portada-titulo">ARV<br><span class="azul">CORTEX entiende,<br>ARV actúa</span></h1>
+<h1 class="portada-titulo">ARV</h1>
 
 <div class="text-[0.98rem] leading-snug opacity-75 mt-1">
   Del español a una pose, de una pose a una ruta.
@@ -30,47 +30,22 @@ comark: true
 </div>
 
 <div class="mt-4">
-  <span class="chip">330 431 parámetros</span>
-  <span class="chip">322.7 KiB int8</span>
-  <span class="chip">3 casas reales</span>
+  <span class="chip">A · Autonomía</span>
+  <span class="chip">R · Ruta</span>
+  <span class="chip">V · Voz</span>
 </div>
 
 <div class="mt-7 text-sm opacity-80">
-  Juan David Villota · Ingeniería Electrónica
+  Jhon Hesneydert Londoño · Juan David Villota
+</div>
+<div class="text-[0.68rem] opacity-50 mt-0.5">
+  Ingeniería Electrónica
 </div>
 <div class="text-[0.62rem] opacity-50 mt-0.5">
   Proyecto final · Corke, <em>Robotics, Vision and Control</em><br>
   ROS 2 Lyrical · Gazebo Sim 10.5
 </div>
 
-</div>
-
----
-
-<div class="kicker">El nombre</div>
-
-<h1 class="portada-titulo" style="font-size:3.6rem !important; margin-bottom:0.2rem !important;">ARV</h1>
-
-<div class="text-[1.25rem] leading-snug mt-1">
-CORTEX entiende, <span class="azul">ARV actúa</span>.
-</div>
-
-<div class="grid grid-cols-3 gap-3 mt-5 text-center">
-<div class="carta py-7">
-<div class="cifra text-3xl destacado">A</div>
-<div class="carta-titulo">Autonomía</div>
-Explora, mapea y decide sin mapa previo.
-</div>
-<div class="carta py-7">
-<div class="cifra text-3xl azul">R</div>
-<div class="carta-titulo">Ruta</div>
-A* y Nav2 hasta la meta, por el centro.
-</div>
-<div class="carta py-7">
-<div class="cifra text-3xl verde">V</div>
-<div class="carta-titulo">Voz</div>
-Whisper + CORTEX en español, local.
-</div>
 </div>
 
 ---
@@ -750,7 +725,7 @@ Memoria de la casa, rutinas, “andá a la cocina y avisame si hay algo raro”;
 <div class="mt-4 p-3" style="border-left: 3px solid #b4532a; background: rgba(180,83,42,0.05)">
 <div class="carta-titulo">La idea para llevarse</div>
 <div class="text-[0.8rem] leading-snug">
-La inteligencia no está en la nube: está en un modelo de <strong>322.7 KiB</strong>, un mapa de <strong>0.05 m</strong> y una ruta que pasa por el centro de la puerta. <strong>CORTEX entiende, ARV actúa.</strong>
+La inteligencia no está en la nube: está en un modelo de <strong>322.7 KiB</strong>, un mapa de <strong>0.05 m</strong> y una ruta que pasa por el centro de la puerta.
 </div>
 </div>
 
@@ -761,6 +736,6 @@ La inteligencia no está en la nube: está en un modelo de <strong>322.7 KiB</st
 </div>
 <div class="text-right">
 Robótica · UNAL Manizales · 2026-2<br>
-Juan David Villota
+Jhon Hesneydert Londoño · Juan David Villota
 </div>
 </div>

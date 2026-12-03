@@ -367,6 +367,7 @@ scripts/arv_nav_verify.sh
 
 ## Créditos y licencias
 
+- **Autores:** Jhon Hesneydert Londoño · Juan David Villota.
 - **Planos:** [Modified Swiss Dwellings (enriched)](https://huggingface.co/datasets/philippds/modified-swiss-dwellings-enriched), CC BY 4.0.
 - **Libro:** Peter Corke, *Robotics, Vision and Control*, 3rd ed., Springer 2023.
 - **Stack:** ROS 2 Lyrical, Gazebo Sim 10.5, Nav2, AMCL, `slam_toolbox`, TurtleBot3.
