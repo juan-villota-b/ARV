@@ -673,13 +673,17 @@ class FrontierExplorer:
             # declared complete after a few metres (the classic pizza map).
             # Use real frontier cells on the unknown boundary instead, nearest
             # first, and keep the first reachable one.
-            cells = sorted(
-                frontier.cells,
-                key=lambda cell: (
-                    (grid.cell_to_world(*cell)[0] - pose[0]) ** 2
-                    + (grid.cell_to_world(*cell)[1] - pose[1]) ** 2
-                ),
-            )
+            # Prefer the frontier cell with the most clearance: that is the
+            # centre of the door/opening, not a corner where the robot gets
+            # stuck against the frame. Distance only breaks ties.
+            clearance_field = grid.clearance_cells()
+
+            def rank(cell: tuple[int, int]) -> tuple[float, float]:
+                world = grid.cell_to_world(*cell)
+                distance2 = (world[0] - pose[0]) ** 2 + (world[1] - pose[1]) ** 2
+                return (-clearance_field[grid.index(*cell)], distance2)
+
+            cells = sorted(frontier.cells, key=rank)
             path = None
             used_margin = margins[0]
             for cell in cells:

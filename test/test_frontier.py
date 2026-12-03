@@ -281,6 +281,45 @@ class ExplorationLawTests(unittest.TestCase):
         self.assertGreaterEqual(len(reached_rooms), 3)
 
 
+class DoorGoalTests(unittest.TestCase):
+    def test_frontier_goal_is_the_centre_of_the_door(self) -> None:
+        """The route must aim at the door opening centre, not at a corner.
+
+        Regression for the exploration that stopped against the door frame:
+        the nearest frontier cell was a corner and the robot never entered the
+        room, because the red line was not drawn through the middle.
+        """
+        width, height = 60, 40
+        data = [FREE] * (width * height)
+        for j in range(height):
+            data[j * width + 30] = OCCUPIED
+        for j in range(15, 26):
+            data[j * width + 30] = UNKNOWN
+        for j in range(height):
+            for i in range(31, width):
+                data[j * width + i] = UNKNOWN
+        for i in range(width):
+            data[0 * width + i] = OCCUPIED
+            data[(height - 1) * width + i] = OCCUPIED
+        for j in range(height):
+            data[j * width + 0] = OCCUPIED
+        grid = Grid(width, height, RESOLUTION, 0.0, 0.0, data)
+        pose = (*grid.cell_to_world(10, 20), 0.0)
+        explorer = FrontierExplorer(
+            ExplorerParams(
+                min_frontier_cells=3,
+                clearance_cells=5,
+                fallback_clearance_cells=2,
+            )
+        )
+        candidates = explorer._candidates(grid, pose, now=0.0)
+        self.assertTrue(candidates)
+        goal = candidates[0].goal
+        centre_x, centre_y = grid.cell_to_world(29, 20)
+        self.assertLess(abs(goal[1] - centre_y), 0.12)
+        self.assertGreater(goal[0], 1.2)
+
+
 class FrontierBiasTests(unittest.TestCase):
     def test_front_right_wins_a_tie(self):
         grid = Grid(12, 12, 1.0, 0.0, 0.0, [FREE] * 144)
