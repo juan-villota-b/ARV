@@ -203,6 +203,7 @@ latencia, costo y privacidad.
 python3 -m venv ~/venvs/whisper
 . ~/venvs/whisper/bin/activate
 pip install faster-whisper sounddevice
+# alternativa oficial: pip install -U openai-whisper
 
 # modelos: tiny 39M · base 74M · small 244M · medium 769M
 # en el robot: faster-whisper, compute_type="int8"
