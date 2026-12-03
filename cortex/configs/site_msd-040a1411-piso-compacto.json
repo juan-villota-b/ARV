@@ -22,6 +22,9 @@
         "bedroom",
         "habitación 1",
         "cuarto 1",
+        "habitación uno",
+        "cuarto uno",
+        "dormitorio uno",
         "dormitorio 1"
       ]
     },
@@ -44,6 +47,9 @@
         "corredor",
         "hall",
         "corridor",
+        "corredor 1",
+        "pasillo uno",
+        "corredor uno",
         "pasillo 1"
       ]
     },
@@ -60,6 +66,9 @@
         "dormitorio_2",
         "habitación 2",
         "cuarto 2",
+        "habitación dos",
+        "cuarto dos",
+        "dormitorio dos",
         "dormitorio 2"
       ]
     },
@@ -72,6 +81,9 @@
         "bathroom",
         "wc",
         "servicio",
+        "aseo 1",
+        "baño uno",
+        "aseo uno",
         "bano 1"
       ]
     }

@@ -209,7 +209,11 @@
         "bedroom",
         "habitación 1",
         "habitacion 1",
-        "cuarto 1"
+        "cuarto 1",
+        "habitación uno",
+        "habitacion uno",
+        "cuarto uno",
+        "dormitorio uno"
       ],
       "center": [
         2.26,
@@ -263,7 +267,10 @@
         "pasillo",
         "corredor",
         "hall",
-        "corridor"
+        "corridor",
+        "corredor 1",
+        "pasillo uno",
+        "corredor uno"
       ],
       "center": [
         4.21,
@@ -316,7 +323,11 @@
         "bedroom",
         "habitación 2",
         "habitacion 2",
-        "cuarto 2"
+        "cuarto 2",
+        "habitación dos",
+        "habitacion dos",
+        "cuarto dos",
+        "dormitorio dos"
       ],
       "center": [
         6.31,
@@ -345,7 +356,12 @@
         "aseo",
         "bathroom",
         "wc",
-        "servicio"
+        "servicio",
+        "baño 1",
+        "aseo 1",
+        "baño uno",
+        "bano uno",
+        "aseo uno"
       ],
       "center": [
         1.18,

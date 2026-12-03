@@ -22,6 +22,9 @@
         "bedroom",
         "habitación 1",
         "cuarto 1",
+        "habitación uno",
+        "cuarto uno",
+        "dormitorio uno",
         "dormitorio 1"
       ]
     },
@@ -33,6 +36,9 @@
         "corredor",
         "hall",
         "corridor",
+        "corredor 1",
+        "pasillo uno",
+        "corredor uno",
         "pasillo 1"
       ]
     },
@@ -42,6 +48,9 @@
         "dormitorio_2",
         "habitación 2",
         "cuarto 2",
+        "habitación dos",
+        "cuarto dos",
+        "dormitorio dos",
         "dormitorio 2"
       ]
     },
@@ -54,6 +63,9 @@
         "bathroom",
         "wc",
         "servicio",
+        "aseo 1",
+        "baño uno",
+        "aseo uno",
         "bano 1"
       ]
     },
@@ -63,6 +75,9 @@
         "dormitorio_3",
         "habitación 3",
         "cuarto 3",
+        "habitación tres",
+        "cuarto tres",
+        "dormitorio tres",
         "dormitorio 3"
       ]
     },
@@ -72,6 +87,9 @@
         "dormitorio_4",
         "habitación 4",
         "cuarto 4",
+        "habitación cuatro",
+        "cuarto cuatro",
+        "dormitorio cuatro",
         "dormitorio 4"
       ]
     },
@@ -88,6 +106,9 @@
         "dormitorio_5",
         "habitación 5",
         "cuarto 5",
+        "habitación cinco",
+        "cuarto cinco",
+        "dormitorio cinco",
         "dormitorio 5"
       ]
     }

@@ -21,19 +21,44 @@ def slugify(text: str) -> str:
     return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", stripped.casefold())).strip("_")
 
 
+NUMBER_WORDS = {
+    "1": "uno",
+    "2": "dos",
+    "3": "tres",
+    "4": "cuatro",
+    "5": "cinco",
+    "6": "seis",
+    "7": "siete",
+    "8": "ocho",
+    "9": "nueve",
+    "10": "diez",
+}
+
+
 def extra_aliases(name: str) -> list[str]:
     aliases = [name, name.replace("_", " "), name.replace("_", "-")]
+    suffix = name.split("_")[-1]
+    word = NUMBER_WORDS.get(suffix) if suffix.isdigit() else None
     if name.startswith("bano"):
         aliases += ["baño", "bano", "aseo", "bathroom", "wc", "servicio"]
+        if word:
+            aliases += [f"baño {suffix}", f"bano {suffix}", f"aseo {suffix}",
+                        f"baño {word}", f"bano {word}", f"aseo {word}"]
     if name.startswith("sala"):
         aliases += ["sala", "sala de estar", "living", "comedor", "sala comedor"]
     if name.startswith("dormitorio"):
         aliases += ["dormitorio", "habitación", "habitacion", "cuarto", "bedroom"]
-        suffix = name.split("_")[-1]
         if suffix.isdigit():
-            aliases += [f"habitación {suffix}", f"habitacion {suffix}", f"cuarto {suffix}"]
+            aliases += [f"habitación {suffix}", f"habitacion {suffix}", f"cuarto {suffix}",
+                        f"dormitorio {suffix}"]
+            if word:
+                aliases += [f"habitación {word}", f"habitacion {word}",
+                            f"cuarto {word}", f"dormitorio {word}"]
     if name.startswith("pasillo"):
         aliases += ["pasillo", "corredor", "hall", "corridor"]
+        if word:
+            aliases += [f"pasillo {suffix}", f"corredor {suffix}",
+                        f"pasillo {word}", f"corredor {word}"]
     if name == "cocina":
         aliases += ["cocina", "kitchen"]
     if name == "comedor":

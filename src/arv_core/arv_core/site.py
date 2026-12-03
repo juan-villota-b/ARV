@@ -17,6 +17,10 @@ from typing import Any
 import yaml
 
 _NUMBERED_PLACE = re.compile(r"\b([a-z]+)\s+(\d{1,2})\b")
+_NUMBER_WORD_DIGITS = {
+    "uno": "1", "dos": "2", "tres": "3", "cuatro": "4", "cinco": "5",
+    "seis": "6", "siete": "7", "ocho": "8", "nueve": "9", "diez": "10",
+}
 
 
 def normalize_name(text: str) -> str:
@@ -143,7 +147,11 @@ class Site:
         site already uses as numbered instances participate, so "girá 90
         grados" and "avanzá 2 metros" are not affected.
         """
-        normalized = normalize_name(text)
+        normalized = re.sub(
+            r"\b(uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b",
+            lambda match: _NUMBER_WORD_DIGITS[match.group(1)],
+            normalize_name(text),
+        )
         stems: set[str] = set()
         instances: set[str] = set()
         for waypoint in self.waypoints.values():

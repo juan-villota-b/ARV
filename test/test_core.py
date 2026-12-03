@@ -102,6 +102,8 @@ class SiteTests(unittest.TestCase):
 
     def test_normalize(self):
         self.assertEqual(normalize_name("  Baño   Nº2 "), "bano no2")
+        casa = Site.load(ROOT / "sites" / "site_msd-040a1411-piso-compacto.yaml")
+        self.assertEqual(casa.resolve("habitación dos").name, "dormitorio_2")
 
     def test_resolve_name_and_alias(self):
         self.assertEqual(self.site.resolve("sala").name, "sala")
@@ -121,6 +123,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(casa.missing_numbered_instance("ve al baño 2"), "bano 2")
         self.assertIsNone(casa.missing_numbered_instance("ve al baño 1"))
         self.assertIsNone(casa.missing_numbered_instance("ve a la habitación 2"))
+        self.assertIsNone(casa.missing_numbered_instance("ve a la habitación dos"))
+        self.assertEqual(
+            casa.missing_numbered_instance("ve a la habitación tres"),
+            "habitacion 3",
+        )
         self.assertIsNone(self.site.missing_numbered_instance("girá 90 grados"))
         self.assertIsNone(self.site.missing_numbered_instance("avanzá 2 metros"))
 

@@ -45,6 +45,9 @@ waypoints:
     - bedroom
     - habitación 1
     - cuarto 1
+    - habitación uno
+    - cuarto uno
+    - dormitorio uno
   pasillo_1:
     pose:
     - 0.015
@@ -59,6 +62,9 @@ waypoints:
     - corredor
     - hall
     - corridor
+    - corredor 1
+    - pasillo uno
+    - corredor uno
   dormitorio_2:
     pose:
     - -1.53
@@ -71,6 +77,9 @@ waypoints:
     - dormitorio_2
     - habitación 2
     - cuarto 2
+    - habitación dos
+    - cuarto dos
+    - dormitorio dos
   bano_1:
     pose:
     - 0.465
@@ -86,6 +95,9 @@ waypoints:
     - bathroom
     - wc
     - servicio
+    - aseo 1
+    - baño uno
+    - aseo uno
   dormitorio_3:
     pose:
     - -5.615
@@ -98,6 +110,9 @@ waypoints:
     - dormitorio_3
     - habitación 3
     - cuarto 3
+    - habitación tres
+    - cuarto tres
+    - dormitorio tres
   dormitorio_4:
     pose:
     - 2.81
@@ -110,6 +125,9 @@ waypoints:
     - dormitorio_4
     - habitación 4
     - cuarto 4
+    - habitación cuatro
+    - cuarto cuatro
+    - dormitorio cuatro
   cocina:
     pose:
     - 2.315
@@ -133,3 +151,6 @@ waypoints:
     - dormitorio_5
     - habitación 5
     - cuarto 5
+    - habitación cinco
+    - cuarto cinco
+    - dormitorio cinco
