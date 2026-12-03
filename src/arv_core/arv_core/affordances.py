@@ -41,6 +41,7 @@ DEFAULT_AFFORDANCES: dict[str, dict[str, Any]] = {
 }
 
 TURN_UNTIL_PLACE_NEEDS_MAP = {"map_loaded", "localized"}
+MOVE_UNTIL_PLACE_NEEDS_MAP = {"map_loaded", "localized"}
 
 
 class AffordanceError(ValueError):
@@ -78,6 +79,8 @@ class Affordances:
         preconditions = set(rule.get("preconditions", []))
         if skill == "TURN_UNTIL" and params.get("mode") == "place":
             preconditions |= TURN_UNTIL_PLACE_NEEDS_MAP
+        if skill == "MOVE_UNTIL" and params.get("mode") == "place":
+            preconditions |= MOVE_UNTIL_PLACE_NEEDS_MAP
         for precondition in sorted(preconditions):
             if not context.get(precondition, False):
                 reasons.append(f"precondition not met: {precondition}")
@@ -98,8 +101,9 @@ class Affordances:
         if skill in ("MOVE_DISTANCE", "MOVE_UNTIL") and clearance is not None:
             required = guards.get("clearance_m")
             if required is not None and float(clearance) < float(required):
+                direction = "behind" if params.get("direction") == "backward" else "ahead"
                 reasons.append(
-                    f"obstacle ahead: clearance {float(clearance):.2f} m < {required} m"
+                    f"obstacle {direction}: clearance {float(clearance):.2f} m < {required} m"
                 )
         if skill == "RETREAT":
             rear = context.get("rear_clearance_m")

@@ -1,4 +1,83 @@
+test_clearance_guard (test_core.AffordanceTests.test_clearance_guard) ... ok
+test_localization_required (test_core.AffordanceTests.test_localization_required) ... ok
+test_move_until_place_requires_localization (test_core.AffordanceTests.test_move_until_place_requires_localization) ... ok
+test_range (test_core.AffordanceTests.test_range) ... ok
+test_accepted_without_commands_is_invalid (test_core.ContractTests.test_accepted_without_commands_is_invalid) ... ok
+test_more_than_five_commands (test_core.ContractTests.test_more_than_five_commands) ... ok
+test_patrol_requires_places (test_core.ContractTests.test_patrol_requires_places) ... ok
+test_range (test_core.ContractTests.test_range) ... ok
+test_rejected_with_commands (test_core.ContractTests.test_rejected_with_commands) ... ok
+test_review_without_commands_is_a_valid_abstention (test_core.ContractTests.test_review_without_commands_is_a_valid_abstention) ... ok
+test_unknown_skill (test_core.ContractTests.test_unknown_skill) ... ok
+test_valid_goto (test_core.ContractTests.test_valid_goto) ... ok
+test_move_until_phrase (test_core.FastPathLanguageTests.test_move_until_phrase) ... ok
+test_parse_repetitions (test_core.FastPathLanguageTests.test_parse_repetitions) ... ok
+test_parse_spin (test_core.FastPathLanguageTests.test_parse_spin) ... ok
+test_spin_plans (test_core.FastPathLanguageTests.test_spin_plans) ... ok
+test_not_stop (test_core.LanguageTests.test_not_stop) ... ok
+test_parameter_is_not_stop (test_core.LanguageTests.test_parameter_is_not_stop) ... ok
+test_stop_phrases (test_core.LanguageTests.test_stop_phrases) ... ok
+test_approach_goal (test_core.MotionTests.test_approach_goal) ... ok
+test_front_min_range (test_core.MotionTests.test_front_min_range) ... ok
+test_heading (test_core.MotionTests.test_heading) ... ok
+test_speed_factor (test_core.MotionTests.test_speed_factor) ... ok
+test_wrap (test_core.MotionTests.test_wrap) ... ok
+test_approach_offset (test_core.PlannerTests.test_approach_offset) ... ok
+test_goto_resolves_pose (test_core.PlannerTests.test_goto_resolves_pose) ... ok
+test_move_distance_invert (test_core.PlannerTests.test_move_distance_invert) ... ok
+test_move_until_place_resolves_target_pose (test_core.PlannerTests.test_move_until_place_resolves_target_pose) ... ok
+test_patrol_expands_places (test_core.PlannerTests.test_patrol_expands_places) ... ok
+test_rejected_status_is_not_executable (test_core.PlannerTests.test_rejected_status_is_not_executable) ... ok
+test_review_without_commands_is_a_clarification (test_core.PlannerTests.test_review_without_commands_is_a_clarification) ... ok
+test_rotate_invert (test_core.PlannerTests.test_rotate_invert) ... ok
+test_sequence_order (test_core.PlannerTests.test_sequence_order) ... ok
+test_stop_always_plans (test_core.PlannerTests.test_stop_always_plans) ... ok
+test_unknown_place_lists_known (test_core.PlannerTests.test_unknown_place_lists_known) ... ok
+test_display_names_are_human (test_core.RoomLabelTests.test_display_names_are_human) ... ok
+test_old_plan_display_name_is_normalised (test_core.RoomLabelTests.test_old_plan_display_name_is_normalised) ... ok
+test_duplicate_alias_rejected (test_core.SiteTests.test_duplicate_alias_rejected) ... ok
+test_home (test_core.SiteTests.test_home) ... ok
+test_normalize (test_core.SiteTests.test_normalize) ... ok
+test_resolve_name_and_alias (test_core.SiteTests.test_resolve_name_and_alias) ... ok
+test_unknown_numbered_place_is_not_guessed (test_core.SiteTests.test_unknown_numbered_place_is_not_guessed) ... ok
+test_unknown_place (test_core.SiteTests.test_unknown_place) ... ok
+test_allows_navigation (test_core.UnsupportedActionTests.test_allows_navigation) ... ok
+test_rejects_manipulation (test_core.UnsupportedActionTests.test_rejects_manipulation) ... ok
+test_path_reaches_room (test_grid.GridPlannerTests.test_path_reaches_room) ... ok
+test_resample_spacing (test_grid.GridPlannerTests.test_resample_spacing) ... ok
+test_roundtrip (test_grid.GridPlannerTests.test_roundtrip) ... ok
+test_start_is_free (test_grid.GridPlannerTests.test_start_is_free) ... ok
+test_wall_is_not_clear (test_grid.GridPlannerTests.test_wall_is_not_clear) ... ok
+test_mapping_costmap_keeps_a_live_obstacle_layer (test_nav2_params.Nav2CostmapTests.test_mapping_costmap_keeps_a_live_obstacle_layer) ... ok
+test_navigation_costmap_plans_on_the_static_map (test_nav2_params.Nav2CostmapTests.test_navigation_costmap_plans_on_the_static_map) ... ok
+test_already_at_target_does_not_spin (test_route.PathFollowerTests.test_already_at_target_does_not_spin) ... ok
+test_empty_path_fails (test_route.PathFollowerTests.test_empty_path_fails) ... ok
+test_goal_yaw_is_reached (test_route.PathFollowerTests.test_goal_yaw_is_reached) ... ok
+test_obstacle_ahead_backs_up_when_rear_is_clear (test_route.PathFollowerTests.test_obstacle_ahead_backs_up_when_rear_is_clear) ... ok
+test_obstacle_ahead_blocks_without_contact (test_route.PathFollowerTests.test_obstacle_ahead_blocks_without_contact) ... ok
+test_only_zero_commands_after_stop (test_route.PathFollowerTests.test_only_zero_commands_after_stop) ... ok
+test_pure_pursuit_keeps_forward_motion_through_waypoints (test_route.PathFollowerTests.test_pure_pursuit_keeps_forward_motion_through_waypoints) ... ok
+test_reaches_a_straight_goal (test_route.PathFollowerTests.test_reaches_a_straight_goal) ... ok
+test_route_deadline_stops (test_route.PathFollowerTests.test_route_deadline_stops) ... ok
+test_speed_slows_down_near_an_obstacle (test_route.PathFollowerTests.test_speed_slows_down_near_an_obstacle) ... ok
+test_stop_wins_over_the_route (test_route.PathFollowerTests.test_stop_wins_over_the_route) ... ok
+test_tight_goal_does_not_collide (test_route.PathFollowerTests.test_tight_goal_does_not_collide) ... ok
+test_turns_before_advancing (test_route.PathFollowerTests.test_turns_before_advancing) ... ok
+test_distance_field_is_cached (test_route.RouteClearanceTests.test_distance_field_is_cached) ... ok
+test_every_waypoint_pair_has_a_safe_route (test_route.RouteClearanceTests.test_every_waypoint_pair_has_a_safe_route) ... ok
+test_polyline_clearance_matches_the_measurement (test_route.RouteClearanceTests.test_polyline_clearance_matches_the_measurement) ... ok
+test_astar_matches_dijkstra (test_route.RouteOptimalityTests.test_astar_matches_dijkstra) ... ok
+test_goal_on_unknown_snaps_within_radius (test_route.RouteOptimalityTests.test_goal_on_unknown_snaps_within_radius) ... ok
+test_no_corner_cutting (test_route.RouteOptimalityTests.test_no_corner_cutting) ... ok
+test_unknown_blocks_the_route (test_route.RouteOptimalityTests.test_unknown_blocks_the_route) ... ok
+test_goal_on_a_wall_snaps_to_a_free_cell (test_route.RoutePlannerTests.test_goal_on_a_wall_snaps_to_a_free_cell) ... ok
+test_no_route_between_sealed_rooms (test_route.RoutePlannerTests.test_no_route_between_sealed_rooms) ... ok
+test_route_crosses_the_house (test_route.RoutePlannerTests.test_route_crosses_the_house) ... ok
+test_route_from_the_sealed_room (test_route.RoutePlannerTests.test_route_from_the_sealed_room)
+The pose that NavFn could not plan from must have an A* route. ... ok
+test_route_is_shorter_than_a_detour (test_route.RoutePlannerTests.test_route_is_shorter_than_a_detour) ... ok
+
 ----------------------------------------------------------------------
-Ran 62 tests in 2.059s
+Ran 77 tests in 1.051s
 
 OK

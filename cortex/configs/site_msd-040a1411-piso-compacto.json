@@ -1,0 +1,79 @@
+{
+  "description": "Generado por tools/site_to_cortex.py desde sites/site_msd-040a1411-piso-compacto.yaml",
+  "places": [
+    {
+      "id": "home",
+      "aliases": [
+        "home",
+        "inicio",
+        "origen",
+        "base",
+        "casa",
+        "punto inicial"
+      ]
+    },
+    {
+      "id": "dormitorio_1",
+      "aliases": [
+        "dormitorio_1",
+        "dormitorio 1",
+        "dormitorio",
+        "habitación",
+        "cuarto",
+        "bedroom",
+        "habitación 1",
+        "cuarto 1"
+      ]
+    },
+    {
+      "id": "sala_comedor",
+      "aliases": [
+        "sala_comedor",
+        "sala comedor",
+        "sala",
+        "sala de estar",
+        "living",
+        "comedor"
+      ]
+    },
+    {
+      "id": "pasillo_1",
+      "aliases": [
+        "pasillo_1",
+        "pasillo 1",
+        "pasillo",
+        "corredor",
+        "hall",
+        "corridor"
+      ]
+    },
+    {
+      "id": "cocina",
+      "aliases": [
+        "cocina",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "dormitorio_2",
+      "aliases": [
+        "dormitorio_2",
+        "dormitorio 2",
+        "habitación 2",
+        "cuarto 2"
+      ]
+    },
+    {
+      "id": "bano_1",
+      "aliases": [
+        "bano_1",
+        "bano 1",
+        "baño",
+        "aseo",
+        "bathroom",
+        "wc",
+        "servicio"
+      ]
+    }
+  ]
+}

@@ -8,13 +8,17 @@ Two entry points:
 * :func:`astar` — world points from start to goal, no resampling.
 * :func:`plan_route` — the executor-friendly wrapper: snaps start and goal to
   clear cells, runs A* and resamples the path for a waypoint follower.
+
+The distance-to-obstacle field is cached on the map: ``is_clear`` is O(1) and
+A* can prefer cells away from walls without scanning a square around every
+neighbour.
 """
 
 from __future__ import annotations
 
 import heapq
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -28,6 +32,10 @@ class GridMap:
     origin_x: float
     origin_y: float
     data: bytes
+    _clearance: list[float] | None = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        self._clearance = None
 
     @classmethod
     def load(cls, yaml_path: str | Path) -> "GridMap":
@@ -71,17 +79,78 @@ class GridMap:
         row = self.height - 1 - j
         return self.data[row * self.width + i] >= 250
 
+    def clearance_cells(self) -> list[float]:
+        """Distance in cells from every cell to the nearest blocked cell.
+
+        The map border and every occupied cell are sources. Distances use an
+        8-connected chamfer metric (1, sqrt(2)), which approximates Euclidean
+        distance and is conservative enough for path clearance. Cached because
+        both ``is_clear`` and A* use it on every expansion.
+        """
+        cached = self._clearance
+        if cached is not None:
+            return cached
+
+        width, height = self.width, self.height
+        infinity = float("inf")
+        dist = [infinity] * (width * height)
+        heap: list[tuple[float, int, int]] = []
+
+        def seed(i: int, j: int) -> None:
+            index = j * width + i
+            if dist[index] == 0.0:
+                return
+            dist[index] = 0.0
+            heapq.heappush(heap, (0.0, i, j))
+
+        for j in range(height):
+            row = height - 1 - j
+            for i in range(width):
+                if self.data[row * width + i] < 250:
+                    seed(i, j)
+        # Outside the image is not traversable either: seed the map border so
+        # free cells next to the edge are not treated as open space.
+        for i in range(width):
+            seed(i, 0)
+            seed(i, height - 1)
+        for j in range(height):
+            seed(0, j)
+            seed(width - 1, j)
+
+        while heap:
+            distance, i, j = heapq.heappop(heap)
+            if distance > dist[j * width + i]:
+                continue
+            for di, dj, step in _NEIGHBOURS:
+                ni, nj = i + di, j + dj
+                if not (0 <= ni < width and 0 <= nj < height):
+                    continue
+                new_distance = distance + step
+                index = nj * width + ni
+                if new_distance < dist[index]:
+                    dist[index] = new_distance
+                    heapq.heappush(heap, (new_distance, ni, nj))
+
+        self._clearance = dist
+        return dist
+
+    def clearance_m(self, i: int, j: int) -> float:
+        """Approximate distance in metres from a cell to the nearest wall."""
+        if not (0 <= i < self.width and 0 <= j < self.height):
+            return 0.0
+        return self.clearance_cells()[j * self.width + i] * self.resolution
+
     def is_clear(self, i: int, j: int, margin: int = 3) -> bool:
-        for dj in range(-margin, margin + 1):
-            for di in range(-margin, margin + 1):
-                if not self.is_free(i + di, j + dj):
-                    return False
-        return True
+        if not (0 <= i < self.width and 0 <= j < self.height):
+            return False
+        if margin <= 0:
+            return self.is_free(i, j)
+        return self.clearance_cells()[j * self.width + i] >= margin
 
     def world_to_cell(self, x: float, y: float) -> tuple[int, int]:
         return (
-            int((x - self.origin_x) / self.resolution),
-            int((y - self.origin_y) / self.resolution),
+            math.floor((x - self.origin_x) / self.resolution),
+            math.floor((y - self.origin_y) / self.resolution),
         )
 
     def cell_to_world(self, i: int, j: int) -> tuple[float, float]:
@@ -119,11 +188,30 @@ def astar_cells(
     start_cell: tuple[int, int],
     goal_cell: tuple[int, int],
     margin: int = 0,
+    soft_clearance_cells: float = 0.0,
+    soft_cost_weight: float = 0.0,
 ) -> list[tuple[int, int]]:
-    """A* between two already-validated cells. Empty list when unreachable."""
+    """A* between two already-validated cells. Empty list when unreachable.
+
+    ``soft_clearance_cells`` and ``soft_cost_weight`` add a smooth penalty to
+    cells close to a wall, so the route prefers corridor centres instead of
+    hugging the minimum hard margin. The heuristic stays admissible because
+    every edge cost is at least its geometric step.
+    """
 
     def heuristic(cell: tuple[int, int]) -> float:
         return math.hypot(cell[0] - goal_cell[0], cell[1] - goal_cell[1])
+
+    clearance = grid.clearance_cells() if soft_clearance_cells > 0 else None
+
+    def step_penalty(i: int, j: int) -> float:
+        if clearance is None or soft_cost_weight <= 0:
+            return 0.0
+        distance = clearance[j * grid.width + i]
+        if distance >= soft_clearance_cells:
+            return 0.0
+        ratio = (soft_clearance_cells - distance) / soft_clearance_cells
+        return soft_cost_weight * ratio * ratio
 
     open_heap: list[tuple[float, tuple[int, int]]] = [(heuristic(start_cell), start_cell)]
     came_from: dict[tuple[int, int], tuple[int, int]] = {}
@@ -143,7 +231,7 @@ def astar_cells(
                     current[0], current[1] + dj, margin
                 ):
                     continue
-            new_cost = cost[current] + step
+            new_cost = cost[current] + step + step_penalty(ni, nj)
             neighbour = (ni, nj)
             if new_cost < cost.get(neighbour, math.inf):
                 cost[neighbour] = new_cost
@@ -164,13 +252,22 @@ def astar(
     start_xy: tuple[float, float],
     goal_xy: tuple[float, float],
     clearance_cells: int = 3,
+    soft_clearance_cells: float = 0.0,
+    soft_cost_weight: float = 0.0,
 ) -> list[tuple[float, float]]:
     margin = max(0, clearance_cells)
     start_cell = grid.nearest_free(*grid.world_to_cell(*start_xy), margin=margin)
     goal_cell = grid.nearest_free(*grid.world_to_cell(*goal_xy), margin=margin)
     if start_cell is None or goal_cell is None:
         return []
-    cells = astar_cells(grid, start_cell, goal_cell, margin)
+    cells = astar_cells(
+        grid,
+        start_cell,
+        goal_cell,
+        margin,
+        soft_clearance_cells=soft_clearance_cells,
+        soft_cost_weight=soft_cost_weight,
+    )
     return [grid.cell_to_world(i, j) for i, j in cells]
 
 
@@ -183,11 +280,47 @@ class RoutePlan:
     goal_adjusted: bool = False
     start: tuple[float, float] = (0.0, 0.0)
     start_adjusted: bool = False
+    clearance_cells: int = 0
+    min_clearance_m: float = 0.0
 
     def length(self) -> float:
         return sum(
             math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(self.points, self.points[1:])
         )
+
+
+def route_clearance_m(
+    grid: GridMap, points: list[tuple[float, float]], sample_m: float | None = None
+) -> float:
+    """Minimum wall clearance along every segment of a polyline, in metres.
+
+    Sampling only the waypoints is not enough: a straight shortcut between two
+    safe cells can pass closer to a corner than either endpoint. This samples
+    the segment every half cell (or ``sample_m``).
+    """
+    if not points:
+        return 0.0
+    clearance = grid.clearance_cells()
+    width = grid.width
+    if len(points) == 1:
+        i, j = grid.world_to_cell(points[0][0], points[0][1])
+        if not (0 <= i < grid.width and 0 <= j < grid.height):
+            return 0.0
+        return clearance[j * width + i] * grid.resolution
+    step = max(grid.resolution * 0.5, sample_m or 0.0)
+    best = math.inf
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        samples = max(1, int(math.ceil(length / step)))
+        for index in range(samples + 1):
+            ratio = index / samples
+            i, j = grid.world_to_cell(x1 + (x2 - x1) * ratio, y1 + (y2 - y1) * ratio)
+            if not (0 <= i < grid.width and 0 <= j < grid.height):
+                return 0.0
+            value = clearance[j * width + i] * grid.resolution
+            if value < best:
+                best = value
+    return best if best != math.inf else 0.0
 
 
 def plan_route(
@@ -197,12 +330,18 @@ def plan_route(
     clearance_cells: int = 3,
     spacing: float = 0.35,
     snap_radius_cells: int = 12,
+    soft_clearance_cells: float = 0.0,
+    soft_cost_weight: float = 0.0,
+    min_clearance_m: float = 0.0,
 ) -> RoutePlan | None:
     """Plan the minimum-cost route on the grid from any start to any goal.
 
     Both ends are snapped to the closest cell with the requested clearance, so
     a pose next to a wall or a waypoint on a prop still yields a usable route
-    instead of ``None``. Returns ``None`` only when no route exists.
+    instead of ``None``. ``soft_clearance_cells`` makes the route prefer the
+    centre of corridors; ``min_clearance_m`` densifies the polyline until its
+    continuous clearance reaches the requested safety margin. Returns ``None``
+    only when no route exists.
     """
     margin = max(0, clearance_cells)
     start_raw = grid.world_to_cell(*start_xy)
@@ -211,16 +350,34 @@ def plan_route(
     goal_cell = grid.nearest_free(*goal_raw, radius=snap_radius_cells, margin=margin)
     if start_cell is None or goal_cell is None:
         return None
-    cells = astar_cells(grid, start_cell, goal_cell, margin)
+    cells = astar_cells(
+        grid,
+        start_cell,
+        goal_cell,
+        margin,
+        soft_clearance_cells=soft_clearance_cells,
+        soft_cost_weight=soft_cost_weight,
+    )
     if not cells:
         return None
-    points = resample([grid.cell_to_world(i, j) for i, j in cells], spacing=spacing)
+    cell_points = [grid.cell_to_world(i, j) for i, j in cells]
+    used_spacing = max(grid.resolution, spacing)
+    points = resample(cell_points, spacing=used_spacing)
+    measured = route_clearance_m(grid, points)
+    # A tighter resample follows the safe cell path more closely. Stop when the
+    # requested margin is met or the path is already sampled at cell size.
+    while min_clearance_m > 0 and measured < min_clearance_m and used_spacing > grid.resolution:
+        used_spacing = max(grid.resolution, used_spacing / 2.0)
+        points = resample(cell_points, spacing=used_spacing)
+        measured = route_clearance_m(grid, points)
     return RoutePlan(
         points=points,
         goal=grid.cell_to_world(*goal_cell),
         goal_adjusted=goal_cell != goal_raw,
         start=grid.cell_to_world(*start_cell),
         start_adjusted=start_cell != start_raw,
+        clearance_cells=margin,
+        min_clearance_m=measured,
     )
 
 

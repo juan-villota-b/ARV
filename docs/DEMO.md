@@ -7,7 +7,7 @@ re-ejecutaron el **2026-12-02**. Los logs crudos están en [`docs/evidence/`](ev
 
 ```bash
 cd ARV
-scripts/arv_build.sh                       # colcon build + 62 tests
+scripts/arv_build.sh                       # colcon build + 77 tests
 scripts/arv_demo.sh start msd-040a1411-piso-compacto
 scripts/arv_console.sh                     # consola interactiva: prompt arv>
 #   /status   pose, lugar cercano y estado
@@ -67,6 +67,21 @@ RETURN_HOME -> ok: reached home (-0.08, 0.04) via A* route
 completa los dos tramos. El planificador de Nav2 también quedó sano: `ComputePathToPose`
 desde `(2.82, -0.77)` (la pose que fallaba con `tolerance 0.3`) devuelve plan. STOP a mitad
 de ruta: `GOTO -> stopped: stopped`, cero publicado en **0.23 ms**.
+
+### Trayectorias de patrulla (2026-12-02)
+
+`tools/trajectory_report.py` planifica una pasada por todas las habitaciones de
+cada casa con los mismos parámetros de A* del `task_manager` y guarda el
+recorrido en [`evidence/trajectories.json`](evidence/trajectories.json). Resumen:
+
+| Casa | Tramos | Longitud total | Holgura mínima |
+|---|---:|---:|---:|
+| `msd-040a1411-piso-compacto` | 7 | 40.75 m | 0.25 m |
+| `msd-0869a4d4-piso-balcones` | 7 | 49.67 m | 0.24 m |
+| `msd-3b8fe289-piso-5d` | 9 | 67.60 m | 0.24 m |
+
+Cada tramo registra `from`, `to`, número de puntos, longitud, holgura mínima y
+las poses de inicio y objetivo usadas por el planificador.
 
 ### STOP en tiempo real
 
@@ -156,7 +171,7 @@ La consola publica en `/arv/text` y espera el acuse del bridge antes de salir; s
 
 | Suite | Resultado | Log |
 |---|---|---|
-| ARV (`test/`) | **62 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
+| ARV (`test/`) | **77 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
 | End-to-end casa 1 | **PASS** (STOP 0.39 ms) | [`evidence/e2e_msd-040a1411-piso-compacto.log`](evidence/e2e_msd-040a1411-piso-compacto.log) |
 | CORTEX (`cortex/tests/`) | **179 tests, OK** (torch 2.15.0+cpu) | [`evidence/cortex_tests.log`](evidence/cortex_tests.log) |
 | Mapas | 3 mapas válidos, `ok=True` | [`evidence/map_validation.txt`](evidence/map_validation.txt) |

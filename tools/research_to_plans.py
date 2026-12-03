@@ -8,6 +8,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+from plan2world import assign_waypoint_poses
+
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH = ROOT / "research" / "floorplans.json"
 OUT = ROOT / "maps" / "plans"
@@ -39,8 +41,24 @@ def extra_aliases(name: str) -> list[str]:
     return aliases
 
 
+def display_name(name: str, bathroom_total: int) -> str:
+    """Human label for the map: habitación N, baño, sala, corredor, cocina."""
+    if name.startswith("dormitorio"):
+        suffix = name.split("_")[-1]
+        return f"habitación {suffix}" if suffix.isdigit() else "habitación"
+    if name.startswith("bano"):
+        suffix = name.split("_")[-1]
+        return f"baño {suffix}" if bathroom_total > 1 and suffix.isdigit() else "baño"
+    if name.startswith("sala"):
+        return "sala"
+    if name.startswith("pasillo"):
+        return "corredor"
+    return str(name).replace("_", " ")
+
+
 def convert(house: dict) -> dict:
     rooms = []
+    bathroom_total = sum(1 for room in house["rooms"] if slugify(room["name"]).startswith("bano"))
     for room in house["rooms"]:
         name = slugify(room["name"])
         aliases = []
@@ -50,7 +68,7 @@ def convert(house: dict) -> dict:
         rooms.append(
             {
                 "name": name,
-                "display_name": room["name"],
+                "display_name": display_name(name, bathroom_total),
                 "aliases": aliases,
                 "center": room["center"],
                 "size": room["size"],
@@ -58,7 +76,7 @@ def convert(house: dict) -> dict:
                 "tolerance_xy": 0.30,
             }
         )
-    return {
+    plan = {
         "slug": house["slug"],
         "title": house["title"],
         "source_url": house.get("source_url", ""),
@@ -73,6 +91,8 @@ def convert(house: dict) -> dict:
         "doors": house.get("doors", []),
         "rooms": rooms,
     }
+    assign_waypoint_poses(plan)
+    return plan
 
 
 def main() -> None:

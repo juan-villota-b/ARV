@@ -197,7 +197,7 @@
   "rooms": [
     {
       "name": "dormitorio_1",
-      "display_name": "dormitorio 1",
+      "display_name": "habitación 1",
       "aliases": [
         "dormitorio_1",
         "dormitorio 1",
@@ -220,15 +220,15 @@
         3.25
       ],
       "pose": [
-        2.26,
-        6.69,
-        0
+        2.255,
+        7.635,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "sala_comedor",
-      "display_name": "sala-comedor",
+      "display_name": "sala",
       "aliases": [
         "sala_comedor",
         "sala comedor",
@@ -247,15 +247,15 @@
         4.76
       ],
       "pose": [
-        6.9,
-        3.14,
-        0
+        6.935,
+        3.58,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "pasillo_1",
-      "display_name": "pasillo 1",
+      "display_name": "corredor",
       "aliases": [
         "pasillo_1",
         "pasillo 1",
@@ -275,8 +275,8 @@
       ],
       "pose": [
         4.21,
-        3.74,
-        0
+        3.725,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
@@ -296,15 +296,15 @@
         2.35
       ],
       "pose": [
-        1.67,
-        4.36,
-        0
+        1.665,
+        4.705,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "dormitorio_2",
-      "display_name": "dormitorio 2",
+      "display_name": "habitación 2",
       "aliases": [
         "dormitorio_2",
         "dormitorio 2",
@@ -327,15 +327,15 @@
         3.52
       ],
       "pose": [
-        6.31,
-        6.13,
-        0
+        7.09,
+        6.14,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "bano_1",
-      "display_name": "baño 1",
+      "display_name": "baño",
       "aliases": [
         "bano_1",
         "bano 1",
@@ -356,9 +356,9 @@
         2.52
       ],
       "pose": [
-        1.18,
-        0.99,
-        0
+        1.46,
+        1.0,
+        0.0
       ],
       "tolerance_xy": 0.3
     }

@@ -221,7 +221,7 @@
   "rooms": [
     {
       "name": "dormitorio_1",
-      "display_name": "dormitorio 1",
+      "display_name": "habitación 1",
       "aliases": [
         "dormitorio_1",
         "dormitorio 1",
@@ -244,15 +244,15 @@
         4.23
       ],
       "pose": [
-        5.26,
-        1.69,
-        0
+        4.37,
+        1.695,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "pasillo_1",
-      "display_name": "pasillo 1",
+      "display_name": "corredor",
       "aliases": [
         "pasillo_1",
         "pasillo 1",
@@ -271,15 +271,15 @@
         3.57
       ],
       "pose": [
-        6.53,
-        6.04,
-        0
+        6.545,
+        6.025,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "dormitorio_2",
-      "display_name": "dormitorio 2",
+      "display_name": "habitación 2",
       "aliases": [
         "dormitorio_2",
         "dormitorio 2",
@@ -302,15 +302,15 @@
         3.97
       ],
       "pose": [
-        5.01,
-        8.99,
-        0
+        4.15,
+        8.975,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "bano_1",
-      "display_name": "baño 1",
+      "display_name": "baño",
       "aliases": [
         "bano_1",
         "bano 1",
@@ -331,15 +331,15 @@
         2.29
       ],
       "pose": [
-        7.01,
-        9.65,
-        0
+        7.345,
+        9.625,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "dormitorio_3",
-      "display_name": "dormitorio 3",
+      "display_name": "habitación 3",
       "aliases": [
         "dormitorio_3",
         "dormitorio 3",
@@ -362,15 +362,15 @@
         5.05
       ],
       "pose": [
-        1.85,
-        2.46,
-        0
+        0.915,
+        2.455,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "dormitorio_4",
-      "display_name": "dormitorio 4",
+      "display_name": "habitación 4",
       "aliases": [
         "dormitorio_4",
         "dormitorio 4",
@@ -393,9 +393,9 @@
         4.95
       ],
       "pose": [
-        8.41,
-        3.24,
-        0
+        9.34,
+        3.235,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
@@ -415,15 +415,15 @@
         3.41
       ],
       "pose": [
-        8.86,
-        9.21,
-        0
+        8.845,
+        9.575,
+        0.0
       ],
       "tolerance_xy": 0.3
     },
     {
       "name": "dormitorio_5",
-      "display_name": "dormitorio 5",
+      "display_name": "habitación 5",
       "aliases": [
         "dormitorio_5",
         "dormitorio 5",
@@ -446,9 +446,9 @@
         4.98
       ],
       "pose": [
-        2.9,
-        7.23,
-        0
+        2.915,
+        8.11,
+        0.0
       ],
       "tolerance_xy": 0.3
     }

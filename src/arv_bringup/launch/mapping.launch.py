@@ -23,7 +23,13 @@ def _repo_root() -> Path:
     env = os.environ.get("ARV_ROOT")
     if env:
         return Path(env)
-    return Path(__file__).resolve().parents[4]
+    # Source tree, symlink-installed tree and copied install tree all resolve
+    # to the same checkout by looking for the repo landmarks.
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "sites").is_dir() and (parent / "src" / "arv_bringup").is_dir():
+            return parent
+    return here.parents[3]
 
 
 def launch_setup(context, *args, **kwargs):

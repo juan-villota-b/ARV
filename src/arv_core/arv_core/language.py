@@ -4,7 +4,9 @@ STOP must never wait for the language model. It is recognized on the raw text
 before CORTEX is called.
 
 Safety note: the bare Spanish word "para" is also a preposition ("ve para la
-sala"), so it is deliberately NOT a stop word. Only unambiguous imperatives are.
+sala"). It stops the robot only when it is the whole message; inside a longer
+phrase it is not a stop word. Accented "pará" and "parate"/"detente"/"alto"
+are unambiguous imperatives.
 """
 
 from __future__ import annotations

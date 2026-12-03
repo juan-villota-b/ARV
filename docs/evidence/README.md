@@ -8,8 +8,9 @@ Verification date for the two test logs: **2026-12-02**.
 
 | File | What it proves |
 |---|---|
-| `arv_tests.log` | 62 ARV unit tests, OK |
+| `arv_tests.log` | 77 ARV unit tests, OK |
 | `cortex_tests.log` | 179 CORTEX tests, OK (torch 2.15.0+cpu) |
+| `trajectories.json` | planned patrol trajectories for the three houses: legs, length and minimum continuous clearance |
 | `map_validation.txt` | the three ROS maps are valid; `gz_procs=0` after cleanup |
 | `map_quality.log` | wall-angle detector: aligned house 1 map, synthetic 30° map and house 3 SLAM attempt |
 | `e2e_msd-040a1411-piso-compacto.log` | full end-to-end run: PASS (STATUS, GOTO, MOVE_DISTANCE, STOP, rejection, cleanup) |

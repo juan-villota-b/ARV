@@ -15,7 +15,7 @@ from typing import Any
 from . import contract as contract_module
 from . import motion
 from .affordances import Affordances
-from .site import Site, SiteError, Waypoint
+from .site import Site, Waypoint
 
 
 @dataclass
@@ -78,16 +78,6 @@ def _angle_from(command: dict[str, Any], default_deg: float = 90.0) -> float:
         return float(value)
     magnitude = command.get("magnitude")
     return default_deg * motion.MAGNITUDE_FACTOR.get(str(magnitude), 1.0)
-
-
-def _resolve_place(site: Site, place: str | None, errors: list[str], index: int) -> Waypoint | None:
-    waypoint = site.resolve(place)
-    if waypoint is None:
-        known = ", ".join(site.known_places())
-        errors.append(
-            f"command[{index}] unknown place {place!r}; known places: {known}"
-        )
-    return waypoint
 
 
 def plan(
@@ -171,7 +161,7 @@ def _plan_command(
         params = {"angle_deg": angle}
 
     elif skill == "GOTO":
-        waypoint = _resolve_place(site, command.get("place"), [], index)
+        waypoint = site.resolve(command.get("place"))
         if waypoint is None:
             return None, [
                 f"command[{index}] unknown place {command.get('place')!r}; "
@@ -180,7 +170,7 @@ def _plan_command(
         params = {"target": _pose_of(waypoint)}
 
     elif skill == "APPROACH":
-        waypoint = _resolve_place(site, command.get("place"), [], index)
+        waypoint = site.resolve(command.get("place"))
         if waypoint is None:
             return None, [
                 f"command[{index}] unknown place {command.get('place')!r}; "
@@ -216,7 +206,7 @@ def _plan_command(
         target = command.get("target") or "obstacle"
         params = {"mode": target}
         if target == "place":
-            waypoint = _resolve_place(site, command.get("place"), [], index)
+            waypoint = site.resolve(command.get("place"))
             if waypoint is None:
                 return None, [
                     f"command[{index}] unknown place {command.get('place')!r}; "
@@ -229,7 +219,7 @@ def _plan_command(
         target = command.get("target") or "heading"
         params = {"mode": target}
         if target == "place":
-            waypoint = _resolve_place(site, command.get("place"), [], index)
+            waypoint = site.resolve(command.get("place"))
             if waypoint is None:
                 return None, [
                     f"command[{index}] unknown place {command.get('place')!r}; "

@@ -15,7 +15,7 @@ Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cort
 | Robot | TurtleBot3 Burger |
 | Modelo | **CORTEX v4-lite congelado** |
 | Mapas | **3 casas reales** (CC BY 4.0) con mundo Gazebo, `site.yaml` y mapa de paredes |
-| Pruebas | **62 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
+| Pruebas | **77 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
 | Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
 
 Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
@@ -62,7 +62,7 @@ entrenamiento. Cambiar de mapa no cambia una línea de código.
 | CORTEX v4-lite | **Completo y congelado** | `cortex/runs/cortex-v4-lite/REPORT.md` |
 | Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
 | Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
-| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 62 tests, `docs/evidence/` |
+| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 77 tests, `docs/evidence/` |
 | Exploración de mapa desconocido | **Completa** | fronteras + A* + barrido, [guía](docs/EXPLORATION.md) |
 | Nombrado gráfico de habitaciones | **Completo** | GUI + sitio ARV + vocabulario CORTEX |
 | Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
@@ -86,11 +86,15 @@ Gazebo, su mapa de ocupación y su `site.yaml`.
 
 | Casa | Huella | Habitaciones | Preview | Gazebo |
 |---|---|---|---|---|
-| `msd-040a1411-piso-compacto` | 10.2 × 10.6 m | 6 | [PNG](docs/maps/msd-040a1411-piso-compacto.png) | [PNG](docs/maps/msd-040a1411-piso-compacto_gazebo.png) |
-| `msd-0869a4d4-piso-balcones` | 10.7 × 12.7 m | 6 | [PNG](docs/maps/msd-0869a4d4-piso-balcones.png) | [PNG](docs/maps/msd-0869a4d4-piso-balcones_gazebo.png) |
-| `msd-3b8fe289-piso-5d` | 11.0 × 12.0 m | 8 | [PNG](docs/maps/msd-3b8fe289-piso-5d.png) | [PNG](docs/maps/msd-3b8fe289-piso-5d_gazebo.png) |
+| `msd-040a1411-piso-compacto` | 9.7 × 9.6 m | 6 | [PNG](docs/maps/msd-040a1411-piso-compacto.png) | [PNG](docs/maps/msd-040a1411-piso-compacto_gazebo.png) |
+| `msd-0869a4d4-piso-balcones` | 9.9 × 12.1 m | 6 | [PNG](docs/maps/msd-0869a4d4-piso-balcones.png) | [PNG](docs/maps/msd-0869a4d4-piso-balcones_gazebo.png) |
+| `msd-3b8fe289-piso-5d` | 10.6 × 10.9 m | 8 | [PNG](docs/maps/msd-3b8fe289-piso-5d.png) | [PNG](docs/maps/msd-3b8fe289-piso-5d_gazebo.png) |
 
-Detalle, fuentes y decisiones de simulación: [`docs/MAPS.md`](docs/MAPS.md).
+El **mapa 2D** no usa áreas de color: dibuja los muros y **un punto por
+habitación** con su nombre (`cocina`, `baño`, `sala`, `corredor`,
+`habitación 1`, …) y su coordenada `(x, y)` en el frame `map`. Los mundos de
+Gazebo usan un suelo neutro. Detalle, fuentes y decisiones de simulación:
+[`docs/MAPS.md`](docs/MAPS.md).
 
 ---
 
@@ -111,7 +115,7 @@ Construir y probar:
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 62 tests ... OK
+# Ran 77 tests ... OK
 ```
 
 Demo completa (casa 1 ya mapeada):
@@ -248,7 +252,7 @@ ARV/
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 88 tests in 0.0XXs
+# Ran 77 tests in 0.0XXs
 # OK
 ```
 
