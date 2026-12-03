@@ -13,7 +13,7 @@
 
 [**Video · mapeo autónomo (7:22)**](https://www.youtube.com/watch?v=9y8qmBGDqDk) ·
 [**Video · navegación por voz**](https://www.youtube.com/watch?v=1ngp6zhQDaE) ·
-[**Diapositivas**](presentation/) ·
+[**Diapositivas (PDF)**](presentation/PRESENTACION_ARV.pdf) ·
 [**Repositorio**](https://github.com/juan-villota-b/ARV)
 
 </div>
