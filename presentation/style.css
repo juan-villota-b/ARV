@@ -1,0 +1,274 @@
+/* Deck ARV — estética de plano técnico sobre papel cálido (familia Cap. 7). */
+
+:root {
+  --slidev-theme-primary: #1f3a5f;
+  --tinta: #1b2430;
+  --azul: #1f3a5f;
+  --oxido: #b4532a;
+  --verde: #3f6b53;
+  --papel: #faf7f0;
+  --gris: #6b6459;
+}
+
+.slidev-layout {
+  padding-top: 2.55rem !important;
+  padding-bottom: 2.9rem !important;
+  background-color: var(--papel);
+  background-image:
+    linear-gradient(rgba(31, 58, 95, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 58, 95, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--tinta);
+  font-feature-settings: "kern" 1;
+}
+
+.slidev-layout h1 {
+  font-size: 1.92rem !important;
+  line-height: 1.12 !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.015em;
+  margin: 0.1rem 0 0.85rem 0 !important;
+  color: var(--tinta);
+}
+
+.slidev-layout h1::after { content: none; }
+
+.slidev-layout h2 {
+  font-size: 1.08rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+  margin: 0.2rem 0 0.45rem 0 !important;
+}
+
+/* ---- retícula ---- */
+
+.kicker {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--oxido);
+  margin-bottom: 0.22rem;
+}
+
+.kicker-azul { color: var(--azul); opacity: 0.55; }
+
+.cifra {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.destacado { color: var(--oxido); font-weight: 650; }
+.azul { color: var(--azul); }
+.verde { color: var(--verde); }
+.gris { color: var(--gris); }
+
+.mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+
+/* ---- tarjetas ---- */
+
+.carta {
+  border-left: 3px solid var(--azul);
+  background: rgba(31, 58, 95, 0.045);
+  border-radius: 0.25rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.carta-roja { border-left-color: var(--oxido); background: rgba(180, 83, 42, 0.06); }
+.carta-verde { border-left-color: var(--verde); background: rgba(63, 107, 83, 0.07); }
+.carta-gris { border-left-color: #b9b1a3; background: rgba(120, 112, 100, 0.06); }
+
+.carta-titulo {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 0.12rem;
+}
+
+/* ---- tablas ---- */
+
+.slidev-layout table {
+  width: 100%;
+  font-size: 0.76rem;
+  border-collapse: collapse;
+}
+
+.slidev-layout thead th {
+  background: rgba(31, 58, 95, 0.07);
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  color: var(--azul);
+  font-weight: 600;
+  border-bottom: 1.5px solid rgba(31, 58, 95, 0.25);
+  padding: 0.3rem 0.45rem;
+}
+
+.slidev-layout tbody td {
+  border-bottom: 1px solid rgba(31, 58, 95, 0.1);
+  padding: 0.26rem 0.45rem;
+}
+
+.slidev-layout tbody tr:last-child td { border-bottom: none; }
+
+.tabla-compacta { font-size: 0.62rem !important; }
+.tabla-compacta thead th { font-size: 0.55rem !important; padding: 0.24rem 0.38rem !important; }
+.tabla-compacta tbody td { padding: 0.16rem 0.38rem !important; }
+
+/* ---- figuras ---- */
+
+.figura {
+  background: #fffdf8;
+  border: 1px solid rgba(31, 58, 95, 0.14);
+  border-radius: 0.35rem;
+  padding: 0.3rem;
+}
+
+.figcap {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.02em;
+  color: var(--gris);
+  line-height: 1.4;
+}
+
+.slidev-layout img { border-radius: 0.22rem; }
+
+/* ---- portada ---- */
+
+.portada-titulo {
+  font-size: 3.0rem !important;
+  line-height: 1.04 !important;
+  letter-spacing: -0.035em;
+  margin: 0.45rem 0 0.45rem 0 !important;
+  font-weight: 690 !important;
+}
+
+.etiqueta {
+  display: inline-block;
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(31, 58, 95, 0.35);
+  border-radius: 999px;
+  color: var(--azul);
+  opacity: 0.85;
+}
+
+.chip {
+  display: inline-block;
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(31, 58, 95, 0.08);
+  color: var(--azul);
+  margin-right: 0.3rem;
+}
+
+/* ---- pipeline / arquitectura ---- */
+
+.node {
+  border: 1px solid rgba(31, 58, 95, 0.22);
+  background: #fffdf8;
+  border-radius: 0.3rem;
+  padding: 0.55rem 0.6rem;
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+
+.node-azul { background: rgba(31, 58, 95, 0.07); border-color: rgba(31, 58, 95, 0.35); }
+.node-rojo { background: rgba(180, 83, 42, 0.07); border-color: rgba(180, 83, 42, 0.4); }
+.node-verde { background: rgba(63, 107, 83, 0.07); border-color: rgba(63, 107, 83, 0.4); }
+
+.node-titulo {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 0.1rem;
+}
+
+.flecha {
+  color: var(--oxido);
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ---- métricas ---- */
+
+.kpi {
+  border-top: 2px solid var(--azul);
+  padding-top: 0.3rem;
+  text-align: left;
+}
+
+.kpi-valor {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 1.55rem;
+  font-weight: 650;
+  line-height: 1.05;
+  color: var(--azul);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-label {
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris);
+  margin-top: 0.12rem;
+}
+
+/* ---- pantallas / video ---- */
+
+.screen {
+  background: #101418;
+  border: 1px solid rgba(31, 58, 95, 0.35);
+  border-radius: 0.35rem;
+  padding: 0.2rem;
+  box-shadow: 0 6px 18px rgba(27, 36, 48, 0.12);
+}
+
+.screen img { display: block; width: 100%; border-radius: 0.18rem; }
+
+.video-card {
+  background: #fffdf8;
+  border: 1px solid rgba(31, 58, 95, 0.16);
+  border-radius: 0.35rem;
+  overflow: hidden;
+}
+
+.video-card img { display: block; width: 100%; }
+
+.video-meta {
+  padding: 0.35rem 0.45rem;
+  font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  font-size: 0.52rem;
+  color: var(--gris);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ---- utilidades ---- */
+
+.limpia ul, .limpia ol { list-style: none; padding-left: 0; margin: 0; }
+
+.regla {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--azul) 0%, rgba(31, 58, 95, 0.12) 45%, transparent 100%);
+  margin: 0.35rem 0 0.7rem 0;
+}
+
+.katex-display { margin: 0.45rem 0 !important; }
+.slidev-layout .katex { font-size: 0.98em; }
