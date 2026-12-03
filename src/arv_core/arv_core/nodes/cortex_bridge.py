@@ -274,55 +274,56 @@ class CortexBridge(Node):
                 )
         return None
 
-    def _best_site_match(self, text: str):
-        """Longest site name or alias mentioned in the raw text, if unique."""
-        if self._site is None:
-            return None
-        normalized = f" {normalize_name(text)} "
-        best = None
-        best_length = 0
-        ties = 0
-        for waypoint in self._site.waypoints.values():
-            for key in (waypoint.name, *waypoint.aliases):
-                candidate = normalize_name(key)
-                if not candidate:
-                    continue
-                if f" {candidate} " not in normalized:
-                    continue
-                if len(candidate) > best_length:
-                    best = waypoint
-                    best_length = len(candidate)
-                    ties = 1
-                elif len(candidate) == best_length and best is not None and waypoint.name != best.name:
-                    ties += 1
-        if best is None or ties > 1:
-            return None
-        return best
+    @staticmethod
+    def _place_stem(name: str) -> str:
+        key = normalize_name(name)
+        if "_" in key:
+            key = key.rsplit("_", 1)[0]
+        parts = key.rsplit(" ", 1)
+        if len(parts) == 2 and parts[1].isdigit():
+            key = parts[0]
+        return key
 
     def _refine_places(self, contract: dict, text: str) -> None:
-        """Deterministic site entity linking for instance names ("bano 2").
+        """Deterministic site entity linking for a single instance name.
 
         CORTEX predicts a closed set of room types; the site knows concrete
-        instances. When the raw text names a longer, unique site alias, ARV
-        resolves the instance instead of the generic type. It never invents a
-        place when the text is ambiguous.
+        instances. The refinement runs only when the raw text names exactly one
+        place: with two places the CORTEX decoder already resolved one per
+        clause, and a single "best match" overwriting every command would send
+        both commands to the same room. It never invents a place when the text
+        is ambiguous.
         """
         if self._site is None or not isinstance(contract.get("commands"), list):
             return
-        match = self._best_site_match(text)
-        if match is None:
+        places = self._places_in_text(text)
+        if len(places) != 1:
+            return
+        target = places[0]
+        if target not in self._site.waypoints:
             return
         for command in contract["commands"]:
             place = command.get("place")
-            if place:
-                resolved = self._site.resolve(place)
-                current = resolved.name if resolved is not None else str(place)
-                generic_key = normalize_name(current)
-                if match.name != current and len(normalize_name(match.name)) > len(generic_key):
-                    command["place"] = match.name
-                    self.get_logger().info(
-                        f"site linker: place {place!r} -> {match.name!r} from text {text!r}"
-                    )
+            if not place:
+                continue
+            resolved = self._site.resolve(place)
+            if resolved is None:
+                continue
+            current = resolved.name
+            if self._place_stem(current) != self._place_stem(target):
+                continue
+            if target == current:
+                continue
+            # An explicit instance ("habitación 2") always wins over the
+            # generic type; a longer unnumbered alias also wins.
+            normalized_target = normalize_name(target)
+            if any(char.isdigit() for char in normalized_target) or len(
+                normalized_target
+            ) > len(normalize_name(str(place))):
+                command["place"] = target
+                self.get_logger().info(
+                    f"site linker: place {place!r} -> {target!r} from text {text!r}"
+                )
 
     def _publish_status(self, **fields) -> None:
         fields.setdefault("stamp", time.time())
@@ -370,6 +371,30 @@ class CortexBridge(Node):
             self.get_logger().warning(f"STOP keyword preempted: {text!r}")
             if not self._call_model_on_stop:
                 return
+
+        missing_place = (
+            self._site.missing_numbered_instance(text) if self._site is not None else None
+        )
+        if missing_place is not None:
+            known = ", ".join(self._site.known_places()) if self._site is not None else ""
+            reason = f"unknown place {missing_place!r}; known places: {known}"
+            payload = {
+                "contract_version": "1.1.0",
+                "status": "rejected",
+                "noul": 1.0,
+                "n_cmds": 0,
+                "relation": None,
+                "commands": [],
+                "reason": reason,
+                "_source_text": text,
+                "_latency_ms": round((time.perf_counter() - started) * 1000.0, 3),
+            }
+            self.contract_pub.publish(String(data=json.dumps(payload, ensure_ascii=False)))
+            self._publish_status(
+                event="unknown_place", text=text, error=reason, latency_ms=payload["_latency_ms"]
+            )
+            self.get_logger().warning(f"rejected unknown numbered place: {text!r} ({missing_place})")
+            return
 
         fast = self._fast_contract(text)
         if fast is not None:

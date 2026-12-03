@@ -52,9 +52,9 @@
    - `avanzá hasta que veas/encuentres algo` → `MOVE_UNTIL`.
    - dos o más lugares nombrados + verbo de movimiento → `PATROL`.
    - `tres lugares diferentes` → `PATROL` con tres lugares del sitio.
-4. **CORTEX** devuelve el contrato. El bridge hace *entity linking* de instancias: si el texto dice «baño 2» y el sitio tiene `bano_2`, reemplaza el tipo genérico por la instancia.
-5. **`task_manager`** valida esquema, resuelve `place → pose` contra `site.yaml`, aplica `affordances.yaml` y ejecuta los pasos en orden.
-6. **Ejecución**:
+5. **CORTEX** devuelve el contrato. El bridge hace *entity linking* de instancias: si el texto dice «baño 2» y el sitio tiene `bano_2`, reemplaza el tipo genérico por la instancia.
+6. **`task_manager`** valida esquema, resuelve `place → pose` contra `site.yaml`, aplica `affordances.yaml` y ejecuta los pasos en orden.
+7. **Ejecución**:
    - `GOTO`, `APPROACH`, `RETURN_HOME`, `PATROL` → **A\* sobre `maps/<casa>.yaml`** desde la
      pose actual + seguidor de waypoints; si no hay ruta o el seguimiento falla, se usa la
      acción `navigate_to_pose` de Nav2 como respaldo. La ruta termina alineando el
@@ -94,6 +94,11 @@ map = R(-yaw_inicio) · (world - inicio)
 
 Por eso el origen del mapa es la pose de arranque del robot, que es exactamente lo que produce SLAM al empezar a mapear. Cambiar de casa es cambiar `site.yaml` y el mapa; no se recompila ni se reentrena.
 
+CORTEX resuelve los nombres contra su propio vocabulario. Para que no acepte
+lugares que la casa no tiene («oficina»), `tools/site_to_cortex.py` exporta cada
+`sites/site_<casa>.yaml` a `cortex/configs/site_<casa>.json`; el launch pasa el
+archivo de la casa seleccionada.
+
 ## Mapeo
 
 Dos modos en `arv_explore/map_route.py`:
@@ -123,9 +128,14 @@ Los tres planos reales (MSD, CC BY 4.0) se regeneraron con:
 - baranda baja en lugar de un segundo perímetro de pared completa;
 - marcos de puerta y ventanas visuales;
 - mobiliario simple por habitación (cama, sofá, mesa, cocina, baño, escritorio);
-- pisos de color recortados al perímetro.
+- un solo suelo neutro para toda la casa.
 
 El mobiliario es visual: no colisiona ni contamina el mapa de paredes que usa Nav2.
+
+Los previews 2D de `docs/maps/` dibujan los muros y **un punto por habitación**
+con su nombre humano y su coordenada `(x, y)` en el frame `map`. No hay áreas
+de color por habitación: la caja alineada a los ejes no es el polígono real y
+se salía de los muros.
 
 ## Paquetes
 
@@ -139,7 +149,7 @@ El mobiliario es visual: no colisiona ni contamina el mapa de paredes que usa Na
 
 ## Pruebas
 
-- **37 tests** puros (`test/test_core.py`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN.
+- **77 tests** puros (`test/`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN, ruta A*, holgura y seguidor LiDAR.
 - **Integración**: `scripts/arv_mapping.sh` (SLAM guarda `map.pgm/.yaml`) y `scripts/arv_demo.sh` (GOTO, secuencia, skills y STOP).
 - **Limpieza**: cada script mata Gazebo y sus nodos antes de arrancar y al cerrar; `ps -eo cmd | grep -c "[g]z-sim"` = 0.
 

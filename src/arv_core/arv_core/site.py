@@ -8,12 +8,15 @@ core design decision documented in PLAN.md section 5.
 from __future__ import annotations
 
 import math
+import re
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+_NUMBERED_PLACE = re.compile(r"\b([a-z]+)\s+(\d{1,2})\b")
 
 
 def normalize_name(text: str) -> str:
@@ -131,6 +134,33 @@ class Site:
 
     def known_places(self) -> list[str]:
         return sorted(self.waypoints)
+
+    def missing_numbered_instance(self, text: str) -> str | None:
+        """Return a requested numbered place this site does not have.
+
+        "baño 2" must not fall back to the only bathroom: a site without
+        ``bano_2`` rejects the order instead of guessing. Only stems that the
+        site already uses as numbered instances participate, so "girá 90
+        grados" and "avanzá 2 metros" are not affected.
+        """
+        normalized = normalize_name(text)
+        stems: set[str] = set()
+        instances: set[str] = set()
+        for waypoint in self.waypoints.values():
+            for key in (waypoint.name, *waypoint.aliases):
+                candidate = normalize_name(key)
+                if not candidate:
+                    continue
+                parts = candidate.rsplit(" ", 1)
+                if len(parts) == 2 and parts[1].isdigit():
+                    stems.add(parts[0])
+                    instances.add(candidate)
+                else:
+                    stems.add(candidate)
+        for stem, number in _NUMBERED_PLACE.findall(normalized):
+            if stem in stems and f"{stem} {number}" not in instances:
+                return f"{stem} {number}"
+        return None
 
     def home(self) -> Waypoint | None:
         for candidate in ("home", "inicio", "base", "origen"):

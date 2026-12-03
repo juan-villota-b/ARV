@@ -22,26 +22,36 @@ class Saver(Node):
     def _on_image(self, msg: Image) -> None:
         if self.received:
             return
-        data = bytes(msg.data)
         encoding = msg.encoding.lower()
         width, height = msg.width, msg.height
+        channels = 4 if encoding in ("bgra8", "rgba8") else 3
+        row_bytes = width * channels
+        # ROS image rows may carry padding (`step` > width * channels); drop it
+        # before writing the tightly packed PPM.
+        if msg.step and msg.step != row_bytes:
+            raw = b"".join(
+                bytes(msg.data[row * msg.step : row * msg.step + row_bytes])
+                for row in range(height)
+            )
+        else:
+            raw = bytes(msg.data)
         if encoding == "rgb8":
-            pixels = data
+            pixels = raw
         elif encoding in ("bgr8", "8uc3"):
-            pixels = bytearray(len(data))
-            pixels[0::3] = data[2::3]
-            pixels[1::3] = data[1::3]
-            pixels[2::3] = data[0::3]
+            pixels = bytearray(len(raw))
+            pixels[0::3] = raw[2::3]
+            pixels[1::3] = raw[1::3]
+            pixels[2::3] = raw[0::3]
             pixels = bytes(pixels)
         elif encoding == "bgra8":
             pixels = bytearray()
-            for index in range(0, len(data), 4):
-                pixels += data[index + 2 : index + 3] + data[index + 1 : index + 2] + data[index : index + 1]
+            for index in range(0, len(raw), 4):
+                pixels += raw[index + 2 : index + 3] + raw[index + 1 : index + 2] + raw[index : index + 1]
             pixels = bytes(pixels)
         elif encoding == "rgba8":
             pixels = bytearray()
-            for index in range(0, len(data), 4):
-                pixels += data[index : index + 3]
+            for index in range(0, len(raw), 4):
+                pixels += raw[index : index + 3]
             pixels = bytes(pixels)
         else:
             self.get_logger().error(f"unsupported encoding {encoding}")

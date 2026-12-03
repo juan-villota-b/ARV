@@ -96,7 +96,10 @@ def validate(doc: Any) -> list[str]:
 
     if status in ("rejected", "out_of_scope") and commands:
         errors.append(f"status {status} must not carry executable commands")
-    if status in ("accepted", "review") and not commands:
+    # ``review`` with zero commands is CORTEX's abstention / clarification
+    # result. It is valid and simply not executable; only ``accepted`` promises
+    # at least one command.
+    if status == "accepted" and not commands:
         errors.append(f"status {status} requires at least one command")
 
     for index, command in enumerate(commands):

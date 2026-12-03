@@ -17,7 +17,13 @@ def _repo_root() -> Path:
     env = os.environ.get("ARV_ROOT")
     if env:
         return Path(env)
-    return Path(__file__).resolve().parents[4]
+    # Source tree, symlink-installed tree and copied install tree all resolve
+    # to the same checkout by looking for the repo landmarks.
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "sites").is_dir() and (parent / "src" / "arv_bringup").is_dir():
+            return parent
+    return here.parents[3]
 
 
 def launch_setup(context, *args, **kwargs):
@@ -37,6 +43,13 @@ def launch_setup(context, *args, **kwargs):
     cortex_python = LaunchConfiguration("cortex_python").perform(context) or str(
         root / "cortex" / ".venv" / "bin" / "python"
     )
+    # CORTEX must resolve only the rooms this ARV site actually has. The
+    # generic config advertises oficina/deposito/patio, so "ve a la oficina"
+    # would be accepted by CORTEX and rejected by ARV. tools/site_to_cortex.py
+    # exports the real site; fall back to the generic file for older sites.
+    cortex_site = root / "cortex" / "configs" / f"site_{house}.json"
+    if not cortex_site.exists():
+        cortex_site = root / "cortex" / "configs" / "site.json"
 
     bridge = Node(
         package="arv_core",
@@ -49,7 +62,7 @@ def launch_setup(context, *args, **kwargs):
                 "cortex_python": cortex_python,
                 "cortex_service_script": str(root / "tools" / "cortex_service.py"),
                 "cortex_run_dir": str(root / "cortex" / "runs" / "cortex-v4-lite"),
-                "cortex_site": str(root / "cortex" / "configs" / "site.json"),
+                "cortex_site": str(cortex_site),
             }
         ],
         output="screen",

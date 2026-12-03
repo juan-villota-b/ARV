@@ -35,8 +35,11 @@ class Handler(socketserver.StreamRequestHandler):
             started = time.perf_counter()
             try:
                 request = json.loads(raw.decode("utf-8"))
-            except json.JSONDecodeError as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 self._reply({"error": f"invalid JSON: {exc}"})
+                continue
+            if not isinstance(request, dict):
+                self._reply({"error": "request must be a JSON object"})
                 continue
             if request.get("ping"):
                 self._reply({"ok": True, "model": str(Handler.cortex.run_dir)})
@@ -44,6 +47,11 @@ class Handler(socketserver.StreamRequestHandler):
             text = str(request.get("text", "")).strip()
             if not text:
                 self._reply({"error": "empty text"})
+                continue
+            # contract.json declares max_tokens=32. A long text used to be
+            # silently truncated from the left, dropping the verb.
+            if len(text) > 512:
+                self._reply({"error": "text too long (max 512 characters)"})
                 continue
             try:
                 contract = Handler.cortex.parse(text, prev=request.get("prev"))
