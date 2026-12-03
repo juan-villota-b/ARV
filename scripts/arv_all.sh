@@ -15,4 +15,9 @@ source "$SCRIPT_DIR/arv_env.sh"
 HOUSE="${1:-msd-040a1411-piso-compacto}"
 TIMEOUT="${2:-1800}"
 
+if [ "${ARV_SKIP_BUILD:-0}" != "1" ]; then
+  arv_log "building and testing the workspace once"
+  bash "$SCRIPT_DIR/arv_build.sh"
+fi
+
 exec bash "$SCRIPT_DIR/arv_flow.sh" all "$HOUSE" --timeout="$TIMEOUT"
