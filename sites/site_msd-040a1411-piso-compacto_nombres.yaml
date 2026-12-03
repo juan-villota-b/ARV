@@ -170,4 +170,4 @@ start_world:
 - 4.21
 - 3.74
 - 0.0
-map: /tmp/opencode/arv-explore/maps/msd-040a1411-piso-compacto.yaml
+map: ../maps/msd-040a1411-piso-compacto_explored.yaml

@@ -101,8 +101,11 @@ def main() -> None:
     args = parser.parse_args()
 
     houses = {}
-    for site_path in sorted((ROOT / "sites").glob("site_msd-*.yaml")):
-        houses[site_path.stem.removeprefix("site_")] = house_report(site_path)
+    for plan_path in sorted((ROOT / "maps" / "plans").glob("*.json")):
+        slug = plan_path.stem
+        site_path = ROOT / "sites" / f"site_{slug}.yaml"
+        if site_path.exists():
+            houses[slug] = house_report(site_path)
     report = {
         "generated_by": "tools/trajectory_report.py",
         "route_parameters": {

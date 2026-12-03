@@ -21,8 +21,8 @@
         {
           "from": "home",
           "to": "dormitorio_1",
-          "points": 22,
-          "length_m": 4.691,
+          "points": 19,
+          "length_m": 4.049,
           "min_clearance_m": 0.283,
           "start": [
             0.025,
@@ -30,35 +30,35 @@
           ],
           "goal": [
             -1.975,
-            3.89
+            2.94
           ],
           "goal_adjusted": false
         },
         {
           "from": "dormitorio_1",
           "to": "sala_comedor",
-          "points": 41,
-          "length_m": 8.808,
+          "points": 37,
+          "length_m": 7.925,
           "min_clearance_m": 0.283,
           "start": [
             -1.975,
-            3.89
+            2.94
           ],
           "goal": [
-            2.725,
-            -0.16
+            2.675,
+            -0.61
           ],
           "goal_adjusted": false
         },
         {
           "from": "sala_comedor",
           "to": "pasillo_1",
-          "points": 21,
-          "length_m": 4.05,
+          "points": 20,
+          "length_m": 3.814,
           "min_clearance_m": 0.283,
           "start": [
-            2.725,
-            -0.16
+            2.675,
+            -0.61
           ],
           "goal": [
             0.025,
@@ -69,8 +69,8 @@
         {
           "from": "pasillo_1",
           "to": "cocina",
-          "points": 14,
-          "length_m": 2.818,
+          "points": 13,
+          "length_m": 2.709,
           "min_clearance_m": 0.35,
           "start": [
             0.025,
@@ -78,19 +78,19 @@
           ],
           "goal": [
             -2.525,
-            0.99
+            0.64
           ],
           "goal_adjusted": false
         },
         {
           "from": "cocina",
           "to": "dormitorio_2",
-          "points": 32,
-          "length_m": 6.765,
+          "points": 31,
+          "length_m": 6.629,
           "min_clearance_m": 0.25,
           "start": [
             -2.525,
-            0.99
+            0.64
           ],
           "goal": [
             2.875,
@@ -101,15 +101,15 @@
         {
           "from": "dormitorio_2",
           "to": "bano_1",
-          "points": 44,
-          "length_m": 9.221,
+          "points": 45,
+          "length_m": 9.512,
           "min_clearance_m": 0.271,
           "start": [
             2.875,
             2.39
           ],
           "goal": [
-            -2.725,
+            -3.025,
             -2.76
           ],
           "goal_adjusted": false
@@ -117,11 +117,11 @@
         {
           "from": "bano_1",
           "to": "home",
-          "points": 21,
-          "length_m": 4.394,
+          "points": 22,
+          "length_m": 4.694,
           "min_clearance_m": 0.271,
           "start": [
-            -2.725,
+            -3.025,
             -2.76
           ],
           "goal": [
@@ -131,7 +131,7 @@
           "goal_adjusted": false
         }
       ],
-      "total_length_m": 40.747,
+      "total_length_m": 39.332,
       "min_clearance_m": 0.25
     },
     "msd-0869a4d4-piso-balcones": {
@@ -163,8 +163,8 @@
         {
           "from": "dormitorio_1",
           "to": "cocina",
-          "points": 46,
-          "length_m": 9.623,
+          "points": 47,
+          "length_m": 9.957,
           "min_clearance_m": 0.283,
           "start": [
             2.915,
@@ -172,51 +172,51 @@
           ],
           "goal": [
             -2.185,
-            -2.795
+            -3.195
           ],
           "goal_adjusted": false
         },
         {
           "from": "cocina",
           "to": "bano_1",
-          "points": 45,
-          "length_m": 9.429,
+          "points": 46,
+          "length_m": 9.891,
           "min_clearance_m": 0.283,
           "start": [
             -2.185,
-            -2.795
+            -3.195
           ],
           "goal": [
             4.815,
-            1.805
+            1.605
           ],
           "goal_adjusted": false
         },
         {
           "from": "bano_1",
           "to": "sala_comedor",
-          "points": 31,
-          "length_m": 6.589,
-          "min_clearance_m": 0.241,
+          "points": 33,
+          "length_m": 7.078,
+          "min_clearance_m": 0.25,
           "start": [
             4.815,
-            1.805
+            1.605
           ],
           "goal": [
             3.865,
-            -1.645
+            -2.145
           ],
           "goal_adjusted": false
         },
         {
           "from": "sala_comedor",
           "to": "pasillo_1",
-          "points": 28,
-          "length_m": 5.845,
+          "points": 31,
+          "length_m": 6.369,
           "min_clearance_m": 0.283,
           "start": [
             3.865,
-            -1.645
+            -2.145
           ],
           "goal": [
             0.015,
@@ -227,8 +227,8 @@
         {
           "from": "pasillo_1",
           "to": "dormitorio_2",
-          "points": 28,
-          "length_m": 6.182,
+          "points": 26,
+          "length_m": 5.55,
           "min_clearance_m": 0.3,
           "start": [
             0.015,
@@ -236,19 +236,19 @@
           ],
           "goal": [
             -0.835,
-            5.605
+            4.855
           ],
           "goal_adjusted": false
         },
         {
           "from": "dormitorio_2",
           "to": "home",
-          "points": 29,
-          "length_m": 6.268,
+          "points": 26,
+          "length_m": 5.519,
           "min_clearance_m": 0.3,
           "start": [
             -0.835,
-            5.605
+            4.855
           ],
           "goal": [
             0.015,
@@ -257,8 +257,8 @@
           "goal_adjusted": false
         }
       ],
-      "total_length_m": 49.671,
-      "min_clearance_m": 0.241
+      "total_length_m": 50.099,
+      "min_clearance_m": 0.25
     },
     "msd-3b8fe289-piso-5d": {
       "site": "sites/site_msd-3b8fe289-piso-5d.yaml",
@@ -273,15 +273,15 @@
         {
           "from": "home",
           "to": "dormitorio_1",
-          "points": 24,
-          "length_m": 4.958,
+          "points": 23,
+          "length_m": 4.767,
           "min_clearance_m": 0.35,
           "start": [
             0.005,
             0.01
           ],
           "goal": [
-            -2.145,
+            -1.245,
             -4.34
           ],
           "goal_adjusted": false
@@ -289,11 +289,11 @@
         {
           "from": "dormitorio_1",
           "to": "pasillo_1",
-          "points": 25,
-          "length_m": 5.15,
+          "points": 22,
+          "length_m": 4.754,
           "min_clearance_m": 0.35,
           "start": [
-            -2.145,
+            -1.245,
             -4.34
           ],
           "goal": [
@@ -306,30 +306,30 @@
           "from": "pasillo_1",
           "to": "dormitorio_2",
           "points": 20,
-          "length_m": 4.134,
+          "length_m": 4.142,
           "min_clearance_m": 0.283,
           "start": [
             0.005,
             0.01
           ],
           "goal": [
-            -2.395,
-            2.96
+            -1.545,
+            3.26
           ],
           "goal_adjusted": false
         },
         {
           "from": "dormitorio_2",
           "to": "bano_1",
-          "points": 36,
-          "length_m": 7.789,
-          "min_clearance_m": 0.283,
+          "points": 34,
+          "length_m": 7.521,
+          "min_clearance_m": 0.262,
           "start": [
-            -2.395,
-            2.96
+            -1.545,
+            3.26
           ],
           "goal": [
-            0.805,
+            0.455,
             3.61
           ],
           "goal_adjusted": false
@@ -337,11 +337,11 @@
         {
           "from": "bano_1",
           "to": "dormitorio_3",
-          "points": 50,
-          "length_m": 10.682,
+          "points": 49,
+          "length_m": 10.551,
           "min_clearance_m": 0.283,
           "start": [
-            0.805,
+            0.455,
             3.61
           ],
           "goal": [
@@ -369,8 +369,8 @@
         {
           "from": "dormitorio_4",
           "to": "cocina",
-          "points": 38,
-          "length_m": 8.153,
+          "points": 37,
+          "length_m": 7.8,
           "min_clearance_m": 0.241,
           "start": [
             2.805,
@@ -378,19 +378,19 @@
           ],
           "goal": [
             2.305,
-            3.56
+            3.21
           ],
           "goal_adjusted": false
         },
         {
           "from": "cocina",
           "to": "dormitorio_5",
-          "points": 47,
-          "length_m": 10.775,
-          "min_clearance_m": 0.283,
+          "points": 45,
+          "length_m": 10.371,
+          "min_clearance_m": 0.271,
           "start": [
             2.305,
-            3.56
+            3.21
           ],
           "goal": [
             -3.595,
@@ -415,7 +415,7 @@
           "goal_adjusted": false
         }
       ],
-      "total_length_m": 67.6,
+      "total_length_m": 65.865,
       "min_clearance_m": 0.241
     }
   }

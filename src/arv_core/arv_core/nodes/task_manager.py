@@ -17,9 +17,9 @@ from dataclasses import dataclass
 from typing import Any
 
 import rclpy
-from geometry_msgs.msg import PoseWithCovarianceStamped, TwistStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TwistStamped
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import OccupancyGrid, Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.action import ActionClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
@@ -240,6 +240,7 @@ class TaskManager(Node):
         self.status_pub = self.create_publisher(String, "/arv/status", 10)
         self.result_pub = self.create_publisher(String, "/arv/skill_result", 10)
         self.plan_pub = self.create_publisher(String, "/arv/plan", 10)
+        self.route_pub = self.create_publisher(Path, "/arv/route", 10)
         self.create_subscription(String, "/arv/contract", self._on_contract, 10, callback_group=group)
         self.create_subscription(Empty, "/arv/stop", self._on_stop, 10, callback_group=group)
         self.create_subscription(String, "/arv/text", self._on_text, 10, callback_group=group)
@@ -312,6 +313,7 @@ class TaskManager(Node):
             "latency_ms": round(latency, 3),
             "stamp": time.time(),
         }
+        self._publish_route([])
         self.result_pub.publish(String(data=json.dumps(self._last_result)))
         self.get_logger().warning(f"STOP: zero velocity published in {latency:.2f} ms")
 
@@ -565,6 +567,20 @@ class TaskManager(Node):
             ),
         )
 
+    def _publish_route(self, points: list[tuple[float, float]]) -> None:
+        """Publish the planned A* route so RViz can draw the line."""
+        message = Path()
+        message.header.frame_id = "map"
+        message.header.stamp = self.get_clock().now().to_msg()
+        for x, y in points:
+            pose = PoseStamped()
+            pose.header = message.header
+            pose.pose.position.x = float(x)
+            pose.pose.position.y = float(y)
+            pose.pose.orientation.w = 1.0
+            message.poses.append(pose)
+        self.route_pub.publish(message)
+
     def _publish_zero(self, burst: int = 1) -> None:
         for _ in range(max(0, burst)):
             self.cmd_pub.publish(self._twist(0.0, 0.0))
@@ -667,6 +683,7 @@ class TaskManager(Node):
                 self._current_job = job
                 self._stop_event.clear()
                 self._paused = False
+            self._publish_route([])
             # A new order starts from a fresh obstacle picture: a chair that
             # was in the way before may be gone, and the LiDAR will report it
             # again if it is still there.
@@ -1020,6 +1037,7 @@ class TaskManager(Node):
         routed = self._navigate_route(target, timeout)
         if routed is not None:
             return routed
+        self._publish_route([])
         return self._navigate_nav2(target, timeout)
 
     def _navigate_route(
@@ -1110,6 +1128,7 @@ class TaskManager(Node):
                 )
                 + ")"
             )
+            self._publish_route(plan.points)
             follower = PathFollower(
                 _RouteRobot(self), FollowParams(linear_speed=self._route_speed)
             )

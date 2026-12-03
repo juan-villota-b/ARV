@@ -22,7 +22,9 @@ Los tres mundos se regeneraron para que Gazebo se vea como una casa y no como un
 
 - baranda baja en el perímetro (adiós al segundo muro completo);
 - marcos de puerta de madera y ventanas azules;
-- mobiliario visual por habitación (cama, sofá, mesa, cocina, baño, escritorio).
+- mobiliario visual mínimo: **un armario por dormitorio** y una **cama solo en
+  dormitorios grandes** (≥ 12 m²). Se eliminaron sofás, mesas, mesadas y
+  sanitarios que estrechaban pasillos y metas.
 
 El mobiliario es visual, sin colisión, para no invalidar el mapa de paredes de Nav2. Los screenshots de abajo son los nuevos.
 
@@ -47,7 +49,7 @@ en `sites/site_<casa>.yaml`.
 La decoración que no colisiona (muebles, marcos de puerta, ventanas, baranda)
 lleva `visibility_flags=2`, y el LiDAR del Burger ignora ese bit con
 `visibility_mask=4294967293`: sus rayos coinciden con el mapa de paredes y no
-inventan obstáculos donde hay una cama o un sofá. Un objeto dinámico real
+inventan obstáculos donde hay un armario o una cama. Un objeto dinámico real
 (caja, silla, persona) conserva la visibilidad normal y se sigue detectando;
 verificado con un cilindro de prueba a 0.6 m (el frente pasó de 1.04 m a
 0.53 m).

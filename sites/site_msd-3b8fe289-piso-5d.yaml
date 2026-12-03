@@ -31,7 +31,7 @@ waypoints:
     - punto inicial
   dormitorio_1:
     pose:
-    - -2.16
+    - -1.26
     - -4.345
     - 0.0
     tolerance:
@@ -61,8 +61,8 @@ waypoints:
     - corridor
   dormitorio_2:
     pose:
-    - -2.38
-    - 2.935
+    - -1.53
+    - 3.235
     - 0.0
     tolerance:
       xy: 0.3
@@ -73,7 +73,7 @@ waypoints:
     - cuarto 2
   bano_1:
     pose:
-    - 0.815
+    - 0.465
     - 3.585
     - 0.0
     tolerance:
@@ -113,7 +113,7 @@ waypoints:
   cocina:
     pose:
     - 2.315
-    - 3.535
+    - 3.185
     - 0.0
     tolerance:
       xy: 0.3

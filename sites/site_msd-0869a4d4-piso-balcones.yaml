@@ -48,7 +48,7 @@ waypoints:
   cocina:
     pose:
     - -2.16
-    - -2.815
+    - -3.215
     - 0.0
     tolerance:
       xy: 0.3
@@ -59,7 +59,7 @@ waypoints:
   bano_1:
     pose:
     - 4.82
-    - 1.825
+    - 1.625
     - 0.0
     tolerance:
       xy: 0.3
@@ -74,7 +74,7 @@ waypoints:
   sala_comedor:
     pose:
     - 3.86
-    - -1.64
+    - -2.14
     - 0.0
     tolerance:
       xy: 0.3
@@ -102,7 +102,7 @@ waypoints:
   dormitorio_2:
     pose:
     - -0.855
-    - 5.605
+    - 4.855
     - 0.0
     tolerance:
       xy: 0.3

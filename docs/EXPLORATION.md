@@ -41,6 +41,11 @@ Cada ciclo, `arv_explore.frontier`:
    camino, no la euclidiana.
 6. Aplica **histéresis** hacia la última zona elegida para no oscilar entre dos
    fronteras parecidas.
+7. Usa un **desempate frente-derecha**: si dos fronteras tienen utilidad
+   parecida, prefiere la que está adelante y a la derecha. No es un seguidor de
+   pared puro (eso puede entrar en bucles en espacios abiertos); la ganancia y
+   la longitud real de la ruta siguen mandando, y el objetivo elegido se
+   conserva hasta alcanzarlo, perderlo o agotar su tiempo.
 
 Al llegar a la frontera el robot **gira 360°** para que SLAM observe toda la
 habitación, marca la zona como visitada y continúa con la siguiente. Antes de

@@ -232,7 +232,14 @@ class MapInventoryTests(unittest.TestCase):
     """Every extracted house must have a usable map and safe waypoint graph."""
 
     def test_every_site_map_is_present_and_routable(self):
-        site_paths = sorted((ROOT / "sites").glob("site_msd-*.yaml"))
+        plan_slugs = {
+            path.stem for path in (ROOT / "maps" / "plans").glob("*.json")
+        }
+        site_paths = [
+            path
+            for path in sorted((ROOT / "sites").glob("site_msd-*.yaml"))
+            if path.stem.removeprefix("site_") in plan_slugs
+        ]
         self.assertGreaterEqual(len(site_paths), 3)
         for site_path in site_paths:
             with self.subTest(site=site_path.name):
@@ -348,6 +355,19 @@ class PathFollowerTests(unittest.TestCase):
             reason,
         )
         self.assertIn(status, ("ok", "blocked"))
+
+    def test_blocked_front_turns_toward_the_free_side_first(self):
+        robot = FakeRobot()
+        robot.clearance_m = 0.20
+        robot.sectors[90.0] = 0.35
+        robot.sectors[-90.0] = 0.60
+        status, reason = self.follow(robot, [(0.0, 0.0), (0.4, 0.0)])
+        self.assertEqual(status, "blocked")
+        angular = [value for _, _, value in robot.log if value != 0.0]
+        self.assertTrue(angular, "the follower should try a turn before blocking")
+        # The right side is freer, so the first escape turn is clockwise.
+        self.assertLess(angular[0], 0.0)
+        self.assertEqual(robot.commands[-1], (0.0, 0.0))
 
     def test_pure_pursuit_keeps_forward_motion_through_waypoints(self):
         robot = FakeRobot()

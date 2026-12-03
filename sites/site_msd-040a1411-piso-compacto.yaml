@@ -32,7 +32,7 @@ waypoints:
   dormitorio_1:
     pose:
     - -1.955
-    - 3.895
+    - 2.945
     - 0.0
     tolerance:
       xy: 0.3
@@ -47,8 +47,8 @@ waypoints:
     - cuarto 1
   sala_comedor:
     pose:
-    - 2.725
-    - -0.16
+    - 2.675
+    - -0.61
     - 0.0
     tolerance:
       xy: 0.3
@@ -76,7 +76,7 @@ waypoints:
   cocina:
     pose:
     - -2.545
-    - 0.965
+    - 0.615
     - 0.0
     tolerance:
       xy: 0.3
@@ -98,7 +98,7 @@ waypoints:
     - cuarto 2
   bano_1:
     pose:
-    - -2.75
+    - -3.05
     - -2.74
     - 0.0
     tolerance:

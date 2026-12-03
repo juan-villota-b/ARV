@@ -43,7 +43,7 @@ class FollowParams:
     heading_gain: float = 1.4
     lookahead_m: float = 0.30
     goal_tolerance: float = 0.10
-    max_cross_track_m: float = 0.40
+    max_cross_track_m: float = 0.75
     # Safety distances from the LiDAR origin, metres. The Burger body has a
     # circumscribed radius of ~0.113 m, so stopping at 0.24 m leaves a full
     # body of margin before contact.
@@ -52,6 +52,13 @@ class FollowParams:
     front_half_width_deg: float = 30.0
     rear_half_width_deg: float = 25.0
     rotate_guard_m: float = 0.16
+    # If the front is blocked but one side has room, turn toward that side
+    # before declaring the route blocked. This is what lets the robot pass a
+    # chair or a door frame that fits the body but not the frontal sector.
+    avoidance_enabled: bool = True
+    avoidance_side_m: float = 0.32
+    avoidance_turn_speed: float = 0.65
+    avoidance_max_steps: int = 10
     backup_m: float = 0.12
     backup_speed: float = 0.06
     stuck_timeout_s: float = 6.0
@@ -136,6 +143,7 @@ class PathFollower:
 
         last_progress = self.clock()
         best_distance = math.inf
+        escape_steps = 0
         while True:
             state = self.robot.abort()
             if state is not None:
@@ -193,12 +201,17 @@ class PathFollower:
                         )
                         self.robot.pause(self.params.period_s)
                         continue
+                    if escape_steps < self.params.avoidance_max_steps and self._try_escape():
+                        escape_steps += 1
+                        self.robot.pause(self.params.period_s)
+                        continue
                     self.robot.publish(0.0, 0.0)
                     self.last_block = (pose, front)
                     rear = self._sector(180.0, self.params.rear_half_width_deg)
                     if rear is not None and rear > self.params.safety_stop_m:
                         self._back_up()
                     return "blocked", f"obstacle {front:.2f} m ahead"
+                escape_steps = 0
                 scale = self._speed_scale(front)
                 speed = self.params.linear_speed * scale * max(0.35, math.cos(error))
                 if speed > 0.0:
@@ -333,6 +346,31 @@ class PathFollower:
         self.robot.publish(0.0, 0.0)
 
     # -------------------------------------------------------------- helpers
+    def _try_escape(self) -> bool:
+        """Turn one step toward the freer side when the front is blocked."""
+        params = self.params
+        if not params.avoidance_enabled:
+            return False
+        left = self._sector(90.0, 35.0)
+        right = self._sector(-90.0, 35.0)
+        if left is None and right is None:
+            return False
+        if left is None:
+            side = -1.0
+        elif right is None:
+            side = 1.0
+        else:
+            # Prefer the right-hand opening on a tie (the user's rule).
+            side = -1.0 if right >= left else 1.0
+        clearance = right if side < 0 else left
+        if clearance is None or clearance < params.avoidance_side_m:
+            return False
+        closest = self._min_clearance()
+        if closest is not None and closest < params.rotate_guard_m:
+            return False
+        self.robot.publish(0.0, side * params.avoidance_turn_speed)
+        return True
+
     def _sector(self, center_deg: float, half_width_deg: float) -> float | None:
         reader = getattr(self.robot, "sector_clearance", None)
         if reader is not None:

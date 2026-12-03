@@ -56,9 +56,16 @@
 6. **`task_manager`** valida esquema, resuelve `place → pose` contra `site.yaml`, aplica `affordances.yaml` y ejecuta los pasos en orden.
 7. **Ejecución**:
    - `GOTO`, `APPROACH`, `RETURN_HOME`, `PATROL` → **A\* sobre `maps/<casa>.yaml`** desde la
-     pose actual + seguidor de waypoints; si no hay ruta o el seguimiento falla, se usa la
-     acción `navigate_to_pose` de Nav2 como respaldo. La ruta termina alineando el
-     `yaw` del waypoint (tolerancia 0.15 rad), así `APPROACH` sigue encarando el objeto.
+     pose actual + seguidor de waypoints. La ruta planeada se publica como
+     `nav_msgs/Path` en **`/arv/route`** para verla en RViz. Si el seguidor reporta
+     bloqueo, se agrega el obstáculo del LiDAR a una memoria transitoria y se
+     replanifica desde la pose actual; Nav2 queda como respaldo. La ruta termina
+     alineando el `yaw` del waypoint (tolerancia 0.15 rad), así `APPROACH` sigue
+     encarando el objeto.
+   - El seguidor intenta **rodear** un frente bloqueado girando hacia el lado
+     libre antes de detenerse o retroceder; solo declara bloqueo si no hay hueco
+     lateral. Los muebles no colisionables se excluyen del LiDAR con
+     `visibility_flags=2`, así que no generan discos falsos.
    - `MOVE_DISTANCE`, `ROTATE`, `RETREAT`, `MOVE_UNTIL`, `TURN_UNTIL`, `SPIN` → `/cmd_vel` + odometría.
    - `PAUSE` guarda el trabajo y cancela; `RESUME` reemite el paso guardado.
    - `STOP` publica cero en el callback, sin esperar al worker. Medido: **0.26–0.36 ms**.
@@ -99,6 +106,17 @@ lugares que la casa no tiene («oficina»), `tools/site_to_cortex.py` exporta ca
 `sites/site_<casa>.yaml` a `cortex/configs/site_<casa>.json`; el launch pasa el
 archivo de la casa seleccionada.
 
+## Exploración sin mapa
+
+`arv_explore/frontier.py` implementa la primera etapa: el robot no tiene mapa y
+elige fronteras (celdas libres junto a desconocido). La utilidad combina
+**ganancia de información / longitud real de la ruta**, con histéresis,
+compromiso con el objetivo elegido y una preferencia por el **frente-derecha**;
+una frontera visitada no se repite salvo que el mapa haya crecido detrás. La
+exploración termina solo cuando no queda ninguna frontera alcanzable. La regla
+de “siempre a la derecha” se usa como desempate, no como seguidor de pared puro:
+en espacios abiertos un wall-follower puede entrar en bucles y es más lento.
+
 ## Mapeo
 
 Dos modos en `arv_explore/map_route.py`:
@@ -127,7 +145,8 @@ Los tres planos reales (MSD, CC BY 4.0) se regeneraron con:
 
 - baranda baja en lugar de un segundo perímetro de pared completa;
 - marcos de puerta y ventanas visuales;
-- mobiliario simple por habitación (cama, sofá, mesa, cocina, baño, escritorio);
+- mobiliario mínimo: un armario por dormitorio y una cama solo en dormitorios
+  grandes (≥ 12 m²); el resto de las habitaciones queda vacío;
 - un solo suelo neutro para toda la casa.
 
 El mobiliario es visual: no colisiona ni contamina el mapa de paredes que usa Nav2.
@@ -149,7 +168,7 @@ se salía de los muros.
 
 ## Pruebas
 
-- **77 tests** puros (`test/`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN, ruta A*, holgura y seguidor LiDAR.
+- **124 tests** puros (`test/`): contrato, sitio, afordancias, planner, lenguaje, cinemática, fast path, SPIN, ruta A*, holgura y seguidor LiDAR.
 - **Integración**: `scripts/arv_mapping.sh` (SLAM guarda `map.pgm/.yaml`) y `scripts/arv_demo.sh` (GOTO, secuencia, skills y STOP).
 - **Limpieza**: cada script mata Gazebo y sus nodos antes de arrancar y al cerrar; `ps -eo cmd | grep -c "[g]z-sim"` = 0.
 

@@ -15,7 +15,7 @@ Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cort
 | Robot | TurtleBot3 Burger |
 | Modelo | **CORTEX v4-lite congelado** |
 | Mapas | **3 casas reales** (CC BY 4.0) con mundo Gazebo, `site.yaml` y mapa de paredes |
-| Pruebas | **108 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
+| Pruebas | **124 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
 | Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
 
 Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
@@ -62,7 +62,7 @@ entrenamiento. Cambiar de mapa no cambia una línea de código.
 | CORTEX v4-lite | **Completo y congelado** | `cortex/runs/cortex-v4-lite/REPORT.md` |
 | Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
 | Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
-| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 108 tests, `docs/evidence/` |
+| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 124 tests, `docs/evidence/` |
 | Exploración de mapa desconocido | **Completa** | fronteras + A* + barrido, [guía](docs/EXPLORATION.md) |
 | Nombrado gráfico de habitaciones | **Completo** | GUI + sitio ARV + vocabulario CORTEX |
 | Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
@@ -115,7 +115,7 @@ Construir y probar:
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 77 tests ... OK
+# Ran 124 tests ... OK
 ```
 
 Demo completa (casa 1 ya mapeada):
@@ -252,7 +252,7 @@ ARV/
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 108 tests in 0.0XXs
+# Ran 124 tests in 0.0XXs
 # OK
 ```
 

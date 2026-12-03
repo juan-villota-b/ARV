@@ -488,6 +488,12 @@ class ExplorerParams:
     utility_distance_m: float = 2.0
     info_radius_cells: int = 12
     min_known_free_cells: int = 40
+    # Prefer the front-right opening when two frontiers have a similar
+    # information/cost score. This is the user's "always to the right" rule,
+    # but only as a tie-break: a pure right-hand wall follower can loop in open
+    # rooms and is slower than a frontier utility with commitment.
+    right_hand_bias: float = 0.20
+    forward_bias: float = 0.10
 
 
 @dataclass
@@ -608,7 +614,9 @@ class FrontierExplorer:
                 return True
         return False
 
-    def _candidates(self, grid: Grid, pose: tuple[float, float], now: float) -> list[Target]:
+    def _candidates(
+        self, grid: Grid, pose: tuple[float, float, float], now: float
+    ) -> list[Target]:
         frontiers = find_frontiers(
             grid,
             min_size=self.params.min_frontier_cells,
@@ -631,14 +639,32 @@ class FrontierExplorer:
             path = None
             used_margin = margins[0]
             for margin in margins:
-                path = plan_path(grid, pose, frontier.cell, margin=margin)
+                path = plan_path(grid, (pose[0], pose[1]), frontier.cell, margin=margin)
                 if path is not None:
                     used_margin = margin
                     break
             if path is None:
                 continue
             goal = path[-1]
-            utility = frontier.gain / (1.0 + distance / self.params.utility_distance_m)
+            path_length = sum(
+                math.hypot(b[0] - a[0], b[1] - a[1])
+                for a, b in zip(path, path[1:])
+            )
+            utility = frontier.gain / (
+                1.0 + path_length / self.params.utility_distance_m
+            )
+            # Front-right preference: negative bearing is clockwise/right.
+            bearing = math.atan2(goal[1] - pose[1], goal[0] - pose[0])
+            delta = math.atan2(
+                math.sin(bearing - pose[2]), math.cos(bearing - pose[2])
+            )
+            right = max(0.0, -math.sin(delta))
+            ahead = max(0.0, math.cos(delta))
+            utility *= (
+                1.0
+                + self.params.right_hand_bias * right
+                + self.params.forward_bias * ahead
+            )
             # Hysteresis: keep heading toward the same area instead of
             # oscillating between two similar frontiers.
             if self._last_goal is not None and now - self._last_goal_at < self.params.blacklist_seconds:
@@ -708,7 +734,7 @@ class FrontierExplorer:
                         stats=self.stats(grid, now),
                     )
 
-        candidates = self._candidates(grid, (pose[0], pose[1]), now)
+        candidates = self._candidates(grid, pose, now)
         if candidates:
             best = candidates[0]
             self._target = best

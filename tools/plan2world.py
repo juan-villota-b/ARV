@@ -260,44 +260,33 @@ def _room_kind(name: str) -> str:
     return "room"
 
 
+LARGE_BEDROOM_M2 = 12.0
+
+
 def _furniture(room: dict) -> list[tuple[float, float, float, float, float, str]]:
-    """Visual furniture relative to the room centre: (dx, dy, w, d, h, color)."""
+    """Minimal visual furniture: wardrobe, plus a bed in large bedrooms.
+
+    The live LiDAR sees visual furniture even though it is not in the wall map.
+    Large sofas, tables, counters and bathroom fixtures made corridors and room
+    goals look blocked, so the map keeps only wardrobes and a bed in bedrooms
+    with at least ``LARGE_BEDROOM_M2`` square metres. Everything else is empty.
+    """
     kind = _room_kind(room["name"])
     w, d = room.get("size", [2.0, 2.0])
-    if kind == "bedroom":
-        return [
-            (0.0, -0.15, min(1.5, w * 0.55), min(2.0, d * 0.55), 0.55, "fabric"),
-            (-w / 2 + 0.55, d / 2 - 0.35, 0.9, 0.5, 1.8, "wood"),
-        ]
-    if kind == "living":
-        return [
-            (0.0, d / 2 - 0.55, min(1.9, w * 0.55), 0.8, 0.75, "fabric"),
-            (0.0, 0.0, 0.9, 0.6, 0.45, "wood"),
-            (0.0, -d / 2 + 0.25, 1.2, 0.22, 0.55, "dark"),
-        ]
-    if kind == "kitchen":
-        return [
-            (0.0, d / 2 - 0.35, min(1.9, w * 0.75), 0.6, 0.9, "white"),
-            (-w / 2 + 0.45, -d / 2 + 0.45, 0.7, 0.7, 1.7, "metal"),
-        ]
-    if kind == "bath":
-        return [
-            (-w / 2 + 0.45, -d / 2 + 0.45, 0.42, 0.6, 0.45, "white"),
-            (w / 2 - 0.45, d / 2 - 0.35, 0.6, 0.4, 0.8, "white"),
-            (w / 2 - 0.55, -d / 2 + 0.55, 0.9, 0.9, 0.06, "metal"),
-        ]
-    if kind == "dining":
-        return [
-            (0.0, 0.0, min(1.5, w * 0.55), min(0.95, d * 0.45), 0.75, "wood"),
-        ]
-    if kind == "office":
-        return [
-            (0.0, d / 2 - 0.4, min(1.3, w * 0.55), 0.6, 0.75, "wood"),
-            (0.0, d / 2 - 0.95, 0.5, 0.5, 0.5, "dark"),
-        ]
-    if kind == "patio":
-        return [(0.0, 0.0, 0.5, 0.5, 0.8, "green")]
-    return []
+    if kind != "bedroom":
+        return []
+    wardrobe = (-w / 2 + 0.55, d / 2 - 0.35, 0.9, 0.5, 1.8, "wood")
+    if w * d < LARGE_BEDROOM_M2:
+        return [wardrobe]
+    bed = (
+        0.0,
+        -0.15,
+        min(1.5, w * 0.55),
+        min(2.0, d * 0.55),
+        0.55,
+        "fabric",
+    )
+    return [bed, wardrobe]
 
 
 def furniture_placements(plan: dict) -> list[tuple[float, float, float, float, float, str, str]]:
