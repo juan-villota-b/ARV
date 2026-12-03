@@ -34,15 +34,15 @@ class CanonicalIdTests(unittest.TestCase):
             "baño 1": "bano_1",
             "Baño 2": "bano_2",
             "bano2": "bano_2",
-            "hab 1": "habitacion_1",
-            "Habitación 2": "habitacion_2",
-            "cuarto": "habitacion",
-            "dormitorio 3": "habitacion_3",
+            "hab 1": "dormitorio_1",
+            "Habitación 2": "dormitorio_2",
+            "cuarto": "dormitorio_1",
+            "dormitorio 3": "dormitorio_3",
             "cocina": "cocina",
-            "corredor": "corredor",
-            "pasillo": "corredor",
-            "sala de estar": "sala",
-            "living": "sala",
+            "corredor": "pasillo_1",
+            "pasillo": "pasillo_1",
+            "sala de estar": "sala_comedor",
+            "living": "sala_comedor",
             "comedor": "comedor",
             "cuarto de juguetes": "cuarto_de_juguetes",
         }
@@ -85,6 +85,15 @@ class AliasTests(unittest.TestCase):
         with self.assertRaises(NamingError):
             site_dict(labels)
 
+    def test_lone_second_bathroom_is_rejected(self) -> None:
+        labels = LabelSet(
+            house="casa",
+            map_yaml="maps/casa.yaml",
+            rooms=[RoomLabel("baño 2", 1.0, 1.0)],
+        )
+        with self.assertRaises(NamingError):
+            site_dict(labels)
+
     def test_reserved_home_alias_is_rejected(self) -> None:
         labels = LabelSet(
             house="casa",
@@ -117,13 +126,14 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(site["name"], "casa-prueba")
         self.assertEqual(site["start_world"], [4.21, 3.74, 0.0])
         self.assertIn("home", site["waypoints"])
-        self.assertEqual(set(site["waypoints"]) - {"home"}, {place["id"] for place in cortex["places"]})
+        self.assertEqual(set(site["waypoints"]), {place["id"] for place in cortex["places"]})
         for place in cortex["places"]:
             self.assertEqual(
                 place["aliases"], site["waypoints"][place["id"]]["aliases"]
             )
         home_aliases = set(site["waypoints"]["home"]["aliases"])
         self.assertEqual(home_aliases, set(HOME_ALIASES))
+        self.assertIn("home", {place["id"] for place in cortex["places"]})
 
     def test_saved_files_load_and_resolve_user_phrases(self) -> None:
         labels = self.make_labels()
@@ -143,12 +153,38 @@ class ExportTests(unittest.TestCase):
             )
             self.assertEqual(site.resolve("ve al baño 2").name, "bano_2")
             self.assertEqual(site.resolve("ve a la cocina").name, "cocina")
-            self.assertEqual(site.resolve("la habitación 1").name, "habitacion_1")
-            self.assertEqual(site.resolve("el corredor").name, "corredor")
+            self.assertEqual(site.resolve("la habitación 1").name, "dormitorio_1")
+            self.assertEqual(site.resolve("el corredor").name, "pasillo_1")
             self.assertEqual(site.resolve("casa").name, "home")
             self.assertIsNone(site.resolve("ve a la oficina"))
             data = json.loads(cortex_path.read_text(encoding="utf-8"))
-            self.assertEqual(len(data["places"]), 5)
+            self.assertEqual(len(data["places"]), 6)
+
+    def test_cortex_exporter_and_labeler_share_the_same_vocabulary(self) -> None:
+        import importlib.util
+
+        labels = self.make_labels()
+        spec = importlib.util.spec_from_file_location(
+            "site_to_cortex", ROOT / "tools" / "site_to_cortex.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as temporary:
+            site_path = Path(temporary) / "site_casa.yaml"
+            cortex_path = Path(temporary) / "site_casa.json"
+            save(
+                labels,
+                site_path=site_path,
+                cortex_path=cortex_path,
+                map_path=ROOT / "maps" / "msd-040a1411-piso-compacto_gt.yaml",
+            )
+            exported = module.export(site_path, output=cortex_path)
+            data = json.loads(Path(exported).read_text(encoding="utf-8"))
+        self.assertEqual(
+            [place["id"] for place in data["places"]],
+            ["home", "cocina", "bano_1", "bano_2", "dormitorio_1", "pasillo_1"],
+        )
 
     def test_json_round_trip_keeps_the_gui_project(self) -> None:
         labels = self.make_labels()

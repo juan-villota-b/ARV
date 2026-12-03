@@ -25,10 +25,13 @@ from arv_explore.naming import (
     canonical_id,
     load_labels,
     room_aliases,
-    save as save_contract,
     save_labels,
+    save_site,
     validate,
 )
+
+SAFE_CLEARANCE_M = 0.25
+INVALID_POINT_MESSAGE = "ese punto está en pared/mueble/desconocido"
 
 COMMON_NAMES = (
     "cocina",
@@ -89,14 +92,48 @@ def image_to_world(grid: Grid, column: float, row: float) -> tuple[float, float]
     return (x, y)
 
 
-def snap_to_free(grid: Grid, x: float, y: float) -> tuple[float, float] | None:
-    """Snap a click to the closest known-free cell (never label a wall)."""
-    cell = grid.nearest_clear(
-        *grid.world_to_cell(x, y), radius=10, margin=1
-    )
-    if cell is None:
-        return None
-    return grid.cell_to_world(*cell)
+def _safe_margin(grid: Grid) -> int:
+    return max(1, math.ceil(SAFE_CLEARANCE_M / grid.resolution))
+
+
+def safe_point(
+    grid: Grid,
+    x: float,
+    y: float,
+    *,
+    max_snap_m: float = 0.15,
+) -> tuple[tuple[float, float] | None, str]:
+    """Validate a click as a legal waypoint.
+
+    The point must be known free and keep 0.25 m (5 cells at 0.05) of
+    clearance, so the robot never gets a goal inside a wall, furniture or
+    unknown space. A click may snap at most 0.15 m to account for pixel
+    quantisation; otherwise it is rejected and the user must choose again.
+    """
+    if not (grid.in_bounds(*grid.world_to_cell(x, y))):
+        return None, "ese punto está fuera del mapa explorado"
+    cell = grid.world_to_cell(x, y)
+    if not grid.is_free(*cell):
+        return None, INVALID_POINT_MESSAGE
+    margin = _safe_margin(grid)
+    if grid.is_clear(*cell, margin):
+        return grid.cell_to_world(*cell), ""
+    radius = max(1, math.ceil(max_snap_m / grid.resolution))
+    snapped = grid.nearest_clear(*cell, radius=radius, margin=margin)
+    if snapped is None:
+        return None, INVALID_POINT_MESSAGE
+    snapped_x, snapped_y = grid.cell_to_world(*snapped)
+    if math.hypot(snapped_x - x, snapped_y - y) > max_snap_m + 1e-9:
+        return None, INVALID_POINT_MESSAGE
+    return (snapped_x, snapped_y), ""
+
+
+def validate_room_points(grid: Grid, labels: LabelSet) -> None:
+    """Raise ``NamingError`` for any waypoint outside known free space."""
+    for room in labels.rooms:
+        point, reason = safe_point(grid, room.x, room.y)
+        if point is None:
+            raise NamingError(f"{room.name}: {reason}")
 
 
 def render_preview(
@@ -392,11 +429,10 @@ class LabelApp:
         ):
             return
         try:
-            save_contract(
-                self.labels,
-                site_path=site_path,
-                cortex_path=cortex_path,
-                map_path=self.map_path,
+            validate_room_points(self.grid, self.labels)
+            save_site(self.labels, site_path=site_path, map_path=self.map_path)
+            export_cortex(
+                Path(self.device["repo_root"]), site_path, cortex_path
             )
             save_labels(self.labels, self.device["project"])
             render_preview(
@@ -541,6 +577,21 @@ class RoomDialog:
 # ---------------------------------------------------------------------------
 
 
+def export_cortex(repo_root: Path, site_path: Path, cortex_path: Path) -> Path:
+    """Call the single CORTEX exporter used by the rest of the repository."""
+    import importlib.util
+
+    script = repo_root / "tools" / "site_to_cortex.py"
+    if not script.exists():
+        raise NamingError(f"CORTEX exporter not found: {script}")
+    spec = importlib.util.spec_from_file_location("arv_site_to_cortex", script)
+    if spec is None or spec.loader is None:
+        raise NamingError(f"cannot load CORTEX exporter: {script}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.export(site_path, output=cortex_path)
+
+
 def find_repo_root(start: Path | None = None) -> Path:
     here = (start or Path.cwd()).resolve()
     for candidate in (here, *here.parents):
@@ -635,21 +686,23 @@ def main(argv: list[str] | None = None) -> int:
         "site": Path(args.site) if args.site else site_path,
         "cortex": Path(args.cortex) if args.cortex else cortex_path,
         "project": Path(args.project) if args.project else project_path,
+        "repo_root": str(repo_root),
     }
 
     if args.headless:
+        grid = _load_map(map_path)
         validate(labels)
+        try:
+            validate_room_points(grid, labels)
+        except NamingError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
         if not args.preview:
             preview = Path(device["project"]).with_suffix(".png")
         else:
             preview = Path(args.preview)
-        grid = _load_map(map_path)
-        save_contract(
-            labels,
-            site_path=device["site"],
-            cortex_path=device["cortex"],
-            map_path=map_path,
-        )
+        save_site(labels, site_path=device["site"], map_path=map_path)
+        export_cortex(repo_root, device["site"], device["cortex"])
         save_labels(labels, device["project"])
         render_preview(grid, labels, preview)
         print(f"site={device['site']}")

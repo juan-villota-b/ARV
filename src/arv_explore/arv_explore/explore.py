@@ -42,19 +42,28 @@ def yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:
     return math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
 
 
-def front_min_range(scan: LaserScan, half_angle_deg: float = 25.0) -> float | None:
-    """Closest valid reading in the front sector, in metres."""
+def sector_min_range(
+    scan: LaserScan,
+    center_deg: float = 0.0,
+    half_angle_deg: float = 25.0,
+) -> float | None:
+    """Closest valid reading in a sector, in metres."""
     if scan is None or not scan.ranges:
         return None
+    center = math.radians(center_deg)
     half = math.radians(half_angle_deg)
     best = math.inf
     angle = scan.angle_min
     for value in scan.ranges:
-        if -half <= angle <= half and math.isfinite(value):
+        if abs(wrap_angle(angle - center)) <= half and math.isfinite(value):
             if value >= scan.range_min:
                 best = min(best, float(value))
         angle += scan.angle_increment
     return None if best == math.inf else best
+
+
+def front_min_range(scan: LaserScan, half_angle_deg: float = 25.0) -> float | None:
+    return sector_min_range(scan, 0.0, half_angle_deg)
 
 
 class Explore(Node):
@@ -62,21 +71,21 @@ class Explore(Node):
         super().__init__("explore")
         # Exploration law.
         self.declare_parameter("min_frontier_cells", 4)
-        self.declare_parameter("clearance_cells", 3)
+        self.declare_parameter("clearance_cells", 5)
         self.declare_parameter("fallback_clearance_cells", 2)
         self.declare_parameter("reach_tolerance_m", 0.30)
         self.declare_parameter("max_goal_age_s", 90.0)
         self.declare_parameter("blacklist_seconds", 30.0)
         self.declare_parameter("min_known_free_cells", 40)
         # Motion.
-        self.declare_parameter("linear_speed", 0.14)
-        self.declare_parameter("angular_speed", 0.90)
+        self.declare_parameter("linear_speed", 0.12)
+        self.declare_parameter("angular_speed", 0.75)
         self.declare_parameter("spin_turns", 1.0)
-        self.declare_parameter("spin_speed", 0.65)
+        self.declare_parameter("spin_speed", 0.50)
         self.declare_parameter("initial_spin_turns", 1.0)
         self.declare_parameter("front_guard_m", 0.18)
         self.declare_parameter("reach_point_m", 0.12)
-        self.declare_parameter("settle_s", 5.0)
+        self.declare_parameter("settle_s", 6.0)
         self.declare_parameter("start_delay_s", 2.0)
         self.declare_parameter("stuck_timeout_s", 15.0)
         self.declare_parameter("max_runtime_s", 900)
@@ -227,6 +236,54 @@ class Explore(Node):
         self.stop()
         return rotated >= target * 0.95
 
+    def _rotate_angle(self, angle: float, speed: float = 0.6, timeout: float = 4.0) -> bool:
+        """Rotate a signed angle in place, without translating."""
+        if abs(angle) < 1e-3:
+            return True
+        sign = 1.0 if angle >= 0 else -1.0
+        target = abs(angle)
+        pose = self._pose()
+        if pose is None:
+            return False
+        previous = pose[2]
+        rotated = 0.0
+        deadline = time.monotonic() + timeout
+        while rotated < target and time.monotonic() < deadline and rclpy.ok():
+            self.cmd_pub.publish(self._twist(0.0, sign * speed))
+            rclpy.spin_once(self, timeout_sec=0.05)
+            pose = self._pose()
+            if pose is None:
+                break
+            rotated += abs(wrap_angle(pose[2] - previous))
+            previous = pose[2]
+        self.stop()
+        return rotated >= target - 0.08
+
+    def _drive_straight(self, distance: float, speed: float = 0.10) -> bool:
+        """Short guarded straight segment used for local obstacle escapes."""
+        if abs(distance) < 1e-3:
+            return True
+        start = self._pose()
+        if start is None:
+            return False
+        sign = 1.0 if distance > 0 else -1.0
+        target = abs(distance)
+        deadline = time.monotonic() + 6.0
+        while rclpy.ok() and time.monotonic() < deadline:
+            pose = self._pose()
+            if pose is None:
+                break
+            if math.hypot(pose[0] - start[0], pose[1] - start[1]) >= target:
+                self.stop()
+                return True
+            clearance = sector_min_range(self._scan, 0.0 if sign > 0 else 180.0, 30.0)
+            if clearance is not None and clearance < float(self.get_parameter("front_guard_m").value):
+                break
+            self.cmd_pub.publish(self._twist(sign * speed, 0.0))
+            rclpy.spin_once(self, timeout_sec=0.05)
+        self.stop()
+        return False
+
     def _drive_point(self, x: float, y: float) -> tuple[str, str]:
         """Drive to one waypoint. Returns (result, reason)."""
         linear_speed = float(self.get_parameter("linear_speed").value)
@@ -236,6 +293,7 @@ class Explore(Node):
         stuck_timeout = float(self.get_parameter("stuck_timeout_s").value)
         last_progress = time.monotonic()
         last_distance = math.inf
+        blocked_attempts = 0
         while rclpy.ok():
             pose = self._pose()
             if pose is None:
@@ -259,8 +317,32 @@ class Explore(Node):
                 continue
             clearance = self._front_clearance()
             if clearance is not None and clearance < guard and abs(error) < 0.45:
-                self.stop()
-                return "blocked", f"obstacle {clearance:.2f} m ahead"
+                if blocked_attempts >= 3:
+                    self.stop()
+                    return "blocked", f"obstacle {clearance:.2f} m ahead"
+                # Do not fail on the first chair leg: look at both sides and
+                # turn toward the freer one, then retry the same route.
+                left = sector_min_range(self._scan, 70.0, 35.0)
+                right = sector_min_range(self._scan, -70.0, 35.0)
+                left = -1.0 if left is None else left
+                right = -1.0 if right is None else right
+                turn = 0.7 if left >= right else -0.7
+                self.get_logger().info(
+                    f"obstacle {clearance:.2f} m ahead; turning {turn:+.1f} rad"
+                )
+                if blocked_attempts == 0:
+                    rear = sector_min_range(self._scan, 180.0, 30.0)
+                    if rear is None or rear > 0.28:
+                        self._drive_straight(-0.18, speed=0.08)
+                if not self._rotate_angle(turn, speed=0.6, timeout=4.0):
+                    self.stop()
+                    return "blocked", "could not turn away"
+                # Move a little toward the free side so the same chair leg is
+                # not directly ahead again; the next loop re-aims at the route.
+                self._drive_straight(0.20, speed=0.10)
+                blocked_attempts += 1
+                last_progress = time.monotonic()
+                continue
             angular = max(-angular_speed, min(angular_speed, 1.5 * error))
             linear = linear_speed * max(0.35, 1.0 - abs(error) / 0.9)
             self.cmd_pub.publish(self._twist(linear, angular))
@@ -276,6 +358,13 @@ class Explore(Node):
                 continue
             result, reason = self._drive_point(x, y)
             if result != "ok":
+                pose = self._pose()
+                distance = math.inf if pose is None else math.hypot(x - pose[0], y - pose[1])
+                # A frontier is a region, not a single point: stopping 0.5 m
+                # short and sweeping still observes the room safely.
+                if result in {"blocked", "stuck"} and index == len(path) - 1 and distance < 0.60:
+                    self.stop()
+                    return "ok", f"frontier close enough ({distance:.2f} m)"
                 return result, reason
         self.stop()
         return "ok", "path complete"
@@ -342,7 +431,7 @@ class Explore(Node):
         last_mode = ""
         while rclpy.ok():
             if time.monotonic() - started > max_runtime:
-                self.get_logger().warn("exploration timeout; stopping")
+                self.get_logger().warning("exploration timeout; stopping")
                 self._finished_reason = "timeout"
                 break
             pose = self._pose()

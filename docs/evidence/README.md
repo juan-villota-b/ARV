@@ -33,3 +33,7 @@ Verification date for the two test logs: **2026-12-02**.
 | `house2_goto.log` | same stack, house 2 map, `GOTO cocina` succeeded |
 | `house1_goto_final.log` | house 1 GOTO after the Nav2 filter fix; succeeded |
 | `known_issue_house2_nav2.log` | house 2 demo attempt with an old Nav2 lifecycle issue; documented limitation |
+| `cortex_room_names.log` | the generated site vocabulary resolves `baño 2` to `bano_2`, `hab 1` to `dormitorio_1`, an arbitrary room to its own id, and rejects a lone `baño 2` when only `bano_1` exists |
+| `exploration_<casa>.json` / `.md` | frontier run on that house: coverage against the reference map, per-room coverage, origin offset and trajectory length |
+| `exploration_<casa>_trajectory.jsonl` | sampled `map` poses of the exploration run |
+| `exploration_<casa>.log` | explorer node log: frontiers, sweeps, blacklists and final state |

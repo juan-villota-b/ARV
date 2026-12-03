@@ -75,21 +75,31 @@ _STEMS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("bano", "banio", "aseo", "wc", "servicio", "bathroom", "toilette"),
     ),
     (
-        "habitacion",
+        "dormitorio",
         (
+            "dormitorio",
             "habitacion",
             "hab",
             "cuarto",
-            "dormitorio",
             "pieza",
             "bedroom",
             "recamara",
         ),
     ),
     ("cocina", ("cocina", "kitchen", "cocina comedor")),
-    ("sala", ("sala", "sala de estar", "living", "living room")),
+    (
+        "sala_comedor",
+        (
+            "sala",
+            "sala de estar",
+            "living",
+            "living room",
+            "sala comedor",
+            "sala-comedor",
+        ),
+    ),
     ("comedor", ("comedor", "dining room")),
-    ("corredor", ("corredor", "pasillo", "hall", "corridor")),
+    ("pasillo", ("corredor", "pasillo", "hall", "corridor")),
     ("entrada", ("entrada", "recibidor", "foyer")),
     ("patio", ("patio", "jardin", "balcon", "terraza", "balcony", "garden")),
     ("oficina", ("oficina", "estudio", "despacho", "office")),
@@ -104,11 +114,11 @@ _STEMS: tuple[tuple[str, tuple[str, ...]], ...] = (
 # Aliases whose spelling differs from the stem key but is common in Spanish.
 _SPELLING: dict[str, tuple[str, ...]] = {
     "bano": ("baño", "bano"),
-    "habitacion": ("habitación", "habitacion"),
+    "dormitorio": ("habitación", "habitacion", "dormitorio", "cuarto"),
     "cocina": ("cocina",),
-    "sala": ("sala", "sala de estar"),
+    "sala_comedor": ("sala", "sala de estar", "sala comedor", "living"),
     "comedor": ("comedor",),
-    "corredor": ("corredor", "pasillo", "hall"),
+    "pasillo": ("corredor", "pasillo", "hall"),
     "entrada": ("entrada", "recibidor"),
     "patio": ("patio", "jardín", "jardin", "balcón", "balcon", "terraza"),
     "oficina": ("oficina", "estudio", "despacho"),
@@ -116,6 +126,11 @@ _SPELLING: dict[str, tuple[str, ...]] = {
     "lavanderia": ("lavandería", "lavanderia", "cuarto de lavado"),
     "garaje": ("garaje", "garage", "cochera"),
 }
+
+# Rooms that a house numbers even when the user types the bare name. Existing
+# ARV sites use bano_1, dormitorio_1 and pasillo_1; keeping that convention
+# makes the generated site compatible with them.
+_NUMBERED_DEFAULT = {"bano", "dormitorio", "pasillo"}
 
 _NUMBER = re.compile(r"^(?P<stem>.*?)\s*(?P<number>\d{1,2})$")
 
@@ -146,13 +161,21 @@ def _split_stem(name: str) -> tuple[str, str, str | None]:
 
 
 def canonical_id(name: str) -> str:
-    """Stable ASCII waypoint key for a human name."""
+    """Stable ASCII waypoint key for a human name.
+
+    ``hab 1`` -> ``dormitorio_1``, ``baño`` -> ``bano_1`` and
+    ``corredor`` -> ``pasillo_1`` because that is the naming already used by
+    the three house sites. A bare ``baño 2`` without ``baño 1`` is rejected by
+    :func:`validate`; it never falls back to the only bathroom.
+    """
     stem, hint, number = _split_stem(name)
+    if number is None and stem in _NUMBERED_DEFAULT:
+        number = "1"
     base = stem or slugify(hint)
     return f"{base}_{number}" if number else base
 
 
-_FEMININE = {"habitacion", "cocina", "sala", "lavanderia", "oficina", "entrada", "terraza"}
+_FEMININE = {"cocina", "sala_comedor", "lavanderia", "oficina", "entrada", "terraza"}
 
 
 def _article(canonical: str) -> str:
@@ -177,7 +200,10 @@ def _aliases_for_stem(
     generic: bool,
 ) -> list[str]:
     """Aliases for one name, optionally including the unnumbered synonyms."""
-    aliases: list[str] = [" ".join(str(name).split())]
+    aliases: list[str] = [
+        canonical_id(name),
+        " ".join(str(name).split()),
+    ]
     if _ascii(name) != name:
         aliases.append(_ascii(name))
     aliases.extend(_article_alias(name, canonical))
@@ -195,6 +221,14 @@ def _aliases_for_stem(
         for spelling in spellings:
             aliases.append(f"{spelling} {number}")
             aliases.append(f"{spelling}{number}")
+    elif canonical in _NUMBERED_DEFAULT:
+        aliases.extend(spellings)
+        for spelling in spellings:
+            aliases.append(f"{spelling} 1")
+            aliases.append(f"{spelling}1")
+        articles = dict.fromkeys((canonical, *_SPELLING.get(canonical, ())))
+        for spelling in articles:
+            aliases.append(f"{_article(canonical)} {spelling}")
     elif generic:
         aliases.extend(spellings)
         # Spanish article only for Spanish spellings, never for "la kitchen".
@@ -267,6 +301,26 @@ def validate(labels: LabelSet) -> None:
                     f"alias {alias!r} belongs to both {owner!r} and {room.name!r}"
                 )
             alias_owner[key] = room.name
+    # A numbered room must have its lower numbers. "baño 2" alone is a typo
+    # or a room outside the mapped house; it must never fall back to baño 1.
+    numbered: dict[str, list[int]] = {}
+    for room in labels.rooms:
+        stem, _hint, _number = _split_stem(room.name)
+        if stem not in _NUMBERED_DEFAULT:
+            continue
+        identifier = canonical_id(room.name)
+        suffix = identifier.rsplit("_", 1)[-1]
+        if suffix.isdigit():
+            numbered.setdefault(stem, []).append(int(suffix))
+    for stem, numbers in numbered.items():
+        highest = max(numbers)
+        missing = [number for number in range(1, highest + 1) if number not in numbers]
+        if missing:
+            raise NamingError(
+                f"{stem} {missing[0]} is missing: a house cannot have {stem} {highest} "
+                f"without {stem} {missing[0]}"
+            )
+
     # "home" is added by the exporter: it must not collide with a user label.
     for key in HOME_ALIASES:
         owner = alias_owner.get(normalize_name(key))
@@ -314,24 +368,43 @@ def site_dict(
     return data
 
 
-def cortex_dict(labels: LabelSet) -> dict[str, Any]:
-    """CORTEX place vocabulary for the same rooms and aliases."""
-    validate(labels)
+def cortex_dict_from_site(site: dict[str, Any]) -> dict[str, Any]:
+    """CORTEX vocabulary from a site dictionary.
+
+    This is the single implementation used by ``tools/site_to_cortex.py`` and
+    by the labeler: both halves always see the same ids and aliases, including
+    ``home`` and the underscore spelling (``bano_1``) that a person may type.
+    """
     places = []
-    for room in labels.rooms:
-        places.append(
-            {
-                "id": canonical_id(room.name),
-                "aliases": room_aliases(room, labels.rooms),
-            }
-        )
+    for name, entry in (site.get("waypoints") or {}).items():
+        aliases = [str(alias) for alias in (entry.get("aliases") or ())]
+        seen: set[str] = set()
+        unique = []
+        for alias in aliases:
+            key = " ".join(alias.casefold().split())
+            if key and key not in seen:
+                seen.add(key)
+                unique.append(alias)
+        # Older sites do not list the underscore/spaced id; add it only when
+        # missing, without reordering the aliases the site author chose.
+        for fallback in (str(name), str(name).replace("_", " ")):
+            key = " ".join(fallback.casefold().split())
+            if key and key not in seen:
+                seen.add(key)
+                unique.append(fallback)
+        places.append({"id": str(name), "aliases": unique})
     return {
         "description": (
-            "Generado por tools/label_rooms.py desde los nombres que el usuario "
-            "puso sobre el mapa explorado; no requiere reentrenar CORTEX."
+            "Generado por tools/site_to_cortex.py desde los nombres del sitio; "
+            "CORTEX los resuelve sin reentrenar."
         ),
         "places": places,
     }
+
+
+def cortex_dict(labels: LabelSet) -> dict[str, Any]:
+    """CORTEX place vocabulary for the same rooms and aliases."""
+    return cortex_dict_from_site(site_dict(labels))
 
 
 def _relative_map(site_path: Path, map_path: Path) -> str:
@@ -341,20 +414,17 @@ def _relative_map(site_path: Path, map_path: Path) -> str:
         return str(map_path.resolve())
 
 
-def save(
+def save_site(
     labels: LabelSet,
     *,
     site_path: str | Path,
-    cortex_path: str | Path,
     map_path: str | Path | None = None,
-) -> tuple[Path, Path]:
-    """Write the ARV site and the CORTEX vocabulary. Returns both paths."""
+) -> Path:
+    """Write only the ARV site; the CORTEX export is a separate shared tool."""
     validate(labels)
     site_path = Path(site_path)
-    cortex_path = Path(cortex_path)
     map_path = Path(map_path) if map_path is not None else Path(labels.map_yaml)
     site_path.parent.mkdir(parents=True, exist_ok=True)
-    cortex_path.parent.mkdir(parents=True, exist_ok=True)
     data = site_dict(labels, map_path=_relative_map(site_path, map_path))
     site_path.write_text(
         yaml.safe_dump(
@@ -365,12 +435,25 @@ def save(
         ),
         encoding="utf-8",
     )
+    return site_path
+
+
+def save(
+    labels: LabelSet,
+    *,
+    site_path: str | Path,
+    cortex_path: str | Path,
+    map_path: str | Path | None = None,
+) -> tuple[Path, Path]:
+    """Write the ARV site and the CORTEX vocabulary (same shared builder)."""
+    site_path = save_site(labels, site_path=site_path, map_path=map_path)
+    cortex_path = Path(cortex_path)
+    cortex_path.parent.mkdir(parents=True, exist_ok=True)
     cortex_path.write_text(
         json.dumps(cortex_dict(labels), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return site_path, cortex_path
-
 
 # ---------------------------------------------------------------------------
 # JSON round trip (GUI project file and headless mode)

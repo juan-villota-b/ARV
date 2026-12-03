@@ -449,7 +449,7 @@ def plan_path(
 
 
 def resample_world(
-    points: Sequence[tuple[float, float]], spacing: float = 0.30
+    points: Sequence[tuple[float, float]], spacing: float = 0.35
 ) -> list[tuple[float, float]]:
     """Keep start and goal and roughly one point every ``spacing`` metres."""
     if len(points) <= 2:
@@ -475,7 +475,7 @@ class ExplorerParams:
     """Tunables of the frontier law. All distances are metres."""
 
     min_frontier_cells: int = 4
-    clearance_cells: int = 3
+    clearance_cells: int = 5
     # A lower margin is only used when explicitly enabled: the Burger radius is
     # 0.105 m, so 2 cells (0.10 m) is below the body and unsafe by default.
     fallback_clearance_cells: int = 0

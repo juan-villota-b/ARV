@@ -109,19 +109,30 @@ waypoints:
     aliases: [cocina, la cocina, kitchen]
   bano_1:
     pose: [-3.03, -2.75, 0.0]
-    aliases: [baño 1, bano 1, aseo 1, wc 1, ...]
+    aliases: [bano_1, baño 1, bano 1, aseo 1, wc 1, ...]
   bano_2:
     pose: [3.20, 3.20, 0.0]
-    aliases: [baño 2, bano 2, aseo 2, wc 2, ...]
-  habitacion_1:
+    aliases: [bano_2, baño 2, bano 2, aseo 2, wc 2, ...]
+  dormitorio_1:
     pose: [-1.95, 2.95, 0.0]
-    aliases: [habitación 1, habitacion 1, hab 1, cuarto 1, dormitorio 1, ...]
+    aliases: [dormitorio_1, habitación 1, hab 1, cuarto 1, dormitorio 1, ...]
+  pasillo_1:
+    pose: [-0.40, -0.30, 0.0]
+    aliases: [pasillo_1, corredor, pasillo, hall, ...]
 ```
 
-El `id` es ASCII y estable (`bano_2`, `habitacion_1`); los alias conservan la
-tilde y las palabras que la persona usa. Si la casa tiene dos baños, el alias
-genérico `baño` no se exporta para ninguno de los dos: sería ambiguo. Si solo
-hay uno, `baño`, `aseo`, `wc` y `servicio` resuelven a ese lugar.
+El `id` es ASCII y estable (`bano_2`, `dormitorio_1`, `pasillo_1`,
+`sala_comedor`) y coincide con el que ya usan los tres sitios de las casas. Los
+alias conservan la tilde y las palabras que la persona usa. Si la casa tiene dos
+baños, el alias genérico `baño` no se exporta para ninguno de los dos: sería
+ambiguo. Si solo hay uno, `baño`, `aseo`, `wc` y `servicio` resuelven a ese
+lugar.
+
+Cada clic se valida contra el mapa SLAM: la celda debe ser libre conocida, con
+0.25 m (5 celdas a 0.05 m) de holgura y dentro del contorno explorado. Si el
+clic cae en pared, mueble o desconocido, la GUI muestra
+«ese punto está en pared/mueble/desconocido», no lo guarda y pide otro punto.
+Un `baño 2` sin `baño 1` se rechaza; nunca se manda al único baño.
 
 ## 4. CORTEX
 
@@ -161,8 +172,8 @@ cortex/configs/site_<casa>.json` arranca el servicio con ese vocabulario y
   habitaciones; exige que **todas** las celdas libres de la verdad terminen
   conocidas y que la ruta no cruce paredes.
 - `test/test_naming.py`: ids para `baño 1`, `baño 2`, `hab 1`, `cocina`,
-  `corredor`; alias sin ambigüedad; sitio y CORTEX con ids idénticos; ida y
-  vuelta YAML/JSON.
+  `corredor`; alias sin ambigüedad; numeración consecutiva (`baño 2` sin
+  `baño 1` falla); sitio y CORTEX con ids idénticos; ida y vuelta YAML/JSON.
 - `test/test_report.py`: cobertura, desfase de origen y geometría de la GUI.
 - `docs/evidence/exploration_<casa>.json` y `.md`: cobertura de la corrida real
   en Gazebo, por cuarto, y longitud de la trayectoria.

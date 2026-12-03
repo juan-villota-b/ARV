@@ -99,15 +99,36 @@ class LabelGeometryTests(unittest.TestCase):
             self.assertAlmostEqual(back[0], x)
             self.assertAlmostEqual(back[1], y)
 
-    def test_click_snaps_to_free_space(self) -> None:
-        from arv_explore.labeler import snap_to_free
+    def test_click_on_a_wall_is_rejected(self) -> None:
+        from arv_explore.labeler import INVALID_POINT_MESSAGE, safe_point
 
         grid = make_grid()
-        # A world point on the outer wall snaps to a free cell inside.
-        snapped = snap_to_free(grid, 0.0, 0.0)
-        self.assertIsNotNone(snapped)
-        self.assertGreater(snapped[0], 0.0)
-        self.assertGreater(snapped[1], 0.0)
+        point, reason = safe_point(grid, 0.0, 0.0)
+        self.assertIsNone(point)
+        self.assertEqual(reason, INVALID_POINT_MESSAGE)
+
+    def test_safe_click_keeps_the_clearance(self) -> None:
+        from arv_explore.labeler import SAFE_CLEARANCE_M, safe_point
+
+        grid = make_grid()
+        point, reason = safe_point(grid, 0.75, 0.75)
+        self.assertEqual(reason, "")
+        self.assertIsNotNone(point)
+        cell = grid.world_to_cell(*point)
+        self.assertGreaterEqual(grid.clearance_m(*cell), SAFE_CLEARANCE_M)
+
+    def test_site_with_a_wall_waypoint_is_rejected(self) -> None:
+        from arv_explore.labeler import validate_room_points
+        from arv_explore.naming import LabelSet, NamingError, RoomLabel
+
+        grid = make_grid()
+        labels = LabelSet(
+            house="test",
+            map_yaml="map.yaml",
+            rooms=[RoomLabel("sala", 0.0, 0.0)],
+        )
+        with self.assertRaises(NamingError):
+            validate_room_points(grid, labels)
 
     def test_preview_is_written(self) -> None:
         from arv_explore.labeler import render_preview

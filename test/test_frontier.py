@@ -184,7 +184,7 @@ class ExplorationLawTests(unittest.TestCase):
         pose = (1.0, 2.5, 0.0)
         reveal(known, truth, pose[0], pose[1])
         explorer = FrontierExplorer(
-            ExplorerParams(min_frontier_cells=3, clearance_cells=3, fallback_clearance_cells=2)
+            ExplorerParams(min_frontier_cells=3, clearance_cells=5, fallback_clearance_cells=0)
         )
         now = 0.0
         spins = 0

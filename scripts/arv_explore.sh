@@ -35,7 +35,10 @@ WORLD="$ARV_ROOT/src/arv_bringup/worlds/$HOUSE.sdf"
 EXPLORED="$ARV_ROOT/maps/${HOUSE}_explored"
 TRAJECTORY="$ARV_RUN_DIR/trajectory.jsonl"
 [ -f "$WORLD" ] || arv_die "world not found: $WORLD (run tools/plan2world.py)"
-[ -f "$SITE" ] || arv_die "site not found: $SITE (needed only to place the robot at the entrance)"
+if [ ! -f "$SITE" ]; then
+  arv_log "site not found: $SITE; the robot starts at the world origin (pass a site to set the entrance)"
+  SITE=""
+fi
 
 SIM_PGID=""
 SLAM_PGID=""
@@ -83,15 +86,14 @@ set +e
 timeout "$TIMEOUT" ros2 run arv_explore explore --ros-args \
   -p use_sim_time:=true \
   -p trajectory_path:="$TRAJECTORY" \
-  -p max_runtime_s:="$TIMEOUT" \
+  -p max_runtime_s:="$((TIMEOUT - 10))" \
   -p min_frontier_cells:=4 \
   | tee "$ARV_RUN_DIR/explore.log"
 EXPLORE_CODE=${PIPESTATUS[0]}
 set -e
 
 if [ "$EXPLORE_CODE" -ne 0 ]; then
-  arv_log "exploration did not finish (code $EXPLORE_CODE); logs in $ARV_RUN_DIR"
-  exit "$EXPLORE_CODE"
+  arv_log "exploration did not finish cleanly (code $EXPLORE_CODE); saving the partial map for evidence"
 fi
 
 arv_log "saving explored SLAM map to $EXPLORED.yaml"
@@ -109,7 +111,9 @@ cp "$ARV_RUN_DIR/explore.log" "$ARV_ROOT/docs/evidence/exploration_${HOUSE}.log"
 REFERENCE="$ARV_ROOT/maps/${HOUSE}_gt.yaml"
 [ -f "$REFERENCE" ] || REFERENCE="$ARV_ROOT/maps/${HOUSE}.yaml"
 if [ -f "$REFERENCE" ]; then
-  arv_log "coverage report against $REFERENCE"
+  arv_log "map quality (wall alignment) and coverage against $REFERENCE"
+  python3 "$ARV_ROOT/tools/map_quality.py" "$EXPLORED.yaml" --json \
+    >"$ARV_ROOT/docs/evidence/exploration_${HOUSE}_quality.json" 2>/dev/null || true
   python3 "$ARV_ROOT/tools/exploration_report.py" \
     --explored "$EXPLORED.yaml" \
     --reference "$REFERENCE" \
@@ -123,4 +127,7 @@ arv_log "explored map ready: $EXPLORED.yaml"
 if [ "$LABEL" = "true" ]; then
   arv_log "opening the room labelling GUI"
   python3 "$ARV_ROOT/tools/label_rooms.py" --map "$EXPLORED.yaml" --house "$HOUSE"
+fi
+if [ "$EXPLORE_CODE" -ne 0 ]; then
+  exit "$EXPLORE_CODE"
 fi
