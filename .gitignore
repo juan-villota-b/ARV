@@ -18,6 +18,19 @@ docs/maps/_test*.png
 src/arv_bringup/worlds/_test.sdf
 src/arv_bringup/materials/_test*.png
 
+# Artefactos generados por explorar/nombrar (se regeneran en cada corrida)
+maps/*_explored.pgm
+maps/*_explored.yaml
+maps/*_explored.ready
+maps/labels/
+sites/site_*_nombres.yaml
+cortex/configs/site_*_nombres.json
+
+# Presentación Slidev (el PDF final sí se versiona)
+presentation/node_modules/
+presentation/dist/
+presentation/.slidev/
+
 # Modelos entrenados: se versionan a propósito (ver PLAN.md §10)
 
 # Editor / SO

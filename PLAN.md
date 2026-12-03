@@ -3,6 +3,11 @@
 **Versión 2.0 · 2026-11-08.** Reemplaza el plan anterior (v1), que tenía tres datos verificados como
 incorrectos y asumía un calendario que no cierra.
 
+> **Nota de cierre (2026-12-03).** El modelo CORTEX se incorporó al repositorio
+> en `cortex/` y el flujo final se documenta en `README.md`. Este plan conserva
+> las decisiones y el calendario originales; los números de pruebas y el estado
+> vigente están en el README y en `docs/evidence/`.
+
 ARV ejecuta sobre un robot simulado las órdenes que **CORTEX** entiende. Este repositorio contiene el
 robot: ROS 2, Nav2, SLAM, el sitio y las habilidades. No contiene el modelo de lenguaje.
 

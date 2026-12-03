@@ -7,7 +7,7 @@ re-ejecutaron el **2026-12-02**. Los logs crudos están en [`docs/evidence/`](ev
 
 ```bash
 cd ARV
-scripts/arv_build.sh                       # colcon build + 125 tests
+scripts/arv_build.sh                       # colcon build + 127 tests
 scripts/arv_demo.sh start msd-040a1411-piso-compacto
 scripts/arv_console.sh                     # consola interactiva: prompt arv>
 #   /status   pose, lugar cercano y estado
@@ -122,7 +122,7 @@ El modelo congelado a veces clasifica «abrí la puerta» como una habilidad vá
 
 ## Mapa de navegación de la casa 1
 
-Tras el rediseño visual de los mundos, el mapa de navegación de la casa 1 es el **mapa de referencia** (`maps/msd-040a1411-piso-compacto.yaml`, 10.8×11.2 m); el mapa SLAM anterior se conserva como `_slam_old`. La ruta de mapeo SLAM histórica completó 6 lugares:
+Tras el rediseño visual de los mundos, el mapa de navegación de la casa 1 es el **mapa de referencia** (`maps/msd-040a1411-piso-compacto.yaml`, 10.8×11.2 m). La ruta de mapeo SLAM histórica completó 6 lugares:
 
 ```text
 [map_route] navigating to dormitorio_1 ... reached (status 4)
@@ -178,7 +178,7 @@ La consola publica en `/arv/text` y espera el acuse del bridge antes de salir; s
 
 | Suite | Resultado | Log |
 |---|---|---|
-| ARV (`test/`) | **125 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
+| ARV (`test/`) | **127 tests, OK** | [`evidence/arv_tests.log`](evidence/arv_tests.log) |
 | End-to-end casa 1 | **PASS** (STOP 0.39 ms) | [`evidence/e2e_msd-040a1411-piso-compacto.log`](evidence/e2e_msd-040a1411-piso-compacto.log) |
 | CORTEX (`cortex/tests/`) | **179 tests, OK** (torch 2.15.0+cpu) | [`evidence/cortex_tests.log`](evidence/cortex_tests.log) |
 | Mapas | 3 mapas válidos, `ok=True` | [`evidence/map_validation.txt`](evidence/map_validation.txt) |
@@ -186,7 +186,7 @@ La consola publica en `/arv/text` y espera el acuse del bridge antes de salir; s
 
 ## Limitaciones conocidas
 
-1. **Casas 2 y 3**: la ruta de mapeo por odometría + A* se ejecutó, pero en la casa 2 se detuvo en una habitación y SLAM acumuló una rotación en el pasillo. Para navegar en esas casas se usa el mapa de referencia (`maps/<slug>.yaml`, copia del `_gt`). La casa 1 también usa el mapa de referencia tras el rediseño; el SLAM viejo quedó como `_slam_old`.
+1. **Casas 2 y 3**: la ruta de mapeo por odometría + A* se ejecutó, pero en la casa 2 se detuvo en una habitación y SLAM acumuló una rotación en el pasillo. Para navegar en esas casas se usa el mapa de referencia (`maps/<slug>.yaml`, copia del `_gt`). La casa 1 también usa el mapa de referencia tras el rediseño; la imagen del SLAM viejo queda como evidencia en `docs/maps/msd-040a1411-piso-compacto_slam.png`.
 2. **Casas 2/3**: el GOTO de la casa 2 se verificó sobre el mapa de referencia
    (`house2_goto.log`, `house3_demo.log`). Las rutas de mapeo completaron 5/5 y 7/7
    lugares, pero los mapas SLAM salieron rotados (44.72° en la casa 3); `tools/map_quality.py`

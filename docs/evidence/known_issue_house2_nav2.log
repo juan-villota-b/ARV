@@ -1,68 +1,0 @@
-[sent] ve a la cocina
-[plan] 1 step(s): ['GOTO']
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=GOTO nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[result] GOTO: failed  Nav2 result status None
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   
-[status] skill=idle nearest=home pose=(0.00, -0.00, -0.00) stopped=0   

@@ -1,30 +1,31 @@
-# ARV — robot que obedece órdenes en español
+# ARV — CORTEX entiende, ARV actúa
 
-**CORTEX entiende, ARV actúa.** Proyecto final de Robótica (UNAL Manizales, Semestre VIII):
-un TurtleBot3 Burger simulado en Gazebo Sim que recibe una orden en español, la convierte
-en un contrato JSON, resuelve el lugar contra un mapa y ejecuta una habilidad determinista.
+<div align="center">
 
-Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cortex/`) y
-**ARV** (robot, mapas, navegación y habilidades). El plan completo está en [`PLAN.md`](PLAN.md).
+<img src="docs/media/banner.svg" alt="ARV: plano, ruta y robot" width="100%" />
 
-| Dato | Valor |
-|---|---|
-| Estado | **CORTEX congelado + ARV implementado y demostrado** |
-| Corte | 2026-12-02 |
-| Simulador | Gazebo Sim 10.5 (`gz sim`), ROS 2 Lyrical |
-| Robot | TurtleBot3 Burger |
-| Modelo | **CORTEX v4-lite congelado** |
-| Mapas | **3 casas reales** (CC BY 4.0) con mundo Gazebo, `site.yaml` y mapa de paredes |
-| Pruebas | **125 unit tests ARV OK** + **179 tests CORTEX OK** (verificado 2026-12-02) |
-| Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
+**Navegación autónoma en español, 100 % local, sobre ROS 2 y Gazebo.**
 
-Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
-[arquitectura](docs/ARCHITECTURE.md) · [exploración y nombrado](docs/EXPLORATION.md) ·
-[demo y evidencia](docs/DEMO.md) · [flujo explorar → nombrar → navegar](docs/APP.md)
+[![ROS 2](https://img.shields.io/badge/ROS_2-Lyrical-1f3a5f?style=flat-square)](https://docs.ros.org/)
+[![Gazebo](https://img.shields.io/badge/Gazebo_Sim-10.5-b4532a?style=flat-square)](https://gazebosim.org/)
+[![Tests](https://img.shields.io/badge/tests-306_OK-3f6b53?style=flat-square)](#pruebas)
+[![IA local](https://img.shields.io/badge/IA-local_·_sin_nube-1f3a5f?style=flat-square)](#por-qué-cortex)
+
+[**Video · mapeo autónomo (7:22)**](https://www.youtube.com/watch?v=9y8qmBGDqDk) ·
+[**Video · navegación por voz**](https://www.youtube.com/watch?v=1ngp6zhQDaE) ·
+[**Diapositivas**](presentation/) ·
+[**Repositorio**](https://github.com/juan-villota-b/ARV)
+
+</div>
 
 ---
 
-## 1. Qué es
+## Qué es
+
+ARV es un **TurtleBot3 Burger** simulado en Gazebo que recibe una orden en español,
+la convierte en un contrato JSON y ejecuta una habilidad determinista sobre un mapa.
+El proyecto final de Robótica (UNAL Manizales, Semestre VIII) cierra el lazo completo:
+**lenguaje → intención → pose → ruta → movimiento**.
 
 ```text
  orden en español
@@ -41,48 +42,58 @@ Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
                                                │ task_manager                 │
                                                │  place → pose (site.yaml)    │
                                                │  afordancias + rangos        │
-                                               │  cola, PAUSE/RESUME, STOP    │
+                                               │  A* + memoria de obstáculos  │
                                                └───────┬──────────────┬───────┘
                                                        │              │
-                                             /cmd_vel  │              │ NavigateToPose
+                                             /cmd_vel  │              │ /arv/route
                                                        ▼              ▼
                                                   Gazebo        Nav2 + AMCL
 ```
 
-La decisión de diseño central: **el robot no entiende lenguaje**. CORTEX le entrega una
-pose. Los nombres de los lugares son configuración (`sites/site_<casa>.yaml`), no
-entrenamiento. Cambiar de mapa no cambia una línea de código.
+La decisión de diseño central: **el robot no entiende lenguaje**. CORTEX le entrega
+una pose. Los nombres de los lugares son configuración (`sites/site_<casa>.yaml`),
+no entrenamiento. Cambiar de casa no cambia una línea de código.
 
 ---
 
-## 2. Estado actual
+## Por qué CORTEX
 
-| Componente | Estado | Evidencia |
-|---|---|---|
-| CORTEX v4-lite | **Completo y congelado** | `cortex/runs/cortex-v4-lite/REPORT.md` |
-| Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
-| Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
-| `arv_core` (contrato, sitio, planner, skills) | **Completo** | 125 tests, `docs/evidence/` |
-| Exploración de mapa desconocido | **Completa** | fronteras + A* + barrido, [guía](docs/EXPLORATION.md) |
-| Nombrado gráfico de habitaciones | **Completo** | GUI + sitio ARV + vocabulario CORTEX |
-| Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
-| Mapas de 3 casas reales | **Generados** | `docs/MAPS.md`, `docs/maps/*_gazebo.png` |
-| Mapeo SLAM casa 1 | **Completo** | 186×188 celdas, 6 lugares, `_slam.png` |
-| Navegación AMCL/Nav2 casa 1 | **Completo** | GOTO, APPROACH, RETURN_HOME, PATROL |
-| Ruta planificada (A\*) | **Implementada** | A\* desde cualquier pose + Nav2 de respaldo |
-| Habilidades deterministas | **13 + SPIN** | `docs/DEMO.md` |
-| STOP en tiempo real | **0.26–0.36 ms** | `docs/evidence/final_arv.log` |
-| Limpieza de Gazebo | **Verificada** | `scripts/arv_kill.sh`, `pgrep` = 0 |
-| Casas 2/3 | Mapas listos; GOTO verificado en 2 y 3; mapas SLAM rotados rechazados | `house2_goto.log`, `house3_demo.log` |
-| Extensión ARV | **SPIN** (además de las 13 habilidades del contrato v1.1.0) | `docs/DEMO.md` |
+Una CNN de caracteres de **330 431 parámetros**, 2 705 palabras, 3 cláusulas y 13
+habilidades. No es un LLM: es un parser supervisado, pequeño y cuantizable.
+
+| Dato | Valor |
+|---|---:|
+| Parámetros | **330 431** |
+| Pesos fp32 | 1 290.75 KiB |
+| Pesos int8 | **322.69 KiB** |
+| Latencia host (batch 1) | 1.6 ms media · 5.2 ms p95 |
+| Latencia por TCP | 13–45 ms |
+| Exactitud de estructura · humano limpio | **0.899** |
+| Status · humano limpio | 0.990 |
+| Skill F1 · humano | **1.000** |
+| 561 frases ciegas | **534 correctas = 95.2 %** |
+
+**¿Por qué una red y no reglas?** Porque la gente no habla en comandos: dice
+«andá a la sala y después volvé», «acercate al baño», «date cinco vueltas», o
+escribe `bano`, `bñao`, `salaa`. Un ASR agrega ruido, elisiones y sustituciones.
+Con reglas, cada sinónimo, typo o composición es una regla nueva; con la red, la
+misma intención se generaliza desde ejemplos. Lo determinista no desaparece:
+`STOP`, los rechazos y el fast path siguen siendo reglas. **La red entiende; las
+reglas protegen.**
+
+> El modelo se exporta a **int8 (322.69 KiB)**: los pesos entran en un ESP32-S3
+> con PSRAM y el runtime completo pide menos de 1 MiB. La medición embebida es
+> trabajo futuro; lo medido es 1.6 ms en CPU host. La inferencia puede vivir en el
+> robot, no en un servidor: sin latencia de red, sin cuota y sin mandar audio o
+> datos de la casa a la nube.
 
 ---
 
-## 3. Las tres casas
+## Las tres casas
 
-Planos reales del dataset **Modified Swiss Dwellings (enriched)**, CC BY 4.0, con geometría
-vectorial en metros. Cada casa tiene su mundo Gazebo, su preview 2D, su screenshot de
-Gazebo, su mapa de ocupación y su `site.yaml`.
+Planos reales del dataset **Modified Swiss Dwellings (enriched)**, CC BY 4.0:
+geometría vectorial en metros de apartamentos suizos. Cada casa tiene su mundo
+Gazebo, su mapa de ocupación, su `site.yaml` y sus nombres humanos.
 
 | Casa | Huella | Habitaciones | Preview | Gazebo |
 |---|---|---|---|---|
@@ -90,15 +101,120 @@ Gazebo, su mapa de ocupación y su `site.yaml`.
 | `msd-0869a4d4-piso-balcones` | 9.9 × 12.1 m | 6 | [PNG](docs/maps/msd-0869a4d4-piso-balcones.png) | [PNG](docs/maps/msd-0869a4d4-piso-balcones_gazebo.png) |
 | `msd-3b8fe289-piso-5d` | 10.6 × 10.9 m | 8 | [PNG](docs/maps/msd-3b8fe289-piso-5d.png) | [PNG](docs/maps/msd-3b8fe289-piso-5d_gazebo.png) |
 
-El **mapa 2D** no usa áreas de color: dibuja los muros y **un punto por
-habitación** con su nombre (`cocina`, `baño`, `sala`, `corredor`,
-`habitación 1`, …) y su coordenada `(x, y)` en el frame `map`. Los mundos de
-Gazebo usan un suelo neutro. Detalle, fuentes y decisiones de simulación:
-[`docs/MAPS.md`](docs/MAPS.md).
+Los nombres viven en el sitio, no en el modelo:
+
+```text
+home · sala · cocina · corredor · baño · habitación 1 · habitación 2
+(ids: sala_comedor, pasillo_1, bano_1, dormitorio_1, dormitorio_2)
+```
+
+El **mapa 2D** dibuja los muros y un punto por habitación con su nombre y su
+coordenada `(x, y)` en el frame `map`. La resolución es **0.05 m/celda**; la casa 1
+ocupa 216 × 224 celdas (10.8 × 11.2 m). Detalle en [`docs/MAPS.md`](docs/MAPS.md).
 
 ---
 
-## 4. Arranque rápido
+## Exploración y navegación
+
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=9y8qmBGDqDk">
+<img src="docs/media/video_mapeo.jpg" alt="Mapeo autónomo en RViz y Gazebo" width="82%" />
+</a>
+
+<sub><strong>Mapeo autónomo (7:22).</strong> RViz a la izquierda; Gazebo a la derecha.</sub>
+
+</div>
+
+### Explorar sin mapa
+
+`arv_explore` implementa una ley de **fronteras**: celdas libres que tocan lo
+desconocido. No hay una ruta fija por habitaciones.
+
+1. Detecta y agrupa fronteras; descarta ruido de SLAM.
+2. Elige la celda con **más holgura** —el centro del hueco de la puerta, no una
+   esquina—; la distancia solo desempata.
+3. Planifica A* sobre lo conocido, probando holguras de 5/2/1 celdas.
+4. Puntúa novedad, profundidad y proporción de espacio abierto.
+5. Se detiene solo cuando no queda ninguna frontera alcanzable.
+
+El mapa lo construye `slam_toolbox` asíncrono (4 Hz, sin loop closing, alineado a
+los ejes). La corrida de evidencia recorrió **188.53 m** en **1 704 muestras** y
+cubrió **68.4 %** de las celdas libres de referencia; la sala quedó parcial porque
+la meta de frontera se eligió en una esquina del marco. Esa causa se corrigió: la
+meta ahora es el **centro de la puerta**. El mapa de navegación final usa el plano
+de referencia; el mapa explorado se regenera en cada corrida.
+
+### Navegar sin pegarse a las paredes
+
+- **A\*** sobre la grilla de ocupación con costo suave de **eje medial**: prefiere
+  el centro del pasillo (20 celdas ≈ 1.0 m), no el borde.
+- Holgura dura de 8 celdas y mínimo continuo de **0.35 m**.
+- Seguidor *pure pursuit* con carrot de **0.32 m**, ganancia de rumbo 1.1, giro
+  máximo 0.7 rad/s y parada de seguridad a **0.24 m** del LiDAR.
+- `Nav2` + `AMCL` localizan; la ruta A* se publica en **`/arv/route`** para verla
+  en RViz. Nav2 queda como respaldo.
+- Rutas verificadas: baño **4.62 m**, sala **6.14 m**, vuelta a casa **2.55 m**.
+
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=1ngp6zhQDaE">
+<img src="docs/media/video_navegacion.jpg" alt="Navegación por comandos de voz" width="82%" />
+</a>
+
+<sub><strong>Navegación por comandos de voz en español.</strong> RViz con mapa, láser y ruta.</sub>
+
+</div>
+
+### Un armario aparece en la ruta
+
+El robot no necesita un mapa nuevo: el LiDAR detecta el objeto, el `task_manager`
+lo guarda como un disco transitorio y **replanifica A\*** hacia la misma meta.
+
+```bash
+# coordenadas del mapa (las mismas de la línea roja)
+scripts/arv_obstacle.sh add -2.55 -2.70
+scripts/arv_obstacle.sh list
+scripts/arv_obstacle.sh remove armario_<nombre>
+scripts/arv_obstacle.sh clear
+```
+
+El armario por defecto mide **0.6 × 0.6 × 1.8 m**, tiene colisión y es visible.
+La meta no cambia; cambia la ruta.
+
+---
+
+## Voz local con Whisper
+
+El demo de voz usa **Whisper (OpenAI)** para pasar audio a texto; el texto entra a
+CORTEX. Todo corre en la máquina.
+
+```text
+micrófono → Whisper (STT local) → texto en español → CORTEX → JSON → ARV
+```
+
+**¿Por qué Whisper?** Es multilingüe y fuerte en español con acentos y ruido;
+puntúa y separa frases, así el texto llega listo para el parser; y se ejecuta
+local y se cuantiza a int8. No hay API, no hay cuota y el audio no sale de la casa.
+Vosk es más liviano pero menos robusto; la nube resuelve precisión a cambio de
+latencia, costo y privacidad.
+
+```bash
+python3 -m venv ~/venvs/whisper
+. ~/venvs/whisper/bin/activate
+pip install faster-whisper sounddevice
+
+# modelos: tiny 39M · base 74M · small 244M · medium 769M
+# en el robot: faster-whisper, compute_type="int8"
+```
+
+En una Raspberry Pi 5 entra `small`; en una Pi 4 conviene `base`. Whisper **solo
+transcribe**; la comprensión sigue siendo de CORTEX. Esa separación permite cambiar
+micrófono, modelo o idioma sin tocar la navegación.
+
+---
+
+## Arranque rápido
 
 Requisitos: ROS 2 Lyrical, `gz sim` 10.5, `nav2_bringup`, `slam_toolbox`,
 `turtlebot3_gazebo`, `ros_gz_*`. El venv de CORTEX se crea una vez:
@@ -115,83 +231,40 @@ Construir y probar:
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 125 tests ... OK
+# Ran 127 tests ... OK
 ```
 
-Flujo completo de una casa nueva en un solo comando:
+Mapear una casa desde cero (Gazebo + RViz en vivo):
 
 ```bash
-scripts/arv_all.sh
-# opcional: scripts/arv_all.sh <house> <timeout_s>
+scripts/arv_flow.sh explore msd-040a1411-piso-compacto --rviz --gui --timeout=1800
+# guarda maps/<casa>_explored.yaml/.pgm y la evidencia en docs/evidence/
 ```
 
-Interfaz gráfica primero (mapa en vivo, Gazebo y consola):
+Navegar con el mapa y el sitio de la casa:
 
 ```bash
-scripts/arv_app.sh
-```
-
-Demo completa (casa 1 ya mapeada):
-
-```bash
-scripts/arv_demo.sh start msd-040a1411-piso-compacto          # headless
-scripts/arv_demo.sh start msd-040a1411-piso-compacto --gui    # + ventana Gazebo
+scripts/arv_flow.sh navigate msd-040a1411-piso-compacto --gui
 scripts/arv_console.sh
-# o el test end-to-end completo:
-scripts/arv_e2e.sh msd-040a1411-piso-compacto
+# dentro:  ve a la sala
+#          acercate al baño
+#          andá a la sala y después volvé
+#          pará
 ```
 
-RViz (en otra terminal), con la ruta A* en `/arv/route`:
-
-```bash
-source /opt/ros/lyrical/setup.bash
-source install/setup.bash
-rviz2 -d install/arv_bringup/share/arv_bringup/rviz/arv.rviz \
-      --ros-args -p use_sim_time:=true
-# el Path ya apunta a /arv/route (no uses /plan: Nav2 publica el suyo)
-```
-
-Órdenes de ejemplo:
-
-```text
-¿dónde estás?
-girá noventa grados a la izquierda
-avanzá medio metro
-ve a la sala
-andá a la sala y después volvé
-acercate al baño
-girá hasta mirar la cocina
-avanzá hasta que veas algo
-date cinco vueltas
-patrullá la sala y la cocina dos veces
-andá a la sala, la cocina y el baño
-abrí la puerta          ← rechazo
-pará                    ← cero en < 1 ms
-```
-
-Una orden suelta sin consola:
+Una orden suelta:
 
 ```bash
 scripts/arv_console.sh --once "ve a la cocina" --wait 40
-scripts/arv_demo.sh stop
+scripts/arv_flow.sh stop
 ```
 
-Si cerrás la ventana de Gazebo, la simulación sigue; reabrí solo la GUI con
+Si cerrás la ventana de Gazebo, la simulación sigue; reabrí solo el cliente con
 `scripts/arv_gui.sh`.
-
-Mapear una casa desde cero:
-
-```bash
-scripts/arv_mapping.sh msd-040a1411-piso-compacto
-# guarda maps/<casa>.pgm/.yaml y docs/maps/<casa>_slam.png
-```
-
-> Regla del proyecto: **nunca** abrir Gazebo sin ejecutar antes `scripts/arv_kill.sh`
-> (o `scripts/arv_sim.sh stop`). Los scripts ya lo hacen al arrancar y al cerrar.
 
 ---
 
-## 5. Habilidades
+## Habilidades
 
 | Habilidad | Ejecuta | Frase típica |
 |---|---|---|
@@ -200,122 +273,108 @@ scripts/arv_mapping.sh msd-040a1411-piso-compacto
 | `RETREAT` | `/cmd_vel` + odometría | retrocedé medio metro |
 | `MOVE_UNTIL` | `/cmd_vel` + LiDAR | avanzá hasta que veas algo |
 | `TURN_UNTIL` | mapa + odometría | girá hasta mirar la cocina |
-| `GOTO` | A\* sobre el mapa + odometría; Nav2 de respaldo | ve a la cocina |
+| `GOTO` | A\* sobre el mapa; Nav2 de respaldo | ve a la cocina |
 | `APPROACH` | A\* + odometría; Nav2 de respaldo | acercate al baño |
 | `RETURN_HOME` | A\* al inicio; Nav2 de respaldo | volvé |
-| `PATROL` | rutas A\* × repeticiones | patrullá la sala y la cocina dos veces |
+| `PATROL` | rutas A\* × repeticiones | patrullá la sala y la cocina |
 | `PAUSE` / `RESUME` | cancelar + reemitir | esperá / seguí |
-| `STOP` | cancelar todo | pará |
+| `STOP` | cancelar todo + cero | pará |
 | `STATUS` | pose + lugar cercano | ¿dónde estás? |
 | `SPIN` | N vueltas (extensión ARV) | date cinco vueltas |
 
-`STOP` y las acciones imposibles (`abrí`, `agarrá`, `subí`, …) **no pasan por el modelo**.
-La tabla de evidencias, con la salida real de cada orden, está en [`docs/DEMO.md`](docs/DEMO.md).
+`STOP` y las acciones imposibles (`abrí`, `agarrá`, `subí`, …) **no pasan por el
+modelo**. Evidencia de cada orden en [`docs/DEMO.md`](docs/DEMO.md).
 
 ---
 
-## 6. Resultados de CORTEX
-
-Exactitud de **estructura completa** (toda la salida coincide, no una cabeza suelta).
-Pesos `runs/cortex-v4-lite`, semilla 2026. Fuente:
-[`cortex/runs/cortex-v4-lite/REPORT.md`](cortex/runs/cortex-v4-lite/REPORT.md).
-
-| Split | Estructura | Estado | Intent |
-|---|---:|---:|---:|
-| test sintético | 0,8241 | 0,8970 | 0,9827 |
-| humano limpio | **0,8990** | 0,9899 | 0,9596 |
-| humano + typos | 0,6869 | 0,7576 | 0,7980 |
-| humano + ruido leve | 0,8485 | 0,9495 | 0,9394 |
-| humano + ruido moderado | 0,7576 | 0,8990 | 0,9192 |
-| humano + ruido fuerte | 0,6970 | 0,8485 | 0,8687 |
-
-`skill` F1 humano: **1,0000** · 561 frases ciegas: **534 correctas = 0,952**.
-Latencia host batch 1: ~1,6 ms media, p95 ~5,2 ms (CPU); por TCP, 13–45 ms.
-
-**Límites declarados:** las órdenes de tres comandos son la clase más débil; `conf` está
-calibrada sobre el corpus y en frases humanas es sobreconfiada, por lo que `status` y la
-validación de ARV mandan. `MOVE_UNTIL` y las rutas de tres lugares se resuelven en el
-fast path determinista de ARV; `abrí la puerta` se rechaza en ARV.
-
----
-
-## 7. Estructura del repositorio
+## Estructura del repositorio
 
 ```text
 ARV/
-├── PLAN.md                    # plan v2 del proyecto
 ├── README.md                  # este archivo
+├── PLAN.md                    # plan v2 del proyecto
 ├── cortex/                    # CORTEX: modelo congelado, contrato, tests
 ├── src/
 │   ├── arv_core/              # contrato, sitio, afordancias, planner, nodos
-│   ├── arv_bringup/           # launch, mundos, params Nav2/SLAM, config
-│   └── arv_explore/           # ruta de mapeo + A* sobre grilla
-├── tools/                     # plan2world, cortex_service, previews, map_info
-├── scripts/                   # build, sim, nav, mapping, demo, e2e, kill, preview
+│   ├── arv_bringup/           # launch, mundos, params Nav2/SLAM, RViz
+│   └── arv_explore/           # exploración de fronteras + A* sobre grilla
+├── tools/                     # plan2world, cortex_service, map_info, previews
+├── scripts/                   # build, sim, nav, mapping, demo, e2e, obstacle, kill
 ├── maps/
 │   ├── plans/*.json           # planos editables de las 3 casas
 │   ├── <casa>_gt.yaml/.pgm    # mapas de referencia
-│   └── <casa>.yaml/.pgm       # mapas de AMCL/Nav2 (SLAM o referencia)
+│   └── <casa>.yaml/.pgm       # mapas de AMCL/Nav2
 ├── sites/site_<casa>.yaml     # nombres → poses
 ├── docs/
 │   ├── ENVIRONMENT.md         # entorno verificado
 │   ├── MAPS.md                # las 3 casas y sus imágenes
 │   ├── ARCHITECTURE.md        # nodos, skills, mapeo
+│   ├── EXPLORATION.md         # ley de fronteras y sitio
 │   ├── DEMO.md                # órdenes y evidencia
-│   ├── evidence/              # logs crudos de la demo
+│   ├── evidence/              # logs crudos
 │   └── maps/                  # previews 2D y screenshots de Gazebo
-├── test/                      # tests puros (core, grilla, ruta, fronteras, nombres, cobertura)
+├── presentation/              # diapositivas Slidev + PDF
+├── test/                      # tests puros (core, grilla, ruta, fronteras, nombres)
 └── research/floorplans.json   # fuente de los planos reales
 ```
 
 ---
 
-## 8. Pruebas
+## Pruebas
 
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 125 tests in 0.0XXs
-# OK
+# Ran 127 tests ... OK
+
+cd cortex && .venv/bin/python -m unittest discover -s tests
+# Ran 179 tests ... OK
 ```
 
-Exploración de una casa sin mapa y nombrado de habitaciones:
+Cubren: validación del contrato, resolución de lugares y alias, afordancias y
+rangos, planner (GOTO, APPROACH, secuencias, PATROL, SPIN, rechazos), STOP por
+keyword, fast path (`N vueltas`, `MOVE_UNTIL`, repeticiones), cinemática, LiDAR,
+ruta A* sobre el mapa, seguidor de waypoints, fronteras y mapa.
+
+Integración real en Gazebo:
 
 ```bash
-scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=780
-scripts/arv_label.sh msd-040a1411-piso-compacto
-```
-
-Cubren: validación del contrato, resolución de lugares y alias, afordancias y rangos,
-planner (GOTO, APPROACH, secuencias, PATROL, SPIN, rechazos), STOP por keyword,
-fast path (`N vueltas`, `MOVE_UNTIL`, repeticiones), cinemática, LiDAR, ruta A* sobre el
-mapa (incluida la pose que sellaba Nav2) y el seguidor de waypoints con robot simulado.
-
-Integración (Gazebo real, sin mocks):
-
-```bash
-scripts/arv_mapping.sh msd-040a1411-piso-compacto
-scripts/arv_demo.sh start msd-040a1411-piso-compacto          # headless
-scripts/arv_demo.sh start msd-040a1411-piso-compacto --gui    # + ventana Gazebo
-scripts/arv_console.sh --once "ve a la sala" --wait 40
-scripts/arv_demo.sh stop
+scripts/arv_e2e.sh msd-040a1411-piso-compacto
+scripts/arv_nav_verify.sh
 ```
 
 ---
 
-## 9. Limitaciones y siguientes pasos
+## Limitaciones y trabajo futuro
 
-1. **Casas 2/3**: los mapas y sitios están listos; el mismo código navega en las casas 2 y
-   3 sobre el mapa de referencia (`house2_goto.log`, `house3_demo.log`). Las rutas de
-   mapeo completaron 5/5 y 7/7 lugares, pero los mapas SLAM salieron rotados; el gate de
-   calidad los rechaza y se usa el mapa de referencia. La casa 1 también usa el mapa de
-   referencia tras el rediseño visual; el SLAM viejo queda como `_slam_old`.
-   La exploración de fronteras ya está implementada en `docs/EXPLORATION.md`; queda
-   integrar el mapa explorado con la navegación por nombres y mejorar el SLAM de las
-   casas 2/3.
-2. **Modelo**: CORTEX no cubre todas las frases del plan; el fast path determinista cubre
-   las que faltan. Reentrenar CORTEX con `MOVE_UNTIL` y rutas de tres lugares es trabajo
-   futuro, no bloquea la demo.
-3. **Hardware**: todo es simulación. El ESP32-S3, int8 y la latencia embebida no se midieron.
-4. **CPU**: los nodos Python procesan el reloj de simulación; los mundos ya lo bajan a
-   250 Hz. CORTEX v4-lite responde en 13–45 ms por frase.
+1. **Hardware real.** Todo el movimiento es simulación. El siguiente hito es
+   TurtleBot3 físico + Raspberry Pi 5, con ROS 2 y el benchmark de CORTEX int8 en
+   ESP32-S3.
+2. **Exploración completa.** La ley de fronteras está implementada y probada en
+   simulación unitaria; la corrida de evidencia cubrió 68.4 % y sirvió para
+   encontrar el problema de la meta en la esquina de la puerta, ya corregido.
+   Falta una corrida larga que cierre el 100 % de la casa.
+3. **Voz.** Whisper local funciona para el demo; falta wake word, diálogo
+   multi-turno y confirmación antes de actuar.
+4. **Casas 2/3.** Los mapas y sitios están listos y `GOTO` está verificado; el
+   SLAM de esas casas salió rotado y el gate de calidad lo rechaza. Se usa el mapa
+   de referencia.
+5. **Asistente.** Memoria de la casa, rutinas y preguntas compuestas son el
+   siguiente paso natural, siempre con inferencia local.
+
+---
+
+## Créditos y licencias
+
+- **Planos:** [Modified Swiss Dwellings (enriched)](https://huggingface.co/datasets/philippds/modified-swiss-dwellings-enriched), CC BY 4.0.
+- **Libro:** Peter Corke, *Robotics, Vision and Control*, 3rd ed., Springer 2023.
+- **Stack:** ROS 2 Lyrical, Gazebo Sim 10.5, Nav2, AMCL, `slam_toolbox`, TurtleBot3.
+- **Modelo:** CORTEX v4-lite, congelado en `cortex/runs/cortex-v4-lite`.
+- **Videos:** [mapeo autónomo](https://www.youtube.com/watch?v=9y8qmBGDqDk) · [navegación por voz](https://www.youtube.com/watch?v=1ngp6zhQDaE).
+- **Presentación:** [`presentation/`](presentation/) (Slidev) y PDF exportado.
+
+<div align="center">
+
+**CORTEX entiende, ARV actúa.**
+
+</div>

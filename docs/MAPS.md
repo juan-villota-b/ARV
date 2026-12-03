@@ -61,7 +61,7 @@ verificado con un cilindro de prueba a 0.6 m (el frente pasó de 1.04 m a
 ![Vista Gazebo](maps/msd-040a1411-piso-compacto_gazebo.png)
 
 Lugares: `home`, `sala_comedor` (sala), `cocina`, `pasillo_1` (corredor),
-`bano_1` (baño), `dormitorio_1` (habitación 1), `dormitorio_2` (habitación 2).
+el baño (`bano_1`), la habitación 1 (`dormitorio_1`) y la habitación 2 (`dormitorio_2`).
 
 ### Casa 2 — `msd-0869a4d4-piso-balcones`
 
@@ -76,7 +76,7 @@ Lugares: `home`, `sala_comedor` (sala), `cocina`, `pasillo_1` (corredor),
 ![Vista Gazebo](maps/msd-3b8fe289-piso-5d_gazebo.png)
 
 Lugares: `home`, `pasillo_1` (corredor), `cocina`, `bano_1` (baño),
-`dormitorio_1`…`dormitorio_5` (habitación 1…5).
+las habitaciones 1…5 (`dormitorio_1`…`dormitorio_5`).
 
 ## Archivos por casa
 
@@ -116,8 +116,8 @@ occupied=4827 free=31251 unknown=12306, ok=True
 
 ![Mapa de navegación casa 1](maps/msd-040a1411-piso-compacto_gt.png)
 
-La ruta SLAM histórica (6 lugares, 186x188) se conserva como `*_slam_old.*` y su imagen sigue en
-[`maps/msd-040a1411-piso-compacto_slam.png`](maps/msd-040a1411-piso-compacto_slam.png). El rediseño de paredes/baranda hizo que el mapa viejo dejara de coincidir con el mundo; el mapa de referencia sí coincide y es el que usa AMCL/Nav2.
+La imagen del mapeo SLAM de la casa 1 se conserva en
+[`maps/msd-040a1411-piso-compacto_slam.png`](maps/msd-040a1411-piso-compacto_slam.png) como evidencia del algoritmo. El rediseño de paredes/baranda hizo que ese mapa dejara de coincidir con el mundo; el mapa de referencia sí coincide y es el que usa AMCL/Nav2.
 
 ## Casas 2 y 3: estado
 
@@ -130,7 +130,6 @@ Para navegar con el mismo código y el mismo `site.yaml`, el repositorio deja:
 
 - `maps/<slug>.yaml` = **mapa de referencia** para AMCL/Nav2 en las tres casas.
 - `maps/<slug>_gt.yaml` = mapa de paredes, idéntico al de referencia.
-- `maps/msd-040a1411-piso-compacto_slam_old.*` = SLAM histórico de la casa 1.
 
 El cambio de casa no toca código: solo `house:=<slug>` y `site:=sites/site_<slug>.yaml`.
 La navegación de la casa 2 sobre su mapa de referencia se verificó con

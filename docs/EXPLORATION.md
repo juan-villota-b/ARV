@@ -2,15 +2,15 @@
 
 Esta es la **primera etapa** del flujo de ARV: el robot llega a una casa de la
 que no tiene mapa, la recorre sola hasta cubrir todas las habitaciones, guarda
-el mapa SLAM y después el usuario pone los nombres reales sobre una interfaz
-gráfica. El resultado es un `site.yaml` de ARV y un vocabulario de CORTEX con
-los mismos identificadores, sin reentrenar el modelo.
+el mapa SLAM y después los nombres reales se escriben en un `site.yaml`. El
+resultado es un sitio de ARV y un vocabulario de CORTEX con los mismos
+identificadores, sin reentrenar el modelo.
 
 ```text
 Gazebo + SLAM          ley de fronteras              mapa .pgm/.yaml
      │                       │                              │
      └── /map, /scan ────────┤                              ▼
-                             └── /cmd_vel ──► robot    GUI de nombrado
+                             └── /cmd_vel ──► robot    site.yaml + CORTEX
                                                               │
                                           ┌───────────────────┴──────────────┐
                                           ▼                                  ▼
@@ -121,27 +121,13 @@ simulación corriendo en tu propio dominio, se puede usar directamente:
 ros2 launch arv_explore explore.launch.py house:=msd-040a1411-piso-compacto
 ```
 
-## 3. Nombrar los lugares
+## 3. El sitio: nombres → poses
 
-```bash
-scripts/arv_label.sh msd-040a1411-piso-compacto
-# o directamente:
-python3 tools/label_rooms.py --map maps/msd-040a1411-piso-compacto_explored.yaml
-```
-
-La ventana muestra el mapa explorado. Se hace clic en una habitación, se escribe
-el nombre que usa la persona (`cocina`, `baño 1`, `baño 2`, `hab 1`,
-`corredor`, `cuarto de juguetes`, …) y se guarda. La herramienta:
-
-- sugiere centros de habitación con una segmentación por anchura de puerta
-  (círculos azules `S1`, `S2`, …), solo como ayuda; el usuario decide el punto
-  y el nombre;
-- valida que no haya dos habitaciones con el mismo `id` ni alias ambiguos;
-- permite editar, borrar y volver a cargar el proyecto (`maps/labels/<casa>.json`);
-- escribe el sitio de ARV y el vocabulario de CORTEX con **los mismos ids y
-  alias**, y un PNG de evidencia.
-
-Ejemplo de salida para una casa:
+El robot no recibe la palabra «cocina»: recibe una pose en el frame `map`. La
+única fuente de nombres es `sites/site_<casa>.yaml`, escrito a mano o generado
+por `tools/plan2world.py` a partir del plano. Cada lugar tiene un `id` ASCII
+estable, una pose `(x, y, yaw)`, una tolerancia y una lista de alias que la
+persona puede decir.
 
 ```yaml
 waypoints:
@@ -149,35 +135,32 @@ waypoints:
     pose: [-2.54, 0.62, 0.0]
     aliases: [cocina, la cocina, kitchen]
   bano_1:
-    pose: [-3.03, -2.75, 0.0]
-    aliases: [bano_1, baño 1, bano 1, aseo 1, wc 1, ...]
-  bano_2:
-    pose: [3.20, 3.20, 0.0]
-    aliases: [bano_2, baño 2, bano 2, aseo 2, wc 2, ...]
+    pose: [-3.05, -2.74, 0.0]
+    aliases: [bano_1, baño, aseo, wc, baño 1, aseo 1]
   dormitorio_1:
     pose: [-1.95, 2.95, 0.0]
-    aliases: [dormitorio_1, habitación 1, hab 1, cuarto 1, dormitorio 1, ...]
+    aliases: [dormitorio_1, habitación 1, hab 1, cuarto 1]
   pasillo_1:
-    pose: [-0.40, -0.30, 0.0]
-    aliases: [pasillo_1, corredor, pasillo, hall, ...]
+    pose: [0.0, -0.02, 0.0]
+    aliases: [pasillo_1, corredor, pasillo, hall]
 ```
 
-El `id` es ASCII y estable (`bano_2`, `dormitorio_1`, `pasillo_1`,
-`sala_comedor`) y coincide con el que ya usan los tres sitios de las casas. Los
-alias conservan la tilde y las palabras que la persona usa. Si la casa tiene dos
-baños, el alias genérico `baño` no se exporta para ninguno de los dos: sería
+Los alias conservan la tilde y las palabras que la persona usa. Si la casa tiene
+dos baños, el alias genérico `baño` no se asigna a ninguno de los dos: sería
 ambiguo. Si solo hay uno, `baño`, `aseo`, `wc` y `servicio` resuelven a ese
-lugar.
+lugar. El mismo vocabulario se exporta a CORTEX con:
 
-Cada clic se valida contra el mapa SLAM: la celda debe ser libre conocida, con
-0.25 m (5 celdas a 0.05 m) de holgura y dentro del contorno explorado. Si el
-clic cae en pared, mueble o desconocido, la GUI muestra
-«ese punto está en pared/mueble/desconocido», no lo guarda y pide otro punto.
-Un `baño 2` sin `baño 1` se rechaza; nunca se manda al único baño.
+```bash
+python3 tools/site_to_cortex.py sites/site_<casa>.yaml \
+  cortex/configs/site_<casa>.json
+```
+
+Así, cambiar de casa es cambiar el YAML y el mapa; no se recompila ni se
+reentrena el modelo.
 
 ## 4. CORTEX
 
-`tools/label_rooms.py` escribe `cortex/configs/site_<casa>.json` con el mismo
+`tools/site_to_cortex.py` escribe `cortex/configs/site_<casa>.json` con el mismo
 contrato que ya consume el modelo:
 
 ```json
@@ -215,19 +198,27 @@ cortex/configs/site_<casa>.json` arranca el servicio con ese vocabulario y
 - `test/test_naming.py`: ids para `baño 1`, `baño 2`, `hab 1`, `cocina`,
   `corredor`; alias sin ambigüedad; numeración consecutiva (`baño 2` sin
   `baño 1` falla); sitio y CORTEX con ids idénticos; ida y vuelta YAML/JSON.
-- `test/test_report.py`: cobertura, desfase de origen y geometría de la GUI.
+- `test/test_report.py`: cobertura, desfase de origen y geometría del reporte.
 - `docs/evidence/exploration_<casa>.json` y `.md`: cobertura de la corrida real
   en Gazebo, por cuarto, y longitud de la trayectoria.
 
 ## 6. Resultado de la corrida de verificación
 
-La corrida de Gazebo de este corte se cortó a los ~6 min para no bloquear la
-entrega; el mapa SLAM quedó **alineado con los ejes (4.1°)** y el reporte
-`docs/evidence/exploration_msd-040a1411-piso-compacto.md` registra la cobertura
-real: **38.9 %** de las celdas libres de referencia, con el corredor al 87.8 %
-y la cocina al 57.9 %. Las habitaciones 1/2 y el baño quedaron parciales porque
-el robot seguía en la ruta cuando se cortó la corrida, no porque la ley se
-detuviera. El comando reproducible es el mismo con más tiempo:
+La corrida de evidencia en Gazebo recorrió **188.53 m** y tomó **1 704
+muestras** de pose. El reporte
+`docs/evidence/exploration_msd-040a1411-piso-compacto.md` registra una cobertura
+conocida del **68.4 %** de las celdas libres de referencia, con el corredor al
+89.3 %, la cocina al 98.1 %, el baño al 93.5 % y la habitación 1 al 96.5 %. La
+sala quedó al 11.5 % porque la meta de frontera se eligió en una esquina del
+marco de la puerta: el robot se trabó, la marcó como visitada y no quedó otra
+frontera alcanzable. Esa causa se corrigió después: la meta ahora es la celda
+de frontera con **más holgura**, es decir, el centro del hueco de la puerta, y
+la distancia solo desempata.
+
+El mapa SLAM quedó alineado con los ejes (desviación **7.5°**, `ok=true`). El
+mapa de navegación final de la casa 1 es el **plano de referencia**; el mapa
+explorado se genera en cada corrida y no se versiona. El comando reproducible
+es:
 
 ```bash
 scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=1800
@@ -235,16 +226,15 @@ scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=1800
 
 La simulación unitaria de `test_frontier.py` sí exige y verifica la cobertura
 completa de las tres habitaciones sintéticas, incluida la ruta por las puertas y
-la parada por ausencia de fronteras. El nombrado y la integración CORTEX se
-demuestran sobre el mapa de la casa (`docs/maps/msd-..._gui.png`), que es el
-mismo formato que produce la exploración; el sitio generado tiene los ids
-estables `dormitorio_1`, `bano_1`, `pasillo_1`, `sala_comedor`.
+la parada por ausencia de fronteras. El sitio de la casa 1 usa los ids estables
+`dormitorio_1`, `bano_1`, `pasillo_1`, `sala_comedor`, con los nombres humanos
+«habitación 1», «baño», «corredor» y «sala».
 
 ## 7. Límites conocidos
 
 - La segmentación de habitaciones es una **sugerencia geométrica** (corte por
   ancho de puerta), no un clasificador semántico: el robot no sabe qué es una
-  cocina. El nombre lo pone el usuario, que es el principio de diseño del
+  cocina. El nombre se escribe en `site.yaml`; es el principio de diseño del
   proyecto.
 - SLAM puede derivar en casas grandes; la cobertura se mide contra el plano de
   referencia y el desfase de origen se reporta. Si el mapa sale rotado, se

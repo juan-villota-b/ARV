@@ -4,11 +4,11 @@ All files here are raw command output captured in this repository.
 They are the evidence behind `docs/DEMO.md`. Absolute author paths were replaced by
 `<repo>` or `~` so the logs are portable; the command output is otherwise unchanged.
 
-Verification date for the two test logs: **2026-12-02**.
+Verification date: ARV **2026-12-03**, CORTEX **2026-12-02**.
 
 | File | What it proves |
 |---|---|
-| `arv_tests.log` | 125 ARV unit tests, OK |
+| `arv_tests.log` | 127 ARV unit tests, OK |
 | `cortex_tests.log` | 179 CORTEX tests, OK (torch 2.15.0+cpu) |
 | `trajectories.json` | planned patrol trajectories for the three houses: legs, length and minimum continuous clearance |
 | `map_validation.txt` | the three ROS maps are valid; `gz_procs=0` after cleanup |
@@ -32,12 +32,8 @@ Verification date for the two test logs: **2026-12-02**.
 | `console_stop.log` | STOP console side: GOTO canceled, STOP accepted |
 | `house2_goto.log` | same stack, house 2 map, `GOTO cocina` succeeded |
 | `house1_goto_final.log` | house 1 GOTO after the Nav2 filter fix; succeeded |
-| `known_issue_house2_nav2.log` | house 2 demo attempt with an old Nav2 lifecycle issue; documented limitation |
-| `cortex_room_names.log` | the generated site vocabulary resolves `baño 2` to `bano_2`, `hab 1` to `dormitorio_1`, an arbitrary room to its own id, and rejects a lone `baño 2` when only `bano_1` exists |
+| `cortex_room_names.log` | CORTEX resolves the site vocabulary (`baño 1 -> bano_1`, `habitación 1 -> dormitorio_1`, `corredor -> pasillo_1`, `sala -> sala_comedor`) |
 | `exploration_<casa>.json` / `.md` | frontier run on that house: coverage against the reference map, per-room coverage, origin offset and trajectory length |
 | `exploration_<casa>_trajectory.jsonl` | sampled `map` poses of the exploration run |
 | `exploration_<casa>.log` | explorer node log: frontiers, sweeps, blacklists and final state |
-| `exploration_msd-040a1411-piso-compacto_quality.json` | wall alignment of the explored map (4.1°, aligned) |
-| `cortex_room_names_explored.log` | CORTEX resolves the generated house site: `baño 1 -> bano_1`, `habitación 1 -> dormitorio_1`, `corredor -> pasillo_1`, `sala -> sala_comedor` |
-| `docs/maps/<casa>_gui.png` | GUI screenshot with six labelled rooms and the save paths |
-| `docs/maps/<casa>_nombres.png` | static preview of the labelled map |
+| `exploration_msd-040a1411-piso-compacto_quality.json` | wall alignment of the explored map (7.5°, aligned) |
