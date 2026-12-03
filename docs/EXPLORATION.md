@@ -1,0 +1,181 @@
+# Exploración de una casa desconocida y nombrado de habitaciones
+
+Esta es la **primera etapa** del flujo de ARV: el robot llega a una casa de la
+que no tiene mapa, la recorre sola hasta cubrir todas las habitaciones, guarda
+el mapa SLAM y después el usuario pone los nombres reales sobre una interfaz
+gráfica. El resultado es un `site.yaml` de ARV y un vocabulario de CORTEX con
+los mismos identificadores, sin reentrenar el modelo.
+
+```text
+Gazebo + SLAM          ley de fronteras              mapa .pgm/.yaml
+     │                       │                              │
+     └── /map, /scan ────────┤                              ▼
+                             └── /cmd_vel ──► robot    GUI de nombrado
+                                                              │
+                                          ┌───────────────────┴──────────────┐
+                                          ▼                                  ▼
+                                  sites/site_<casa>.yaml      cortex/configs/site_<casa>.json
+                                          │                                  │
+                                          └──────────► place → pose ◄────────┘
+```
+
+## 1. La ley de control
+
+El problema es de **exploración de fronteras**: en cada instante el mapa tiene
+zonas libres conocidas, zonas ocupadas y zonas desconocidas (`-1`). Una
+*frontera* es una celda libre que toca una desconocida.
+
+Cada ciclo, `arv_explore.frontier`:
+
+1. **Detecta** todas las fronteras y las agrupa por conectividad.
+2. **Descarta** grupos menores a `min_frontier_cells` (ruido de SLAM).
+3. **Elige un representante seguro** de cada grupo: la celda libre con
+   clearance suficiente más cercana al centroide.
+4. **Planifica** con A* sobre las celdas **libres conocidas** (nunca sobre
+   desconocidas: podrían ser paredes) con holgura de 3 celdas = 0.15 m, mayor
+   que el radio del Burger (0.105 m).
+5. **Puntúa** cada frontera como
+   $U = \dfrac{\text{ganancia}}{1 + d/2\,\text{m}}$, donde la ganancia combina
+   el tamaño del grupo y el área desconocida alrededor; la distancia es la del
+   camino, no la euclidiana.
+6. Aplica **histéresis** hacia la última zona elegida para no oscilar entre dos
+   fronteras parecidas.
+
+Al llegar a la frontera el robot **gira 360°** para que SLAM observe toda la
+habitación, marca la zona como visitada y continúa con la siguiente. Una
+frontera fallida se **bloquea temporalmente**; si el mapa crece detrás de ella,
+puede volver a elegirse. La exploración termina solo cuando **no queda ninguna
+frontera alcanzable**; no hay un tiempo fijo ni una ruta preprogramada por
+cuartos.
+
+El ejecutor ROS (`arv_explore/explore.py`) hace tres cosas más:
+
+- usa la TF `map → base_footprint` de SLAM (con `/odom` como respaldo antes de
+  que SLAM publique) y publica `/cmd_vel` como `TwistStamped`, el tipo que
+  espera el bridge de Lyrical;
+- frena con el LiDAR frontal de 360° antes de tocar algo, y detecta
+  atascamiento por progreso de pose, no por tiempo de pared;
+- publica `/arv/exploration_status` (JSON), `/arv/exploration_done` y, si se le
+  pasa `trajectory_path`, una línea JSON por muestra para la evidencia.
+
+## 2. Correr la exploración
+
+```bash
+source /opt/ros/lyrical/setup.bash
+source install/setup.bash
+
+scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=780
+# guarda maps/<casa>_explored.pgm/.yaml y docs/evidence/exploration_*.{json,md}
+```
+
+El script **no llama a `scripts/arv_kill.sh`**: ese script mata todos los Gazebo
+de la máquina. Para poder correr junto a otro agente usa su propio proceso,
+`ROS_DOMAIN_ID=47` y un `GZ_PARTITION` exclusivo, y al salir mata solo sus
+grupos y los `gz sim` que llevan esa partición. El lanzador
+`arv_explore/launch/exploration_sim.launch.py` replica el mundo, el Burger y los
+bridges de `arv_bringup` sin el hook de limpieza global. Si ya hay una
+simulación corriendo en tu propio dominio, se puede usar directamente:
+
+```bash
+ros2 launch arv_explore explore.launch.py house:=msd-040a1411-piso-compacto
+```
+
+## 3. Nombrar los lugares
+
+```bash
+scripts/arv_label.sh msd-040a1411-piso-compacto
+# o directamente:
+python3 tools/label_rooms.py --map maps/msd-040a1411-piso-compacto_explored.yaml
+```
+
+La ventana muestra el mapa explorado. Se hace clic en una habitación, se escribe
+el nombre que usa la persona (`cocina`, `baño 1`, `baño 2`, `hab 1`,
+`corredor`, `cuarto de juguetes`, …) y se guarda. La herramienta:
+
+- sugiere centros de habitación con una segmentación por anchura de puerta
+  (círculos azules `S1`, `S2`, …), solo como ayuda; el usuario decide el punto
+  y el nombre;
+- valida que no haya dos habitaciones con el mismo `id` ni alias ambiguos;
+- permite editar, borrar y volver a cargar el proyecto (`maps/labels/<casa>.json`);
+- escribe el sitio de ARV y el vocabulario de CORTEX con **los mismos ids y
+  alias**, y un PNG de evidencia.
+
+Ejemplo de salida para una casa:
+
+```yaml
+waypoints:
+  cocina:
+    pose: [-2.54, 0.62, 0.0]
+    aliases: [cocina, la cocina, kitchen]
+  bano_1:
+    pose: [-3.03, -2.75, 0.0]
+    aliases: [baño 1, bano 1, aseo 1, wc 1, ...]
+  bano_2:
+    pose: [3.20, 3.20, 0.0]
+    aliases: [baño 2, bano 2, aseo 2, wc 2, ...]
+  habitacion_1:
+    pose: [-1.95, 2.95, 0.0]
+    aliases: [habitación 1, habitacion 1, hab 1, cuarto 1, dormitorio 1, ...]
+```
+
+El `id` es ASCII y estable (`bano_2`, `habitacion_1`); los alias conservan la
+tilde y las palabras que la persona usa. Si la casa tiene dos baños, el alias
+genérico `baño` no se exporta para ninguno de los dos: sería ambiguo. Si solo
+hay uno, `baño`, `aseo`, `wc` y `servicio` resuelven a ese lugar.
+
+## 4. CORTEX
+
+`tools/label_rooms.py` escribe `cortex/configs/site_<casa>.json` con el mismo
+contrato que ya consume el modelo:
+
+```json
+{
+  "places": [
+    {"id": "bano_2", "aliases": ["baño 2", "bano 2", "aseo 2", "wc 2"]},
+    {"id": "cuarto_de_juguetes", "aliases": ["cuarto de juguetes"]}
+  ]
+}
+```
+
+CORTEX resuelve el nombre contra ese archivo antes de emitir el contrato; el
+`place` que sale ya es el `id` que ARV tiene en su sitio. Verificado con el
+modelo v4-lite congelado:
+
+```text
+ve al baño 2               → accepted  GOTO bano_2
+andá a la habitación 1     → accepted  GOTO habitacion_1
+ve al cuarto de juguetes   → accepted  GOTO cuarto_de_juguetes
+acercate al baño 1         → accepted  APPROACH bano_1
+```
+
+El vocabulario del modelo sigue siendo cerrado para las palabras que no están
+en ningún sitio; por eso el archivo exportado es la única configuración que hay
+que cambiar al pasar de una casa a otra. `tools/cortex_service.py --site
+cortex/configs/site_<casa>.json` arranca el servicio con ese vocabulario y
+`arv.launch.py` ya elige el archivo de la casa.
+
+## 5. Evidencia
+
+- `test/test_frontier.py`: grilla, fronteras, ruta con holgura, segmentación y
+  una simulación completa de la ley con un sensor 360° sobre una casa de tres
+  habitaciones; exige que **todas** las celdas libres de la verdad terminen
+  conocidas y que la ruta no cruce paredes.
+- `test/test_naming.py`: ids para `baño 1`, `baño 2`, `hab 1`, `cocina`,
+  `corredor`; alias sin ambigüedad; sitio y CORTEX con ids idénticos; ida y
+  vuelta YAML/JSON.
+- `test/test_report.py`: cobertura, desfase de origen y geometría de la GUI.
+- `docs/evidence/exploration_<casa>.json` y `.md`: cobertura de la corrida real
+  en Gazebo, por cuarto, y longitud de la trayectoria.
+
+## 6. Límites conocidos
+
+- La segmentación de habitaciones es una **sugerencia geométrica** (corte por
+  ancho de puerta), no un clasificador semántico: el robot no sabe qué es una
+  cocina. El nombre lo pone el usuario, que es el principio de diseño del
+  proyecto.
+- SLAM puede derivar en casas grandes; la cobertura se mide contra el plano de
+  referencia y el desfase de origen se reporta. Si el mapa sale rotado, se
+  conserva como evidencia y no se promueve a mapa de AMCL.
+- El ejecutor explora con control directo, no con Nav2: es la ruta que no
+  necesita un mapa previo. La navegación por nombres sobre el mapa guardado es
+  la segunda etapa y sigue usando el ejecutor determinista de `arv_core`.

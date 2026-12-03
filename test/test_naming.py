@@ -107,6 +107,7 @@ class ExportTests(unittest.TestCase):
                 RoomLabel("habitación 1", 2.0, 4.0),
                 RoomLabel("corredor", 2.5, 2.5),
             ],
+            start_world=(4.21, 3.74, 0.0),
         )
 
     def test_site_and_cortex_share_ids_and_aliases(self) -> None:
@@ -114,6 +115,7 @@ class ExportTests(unittest.TestCase):
         site = site_dict(labels, map_path="maps/casa.yaml")
         cortex = cortex_dict(labels)
         self.assertEqual(site["name"], "casa-prueba")
+        self.assertEqual(site["start_world"], [4.21, 3.74, 0.0])
         self.assertIn("home", site["waypoints"])
         self.assertEqual(set(site["waypoints"]) - {"home"}, {place["id"] for place in cortex["places"]})
         for place in cortex["places"]:
@@ -157,6 +159,7 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(restored.house, labels.house)
         self.assertEqual([room.name for room in restored.rooms], [room.name for room in labels.rooms])
         self.assertEqual(restored.rooms[1].pose, labels.rooms[1].pose)
+        self.assertEqual(restored.start_world, labels.start_world)
 
 
 if __name__ == "__main__":

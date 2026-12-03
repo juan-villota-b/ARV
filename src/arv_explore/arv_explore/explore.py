@@ -79,7 +79,7 @@ class Explore(Node):
         self.declare_parameter("settle_s", 5.0)
         self.declare_parameter("start_delay_s", 2.0)
         self.declare_parameter("stuck_timeout_s", 15.0)
-        self.declare_parameter("max_runtime_s", 900.0)
+        self.declare_parameter("max_runtime_s", 900)
         self.declare_parameter("wait_map_timeout_s", 90.0)
         self.declare_parameter("status_period_s", 1.0)
         self.declare_parameter("use_odom_fallback", True)
@@ -370,7 +370,7 @@ class Explore(Node):
                 if self._spin(turns):
                     self.explorer.notify_spin_done(now)
                 else:
-                    self.explorer.notify_failure(now, "sweep failed")
+                    self.explorer.notify_failure(time.monotonic(), "sweep failed")
                 continue
             # explore
             if last_mode != "explore":

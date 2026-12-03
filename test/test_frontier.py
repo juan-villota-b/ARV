@@ -153,6 +153,24 @@ class ExplorationLawTests(unittest.TestCase):
         self.assertEqual(explorer.update(None, (1.0, 2.5, 0.0), 0.0).kind, "wait")
         self.assertEqual(explorer.update(unknown, (1.0, 2.5, 0.0), 0.0).kind, "wait")
 
+    def test_expired_blacklist_does_not_block_done(self) -> None:
+        truth = make_house()
+        explorer = FrontierExplorer(ExplorerParams(min_frontier_cells=4))
+        known = Grid(
+            truth.width, truth.height, truth.resolution,
+            truth.origin_x, truth.origin_y,
+            [UNKNOWN] * (truth.width * truth.height),
+        )
+        reveal(known, truth, 1.0, 2.5)
+        decision = explorer.update(known, (1.0, 2.5, 0.0), now=0.0)
+        self.assertEqual(decision.kind, "explore")
+        explorer.notify_failure(0.0, "test")
+        # A fully known map has no frontier; the expired failure must not turn
+        # the final decision into a permanent wait.
+        known = truth.copy()
+        decision = explorer.update(known, (1.0, 2.5, 0.0), now=31.0)
+        self.assertEqual(decision.kind, "done")
+
     def test_law_explores_every_room_and_stops(self) -> None:
         truth = make_house()
         known = Grid(

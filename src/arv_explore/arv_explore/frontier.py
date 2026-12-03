@@ -476,7 +476,9 @@ class ExplorerParams:
 
     min_frontier_cells: int = 4
     clearance_cells: int = 3
-    fallback_clearance_cells: int = 2
+    # A lower margin is only used when explicitly enabled: the Burger radius is
+    # 0.105 m, so 2 cells (0.10 m) is below the body and unsafe by default.
+    fallback_clearance_cells: int = 0
     reach_tolerance_m: float = 0.30
     min_goal_distance_m: float = 0.40
     max_goal_age_s: float = 90.0
@@ -615,7 +617,7 @@ class FrontierExplorer:
         )
         candidates: list[Target] = []
         margins = [self.params.clearance_cells]
-        if self.params.fallback_clearance_cells < self.params.clearance_cells:
+        if 0 < self.params.fallback_clearance_cells < self.params.clearance_cells:
             margins.append(self.params.fallback_clearance_cells)
         for frontier in frontiers:
             goal = grid.cell_to_world(*frontier.cell)
@@ -635,6 +637,7 @@ class FrontierExplorer:
                     break
             if path is None:
                 continue
+            goal = path[-1]
             utility = frontier.gain / (1.0 + distance / self.params.utility_distance_m)
             # Hysteresis: keep heading toward the same area instead of
             # oscillating between two similar frontiers.
@@ -665,6 +668,8 @@ class FrontierExplorer:
         """Return the next action for the executor."""
         if self._started_at is None:
             self._started_at = now
+        # Expired blacklist entries must not keep the law in "wait" forever.
+        self._blacklist = [entry for entry in self._blacklist if entry[2] > now]
         if grid is None:
             return Decision("wait", reason="no map yet")
         if grid.known_free_cells() < self.params.min_known_free_cells:

@@ -434,6 +434,8 @@ class LabelApp:
             messagebox.showerror("Proyecto inválido", str(error))
             return
         self.labels.rooms = labels.rooms
+        self.labels.start = labels.start
+        self.labels.start_world = labels.start_world
         self.selected = -1
         self.suggestions = _fill_suggestions(self.grid, self.labels)
         self._refresh_list()
@@ -562,6 +564,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--project", default="", help="label project JSON (saved automatically)")
     parser.add_argument("--labels-in", default="", help="headless: read labels from this JSON")
     parser.add_argument("--preview", default="", help="headless: write a labelled PNG")
+    parser.add_argument(
+        "--start-world",
+        default="",
+        help="Gazebo spawn pose of the robot as x,y[,yaw] (written to the site)",
+    )
     parser.add_argument("--headless", action="store_true", help="export without opening a window")
     parser.add_argument("--repo-root", default="", help=argparse.SUPPRESS)
     return parser
@@ -594,6 +601,36 @@ def main(argv: list[str] | None = None) -> int:
     )
     labels.house = house
     labels.map_yaml = str(map_path)
+    # Keep the Gazebo spawn pose of the house: the robot arrived at that
+    # entrance and the generated site must not move it to the world origin.
+    if labels.start_world is None and device["site"].exists():
+        try:
+            import yaml
+
+            previous = yaml.safe_load(device["site"].read_text(encoding="utf-8")) or {}
+            raw_start = previous.get("start_world")
+            if isinstance(raw_start, (list, tuple)) and len(raw_start) >= 2:
+                labels.start_world = (
+                    float(raw_start[0]),
+                    float(raw_start[1]),
+                    float(raw_start[2]) if len(raw_start) > 2 else 0.0,
+                )
+        except (OSError, ValueError, TypeError):
+            pass
+    if args.start_world:
+        values = [
+            float(part)
+            for part in args.start_world.replace(",", " ").split()
+            if part.strip()
+        ]
+        if len(values) not in (2, 3):
+            print("error: --start-world expects x,y[,yaw]", file=sys.stderr)
+            return 2
+        labels.start_world = (
+            values[0],
+            values[1],
+            values[2] if len(values) == 3 else 0.0,
+        )
     device = {
         "site": Path(args.site) if args.site else site_path,
         "cortex": Path(args.cortex) if args.cortex else cortex_path,

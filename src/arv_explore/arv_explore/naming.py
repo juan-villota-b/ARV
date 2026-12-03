@@ -58,6 +58,7 @@ class LabelSet:
     map_yaml: str
     rooms: list[RoomLabel] = field(default_factory=list)
     start: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    start_world: tuple[float, float, float] | None = None
 
     def sorted_rooms(self) -> list[RoomLabel]:
         return list(self.rooms)
@@ -306,6 +307,8 @@ def site_dict(
         "start_map": [round(value, 3) for value in (start or labels.start)],
         "waypoints": waypoints,
     }
+    if labels.start_world is not None:
+        data["start_world"] = [round(value, 3) for value in labels.start_world]
     if map_path is not None:
         data["map"] = str(map_path)
     return data
@@ -387,11 +390,18 @@ def labels_from_dict(data: dict[str, Any]) -> LabelSet:
             )
         )
     start = tuple(float(value) for value in (data.get("start") or (0.0, 0.0, 0.0)))
+    raw_world = data.get("start_world")
+    start_world = (
+        tuple(float(value) for value in raw_world)
+        if isinstance(raw_world, (list, tuple)) and len(raw_world) >= 2
+        else None
+    )
     return LabelSet(
         house=str(data.get("house", "")),
         map_yaml=str(data.get("map", "")),
         rooms=rooms,
         start=start,  # type: ignore[arg-type]
+        start_world=start_world,  # type: ignore[arg-type]
     )
 
 
@@ -400,6 +410,7 @@ def labels_to_dict(labels: LabelSet) -> dict[str, Any]:
         "house": labels.house,
         "map": labels.map_yaml,
         "start": list(labels.start),
+        **({"start_world": list(labels.start_world)} if labels.start_world else {}),
         "rooms": [
             {
                 "name": room.name,

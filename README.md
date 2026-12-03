@@ -19,7 +19,8 @@ Este repositorio contiene las dos mitades: **CORTEX** (modelo congelado en `cort
 | Demo | Casa 1 con CORTEX v4-lite + Nav2/AMCL y e2e PASS |
 
 Documentación: [entorno](docs/ENVIRONMENT.md) · [mapas](docs/MAPS.md) ·
-[arquitectura](docs/ARCHITECTURE.md) · [demo y evidencia](docs/DEMO.md)
+[arquitectura](docs/ARCHITECTURE.md) · [exploración y nombrado](docs/EXPLORATION.md) ·
+[demo y evidencia](docs/DEMO.md)
 
 ---
 
@@ -62,6 +63,8 @@ entrenamiento. Cambiar de mapa no cambia una línea de código.
 | Contrato JSON v1.1.0 | **Congelado** | `cortex/contract/contract.json` |
 | Servicio CORTEX (TCP) | **Funcionando** | `tools/cortex_service.py`, 13–45 ms/frase |
 | `arv_core` (contrato, sitio, planner, skills) | **Completo** | 62 tests, `docs/evidence/` |
+| Exploración de mapa desconocido | **Completa** | fronteras + A* + barrido, [guía](docs/EXPLORATION.md) |
+| Nombrado gráfico de habitaciones | **Completo** | GUI + sitio ARV + vocabulario CORTEX |
 | Puente CORTEX → robot | **Completo** | `/arv/text` → `/arv/contract` → `/arv/plan` |
 | Mapas de 3 casas reales | **Generados** | `docs/MAPS.md`, `docs/maps/*_gazebo.png` |
 | Mapeo SLAM casa 1 | **Completo** | 186×188 celdas, 6 lugares, `_slam.png` |
@@ -234,7 +237,7 @@ ARV/
 │   ├── DEMO.md                # órdenes y evidencia
 │   ├── evidence/              # logs crudos de la demo
 │   └── maps/                  # previews 2D y screenshots de Gazebo
-├── test/                      # 62 tests puros (test_core, test_grid, test_route, test_nav2_params)
+├── test/                      # tests puros (core, grilla, ruta, fronteras, nombres, cobertura)
 └── research/floorplans.json   # fuente de los planos reales
 ```
 
@@ -245,8 +248,15 @@ ARV/
 ```bash
 scripts/arv_build.sh
 # colcon build --symlink-install
-# Ran 62 tests in 0.0XXs
+# Ran 88 tests in 0.0XXs
 # OK
+```
+
+Exploración de una casa sin mapa y nombrado de habitaciones:
+
+```bash
+scripts/arv_explore.sh msd-040a1411-piso-compacto --timeout=780
+scripts/arv_label.sh msd-040a1411-piso-compacto
 ```
 
 Cubren: validación del contrato, resolución de lugares y alias, afordancias y rangos,
@@ -273,7 +283,9 @@ scripts/arv_demo.sh stop
    mapeo completaron 5/5 y 7/7 lugares, pero los mapas SLAM salieron rotados; el gate de
    calidad los rechaza y se usa el mapa de referencia. La casa 1 también usa el mapa de
    referencia tras el rediseño visual; el SLAM viejo queda como `_slam_old`.
-   Siguiente paso: explorador de fronteras o SLAM con más features.
+   La exploración de fronteras ya está implementada en `docs/EXPLORATION.md`; queda
+   integrar el mapa explorado con la navegación por nombres y mejorar el SLAM de las
+   casas 2/3.
 2. **Modelo**: CORTEX no cubre todas las frases del plan; el fast path determinista cubre
    las que faltan. Reentrenar CORTEX con `MOVE_UNTIL` y rutas de tres lugares es trabajo
    futuro, no bloquea la demo.
