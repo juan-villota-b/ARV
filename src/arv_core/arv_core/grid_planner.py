@@ -18,10 +18,14 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+
+# (x, y, radius) discs of obstacles seen by the LiDAR but absent from the map.
+DynamicObstacles = Sequence[tuple[float, float, float]]
 
 
 @dataclass
@@ -183,6 +187,21 @@ _NEIGHBOURS = (
 )
 
 
+def _nearest_obstacle_distance(
+    x: float, y: float, obstacles: DynamicObstacles
+) -> float:
+    """Distance from a point to the closest dynamic-obstacle surface.
+
+    Negative when the point is inside a disc; ``inf`` with no obstacles.
+    """
+    best = math.inf
+    for ox, oy, radius in obstacles:
+        distance = math.hypot(x - ox, y - oy) - radius
+        if distance < best:
+            best = distance
+    return best
+
+
 def astar_cells(
     grid: GridMap,
     start_cell: tuple[int, int],
@@ -190,6 +209,7 @@ def astar_cells(
     margin: int = 0,
     soft_clearance_cells: float = 0.0,
     soft_cost_weight: float = 0.0,
+    dynamic_obstacles: DynamicObstacles = (),
 ) -> list[tuple[int, int]]:
     """A* between two already-validated cells. Empty list when unreachable.
 
@@ -197,6 +217,11 @@ def astar_cells(
     cells close to a wall, so the route prefers corridor centres instead of
     hugging the minimum hard margin. The heuristic stays admissible because
     every edge cost is at least its geometric step.
+
+    ``dynamic_obstacles`` are transient discs (LiDAR detections not present in
+    the reference map). A cell inside a disc is rejected, except while the
+    robot is escaping one: moving to a cell farther from the disc centre is
+    allowed so a detection cannot trap the robot against the obstacle.
     """
 
     def heuristic(cell: tuple[int, int]) -> float:
@@ -221,6 +246,12 @@ def astar_cells(
         _, current = heapq.heappop(open_heap)
         if current == goal_cell:
             break
+        current_x, current_y = grid.cell_to_world(*current)
+        current_obstacle_distance = (
+            _nearest_obstacle_distance(current_x, current_y, dynamic_obstacles)
+            if dynamic_obstacles
+            else math.inf
+        )
         for di, dj, step in _NEIGHBOURS:
             ni, nj = current[0] + di, current[1] + dj
             if not grid.is_clear(ni, nj, margin):
@@ -230,6 +261,13 @@ def astar_cells(
                 if not grid.is_clear(current[0] + di, current[1], margin) or not grid.is_clear(
                     current[0], current[1] + dj, margin
                 ):
+                    continue
+            if dynamic_obstacles:
+                neighbour_x, neighbour_y = grid.cell_to_world(ni, nj)
+                neighbour_distance = _nearest_obstacle_distance(
+                    neighbour_x, neighbour_y, dynamic_obstacles
+                )
+                if neighbour_distance < 0.0 and neighbour_distance <= current_obstacle_distance:
                     continue
             new_cost = cost[current] + step + step_penalty(ni, nj)
             neighbour = (ni, nj)
@@ -254,6 +292,7 @@ def astar(
     clearance_cells: int = 3,
     soft_clearance_cells: float = 0.0,
     soft_cost_weight: float = 0.0,
+    dynamic_obstacles: DynamicObstacles = (),
 ) -> list[tuple[float, float]]:
     margin = max(0, clearance_cells)
     start_cell = grid.nearest_free(*grid.world_to_cell(*start_xy), margin=margin)
@@ -267,6 +306,7 @@ def astar(
         margin,
         soft_clearance_cells=soft_clearance_cells,
         soft_cost_weight=soft_cost_weight,
+        dynamic_obstacles=dynamic_obstacles,
     )
     return [grid.cell_to_world(i, j) for i, j in cells]
 
@@ -282,6 +322,7 @@ class RoutePlan:
     start_adjusted: bool = False
     clearance_cells: int = 0
     min_clearance_m: float = 0.0
+    dynamic_obstacles: int = 0
 
     def length(self) -> float:
         return sum(
@@ -333,6 +374,7 @@ def plan_route(
     soft_clearance_cells: float = 0.0,
     soft_cost_weight: float = 0.0,
     min_clearance_m: float = 0.0,
+    dynamic_obstacles: DynamicObstacles = (),
 ) -> RoutePlan | None:
     """Plan the minimum-cost route on the grid from any start to any goal.
 
@@ -340,8 +382,9 @@ def plan_route(
     a pose next to a wall or a waypoint on a prop still yields a usable route
     instead of ``None``. ``soft_clearance_cells`` makes the route prefer the
     centre of corridors; ``min_clearance_m`` densifies the polyline until its
-    continuous clearance reaches the requested safety margin. Returns ``None``
-    only when no route exists.
+    continuous clearance reaches the requested safety margin.
+    ``dynamic_obstacles`` are transient LiDAR detections to route around.
+    Returns ``None`` only when no route exists.
     """
     margin = max(0, clearance_cells)
     start_raw = grid.world_to_cell(*start_xy)
@@ -357,6 +400,7 @@ def plan_route(
         margin,
         soft_clearance_cells=soft_clearance_cells,
         soft_cost_weight=soft_cost_weight,
+        dynamic_obstacles=dynamic_obstacles,
     )
     if not cells:
         return None
@@ -378,6 +422,7 @@ def plan_route(
         start_adjusted=start_cell != start_raw,
         clearance_cells=margin,
         min_clearance_m=measured,
+        dynamic_obstacles=len(dynamic_obstacles),
     )
 
 

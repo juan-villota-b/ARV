@@ -13,6 +13,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "arv_core"))
 sys.path.insert(0, str(ROOT / "src" / "arv_explore"))
@@ -24,6 +26,12 @@ from arv_core.grid_planner import (  # noqa: E402
     route_clearance_m,
 )
 from arv_core.path_follow import FollowParams, PathFollower  # noqa: E402
+from arv_core.obstacles import (  # noqa: E402
+    BURGER_RADIUS_M,
+    ObstacleMemory,
+    hit_is_known_wall,
+    parse_blocked_distance,
+)
 from arv_core.site import Site  # noqa: E402
 
 NB = (
@@ -220,6 +228,54 @@ class RouteClearanceTests(unittest.TestCase):
         self.assertGreater(plan.min_clearance_m, 0.18)
 
 
+class MapInventoryTests(unittest.TestCase):
+    """Every extracted house must have a usable map and safe waypoint graph."""
+
+    def test_every_site_map_is_present_and_routable(self):
+        site_paths = sorted((ROOT / "sites").glob("site_msd-*.yaml"))
+        self.assertGreaterEqual(len(site_paths), 3)
+        for site_path in site_paths:
+            with self.subTest(site=site_path.name):
+                site = Site.load(site_path)
+                map_path = site.map_path()
+                self.assertIsNotNone(map_path)
+                self.assertTrue(map_path.exists(), f"missing map {map_path}")
+                meta = yaml.safe_load(map_path.read_text(encoding="utf-8"))
+                image = map_path.parent / meta["image"]
+                self.assertTrue(image.exists(), f"missing image {image}")
+                grid = GridMap.load(map_path)
+                self.assertGreater(grid.width, 50)
+                self.assertGreater(grid.height, 50)
+                for waypoint in site.waypoints.values():
+                    cell = grid.world_to_cell(waypoint.x, waypoint.y)
+                    self.assertTrue(
+                        grid.is_free(*cell),
+                        f"{site.name}:{waypoint.name} is not on a free cell",
+                    )
+                for first in site.waypoints.values():
+                    for second in site.waypoints.values():
+                        if math.hypot(first.x - second.x, first.y - second.y) < 0.01:
+                            continue
+                        plan = plan_route(
+                            grid,
+                            (first.x, first.y),
+                            (second.x, second.y),
+                            clearance_cells=5,
+                            spacing=0.20,
+                            soft_clearance_cells=8,
+                            soft_cost_weight=2.0,
+                            min_clearance_m=0.18,
+                        )
+                        self.assertIsNotNone(
+                            plan, f"{site.name}: {first.name} -> {second.name}"
+                        )
+                        self.assertGreaterEqual(
+                            plan.min_clearance_m,
+                            0.18,
+                            f"{site.name}: {first.name} -> {second.name}",
+                        )
+
+
 class PathFollowerTests(unittest.TestCase):
     def follow(self, robot: FakeRobot, path):
         follower = PathFollower(robot, FollowParams(), clock=lambda: robot.time)
@@ -254,10 +310,44 @@ class PathFollowerTests(unittest.TestCase):
         robot = FakeRobot()
         robot.clearance_m = 0.20
         robot.sectors[180.0] = 0.60
-        status, reason = self.follow(robot, [(0.0, 0.0), (0.4, 0.0)])
+        follower = PathFollower(robot, FollowParams(), clock=lambda: robot.time)
+        status, reason = follower.follow([(0.0, 0.0), (0.4, 0.0)])
         self.assertEqual(status, "blocked")
         self.assertTrue(any(linear < 0.0 for _, linear, _ in robot.log))
         self.assertEqual(robot.commands[-1], (0.0, 0.0))
+        # The block pose is recorded before the backup, so the hit point is
+        # not shifted by the 0.12 m retreat.
+        self.assertIsNotNone(follower.last_block)
+        block_pose, block_range = follower.last_block
+        self.assertAlmostEqual(block_pose[0], 0.0, places=6)
+        self.assertAlmostEqual(block_range, 0.20)
+        self.assertLess(robot.x, 0.0)
+
+    def test_sharp_turn_rotates_before_declaring_a_wall(self):
+        robot = FakeRobot(yaw=math.pi / 2.0)
+        robot.clearance_m = 0.20
+        robot.sectors[90.0] = 0.60
+        robot.sectors[-90.0] = 0.60
+        robot.sectors[180.0] = 0.60
+        status, reason = self.follow(robot, [(0.0, 0.0), (0.4, 0.0)])
+        # The wall in the front sector is the corner the robot is turning away
+        # from: it must rotate first, not report a phantom obstacle.
+        self.assertTrue(
+            any(linear == 0.0 and angular != 0.0 for _, linear, angular in robot.log),
+            reason,
+        )
+        self.assertIn(status, ("ok", "blocked"))
+
+    def test_near_wall_with_off_axis_carrot_rotates_first(self):
+        robot = FakeRobot()
+        robot.clearance_m = 0.20
+        robot.sectors[180.0] = 0.60
+        status, reason = self.follow(robot, [(0.0, 0.0), (0.4, 0.15)])
+        self.assertTrue(
+            any(linear == 0.0 and angular != 0.0 for _, linear, angular in robot.log),
+            reason,
+        )
+        self.assertIn(status, ("ok", "blocked"))
 
     def test_pure_pursuit_keeps_forward_motion_through_waypoints(self):
         robot = FakeRobot()
@@ -392,6 +482,153 @@ class RouteOptimalityTests(unittest.TestCase):
         self.assertLessEqual(
             math.hypot(plan.goal[0] - x, plan.goal[1] - y), 12 * 0.05 * math.sqrt(2)
         )
+
+
+class DynamicRouteTests(unittest.TestCase):
+    """LiDAR-detected obstacles absent from the reference map."""
+
+    @staticmethod
+    def _corridor(width=40, height=24, resolution=0.1):
+        data = bytearray([254] * (width * height))
+        for j in range(height):
+            for i in range(width):
+                if i < 2 or i >= width - 2 or j < 2 or j >= height - 2:
+                    data[(height - 1 - j) * width + i] = 0
+        return GridMap(width, height, resolution, 0.0, 0.0, bytes(data))
+
+    def test_route_detours_around_a_dynamic_obstacle(self):
+        grid = self._corridor()
+        start, goal = (0.3, 1.2), (3.7, 1.2)  # free centre line
+        obstacle = (2.0, 1.2, 0.30)
+        direct = plan_route(grid, start, goal, clearance_cells=2)
+        self.assertIsNotNone(direct)
+        self.assertTrue(
+            any(math.hypot(x - 2.0, y - 1.2) < 0.15 for x, y in direct.points)
+        )
+        detour = plan_route(
+            grid, start, goal, clearance_cells=2, dynamic_obstacles=[obstacle]
+        )
+        self.assertIsNotNone(detour)
+        self.assertEqual(detour.dynamic_obstacles, 1)
+        # Every waypoint stays outside the disc, and the route is no longer a
+        # straight line through its centre.
+        for x, y in detour.points:
+            self.assertGreaterEqual(
+                math.hypot(x - obstacle[0], y - obstacle[1]),
+                obstacle[2] - 1e-9,
+            )
+        self.assertGreater(detour.length(), direct.length() + 0.10)
+
+    def test_dynamic_obstacle_can_close_a_narrow_corridor(self):
+        grid = self._corridor(width=40, height=12)  # 0.8 m free band
+        self.assertIsNotNone(plan_route(grid, (0.3, 0.6), (3.7, 0.6), clearance_cells=2))
+        self.assertIsNone(
+            plan_route(
+                grid,
+                (0.3, 0.6),
+                (3.7, 0.6),
+                clearance_cells=2,
+                dynamic_obstacles=[(2.0, 0.6, 0.60)],
+            )
+        )
+
+    def test_robot_inside_a_disc_can_escape(self):
+        grid = self._corridor()
+        plan = plan_route(
+            grid,
+            (2.0, 1.2),
+            (3.7, 1.2),
+            clearance_cells=2,
+            dynamic_obstacles=[(2.0, 1.2, 0.30)],
+        )
+        self.assertIsNotNone(plan)
+        self.assertLess(math.hypot(plan.goal[0] - 3.7, plan.goal[1] - 1.2), 0.12)
+
+    def test_clearance_is_still_measured_against_walls(self):
+        grid = self._corridor()
+        plan = plan_route(
+            grid,
+            (0.3, 1.2),
+            (3.7, 1.2),
+            clearance_cells=2,
+            dynamic_obstacles=[(2.0, 1.2, 0.30)],
+        )
+        self.assertIsNotNone(plan)
+        self.assertGreater(plan.min_clearance_m, 0.15)
+
+
+class KnownWallTests(unittest.TestCase):
+    """A LiDAR hit on the static map must not become a dynamic obstacle."""
+
+    @staticmethod
+    def _grid():
+        width, height = 40, 20
+        data = bytearray([254] * (width * height))
+        for j in range(height):
+            for i in range(width):
+                if i == 20 or j < 1 or j >= height - 1:
+                    data[(height - 1 - j) * width + i] = 0
+        return GridMap(width, height, 0.05, 0.0, 0.0, bytes(data))
+
+    def test_hit_on_a_wall_is_known(self):
+        grid = self._grid()
+        # Robot at x=0.80 facing +x; the wall column starts at x=1.0, so a
+        # 0.24 m hit lands on the wall cell.
+        self.assertTrue(hit_is_known_wall(grid, (0.80, 0.50, 0.0), 0.24))
+
+    def test_hit_in_a_free_corridor_is_dynamic(self):
+        grid = self._grid()
+        # Far from the wall at x=1.0 and from the borders.
+        self.assertFalse(hit_is_known_wall(grid, (0.20, 0.50, 0.0), 0.24))
+
+    def test_hit_next_to_a_wall_with_low_clearance_is_known(self):
+        grid = self._grid()
+        # Hit point two cells before the wall: free, but clearance <0.15.
+        self.assertTrue(hit_is_known_wall(grid, (0.70, 0.50, 0.0), 0.24))
+
+
+class ObstacleMemoryTests(unittest.TestCase):
+    def test_parses_the_follower_reason(self):
+        self.assertAlmostEqual(parse_blocked_distance("obstacle 0.24 m ahead"), 0.24)
+        self.assertIsNone(parse_blocked_distance("cross-track error 0.45 m"))
+        self.assertIsNone(parse_blocked_distance("no progress for 6.0 s"))
+        self.assertIsNone(parse_blocked_distance(None))
+
+    def test_hit_becomes_a_planning_disc(self):
+        memory = ObstacleMemory()
+        item = memory.add_from_hit(
+            (0.0, 0.0, 0.0),
+            0.24,
+            object_radius_m=0.12,
+            safety_margin_m=0.05,
+            now=10.0,
+        )
+        self.assertAlmostEqual(item.x, 0.36)
+        self.assertAlmostEqual(item.y, 0.0)
+        self.assertAlmostEqual(item.radius, 0.12 + BURGER_RADIUS_M + 0.05)
+        self.assertEqual(memory.circles(), [(item.x, item.y, item.radius)])
+
+    def test_repeated_hits_merge(self):
+        memory = ObstacleMemory(merge_distance_m=0.30)
+        memory.add(1.0, 1.0, radius=0.3, now=0.0)
+        memory.add(1.10, 1.05, radius=0.3, now=1.0)
+        self.assertEqual(len(memory), 1)
+        self.assertEqual(memory.snapshot()[0].hits, 2)
+
+    def test_stale_obstacles_expire(self):
+        memory = ObstacleMemory(ttl_s=5.0)
+        memory.add(1.0, 1.0, now=10.0)
+        memory.prune(now=14.0)
+        self.assertEqual(len(memory), 1)
+        memory.prune(now=16.0)
+        self.assertEqual(len(memory), 0)
+
+    def test_clear_drops_everything(self):
+        memory = ObstacleMemory()
+        memory.add(1.0, 1.0)
+        memory.add(2.0, 2.0)
+        memory.clear()
+        self.assertEqual(memory.circles(), [])
 
 
 if __name__ == "__main__":

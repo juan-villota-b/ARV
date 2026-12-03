@@ -1,0 +1,33 @@
+CORTEX v4-lite frozen model - input classification (site msd-040a1411-piso-compacto)
+service: tools/cortex_service.py --run-dir cortex/runs/cortex-v4-lite
+
+input: 've a la sala y luego al baño'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'sala_comedor', []), ('GOTO', 'bano_1', [])]
+input: 've a la sala y despues ve al baño'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'sala_comedor', []), ('GOTO', 'bano_1', [])]
+input: 've a la sala, luego al baño y despues volve'
+  status=accepted relation=sequence n_cmds=3
+  commands=[('GOTO', 'sala_comedor', []), ('GOTO', 'bano_1', []), ('RETURN_HOME', None, [])]
+input: 'primero ve a la cocina y luego gira noventa grados a la izquierda'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'cocina', []), ('ROTATE', None, [])]
+input: 've a la sala y volve'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'sala_comedor', []), ('RETURN_HOME', None, [])]
+input: 'anda a la cocina y al baño'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'cocina', []), ('GOTO', 'bano_1', [])]
+input: 've al baño y luego a la sala'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('GOTO', 'bano_1', []), ('GOTO', 'sala_comedor', [])]
+input: 'gira 90 grados y avanza un metro'
+  status=accepted relation=sequence n_cmds=2
+  commands=[('ROTATE', None, []), ('MOVE_DISTANCE', None, [])]
+input: 've a la sala o a la cocina'
+  status=review relation=None n_cmds=0
+  commands=[]
+input: 'volve'
+  status=accepted relation=None n_cmds=1
+  commands=[('RETURN_HOME', None, [])]
